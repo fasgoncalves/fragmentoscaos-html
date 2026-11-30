@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoftOrçamento: orçamentação industrial com as contas à vista, toda no aparelho</title>
+<meta name="description" content="SoftOrçamento: orçamentação industrial com as contas à vista, toda no aparelho">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">SoftOrçamento: orçamentação industrial com as contas à vista, toda no aparelho</h1>
+      <p class="meta">Publicado em 2026-11-28 12:37:46</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/11/softorcamento-chapa_84b87eb9.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news" data-fc-format="canonical" lang="pt-PT">
+<p class="fc-cn-kicker">Android · Indústria</p>
+<p class="fc-cn-dek"><strong>Materiais com aproveitamento de chapa, tempos de máquina, subcontratação, escalões de quantidade, revisões A/B/C e orçado vs realizado numa app Android, sem rede, sem contas e com cada número explicado.</strong></p>
+<div class="fc-cn-body">
+<p class="fc-cn-lede"><em>Em muitas oficinas, o orçamento de uma caixa de chapa ou de uma estrutura tubular vive numa folha de cálculo que só uma pessoa percebe, com uma célula escondida onde está a margem e um custo/hora que ninguém se lembra de onde veio. A SoftOrçamento põe essas contas numa app Android, no telemóvel e no tablet, com cada número acompanhado da fórmula e dos valores que o produziram, e sem que os preços da empresa saiam do aparelho.</em></p>
+
+<p>Este é o relato técnico de como funciona: o modelo de custos, as decisões menos óbvias (porque cada linha é arredondada ao cêntimo uma única vez, porque há um analisador de expressões próprio) e os limites que convém conhecer antes de confiar nela.</p>
+
+<!--more-->
+
+<aside class="fc-cn-cta fc-cn-cta--top" style="border:3px dashed #b4541a;background:#fdf1e8;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p style="margin:0 0 8px 0;"><strong>⬇ Obter a SoftOrçamento na loja de apps (Android 10 ou superior)</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/index-en.html" rel="noopener"><strong>[LINK DA LOJA DE APPS]</strong></a></p>
+</aside>
+
+<section class="fc-cn-section">
+<h2>O problema</h2>
+
+<p>Orçamentar trabalho industrial é somar muitas coisas pequenas: o material que se compra (e não só o que fica na peça), o tempo de afinação que se paga uma vez por lote, o ciclo de cada máquina, a pintura que o fornecedor fatura com um mínimo, o disco de corte que dura quatro horas. Um erro em qualquer delas, multiplicado por 250 peças, come a margem inteira.</p>
+
+<p>As ferramentas que existem costumam cair em dois extremos. Ou são folhas de cálculo frágeis, ou são plataformas na nuvem que pedem para lá guardar a tabela de preços, os fornecedores e as margens da empresa, que são precisamente os dados mais sensíveis que uma oficina tem. A regra de partida da SoftOrçamento foi: <strong>tudo é calculado e guardado no aparelho, sem rede</strong>, e o cálculo é <strong>determinístico e explicável</strong>: os mesmos dados dão sempre o mesmo preço, e qualquer número pode ser seguido até à sua origem. Não há IA, nem estimativas «inteligentes», nem números mágicos.</p>
+</section>
+
+<aside class="fc-cn-factbox" aria-label="Ficha técnica" style="border-left:4px solid #b4541a;background:#f6f4f2;padding:12px 18px;margin:24px 0;">
+<h2 class="fc-cn-factbox-title">Ficha técnica</h2>
+<dl>
+<dt>App</dt><dd>SoftOrçamento 1.0.0 (SofteLabs)</dd>
+<dt>Plataforma</dt><dd>Android 10 ou superior, telemóvel e tablet</dd>
+<dt>Para quem</dt><dd>Oficinas, serralharia, carpintaria, maquinação, fábricas e engenharia de campo</dd>
+<dt>Permissões</dt><dd>Nenhuma (nem Internet)</dd>
+<dt>Dados</dt><dd>Locais, cifrados (AES-256-GCM)</dd>
+<dt>Exportação</dt><dd>PDF, Markdown, CSV e JSON</dd>
+<dt>Idiomas</dt><dd>Português e inglês</dd>
+<dt>Contas e telemetria</dt><dd>Nenhumas</dd>
+</dl>
+</aside>
+
+<section class="fc-cn-section">
+<h2>Como se monta um orçamento</h2>
+
+<p>Um orçamento tem uma ou mais peças, e cada peça junta quatro tipos de linhas: <strong>materiais</strong>, <strong>operações</strong> em postos de trabalho, <strong>subcontratação</strong> (pintura, galvanização, tratamentos) e <strong>consumíveis</strong>. A app calcula o custo para cada quantidade pedida (por exemplo 1, 10, 50 e 250), junta os indiretos, a contingência e a margem, e mostra o resultado em cinco separadores: Orçamentos, Catálogos, Produção, Campo e Mais.</p>
+
+<h3>Fórmulas paramétricas</h3>
+
+<p>Cada peça pode usar uma fórmula com variáveis explícitas. A «caixa de chapa» do catálogo de exemplo recebe <code>largura</code>, <code>comprimento</code> e <code>altura</code> e calcula, passo a passo, a planificação, os metros de corte laser, as dobras, os metros de soldadura e a área a pintar:</p>
+
+<pre style="background:#f6f4f2;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>planif_a    = comprimento + 2*altura
+planif_b    = largura + 2*altura
+perimetro_m = 2*(planif_a + planif_b)/1000 + 8*altura/1000
+solda_m     = 4*altura/1000</code></pre>
+
+<p>Qualquer campo de dimensão ou quantidade aceita um número ou uma expressão com estas variáveis, e o valor calculado aparece logo por baixo. Mudar a altura da caixa atualiza o material, o tempo de laser, a soldadura e a pintura de uma vez.</p>
+
+<h3>Matéria-prima: o que se compra, não o que fica na peça</h3>
+
+<ul>
+<li><strong>Geometria:</strong> chapa ou painel (A × B e espessura), barra, perfil, tubo ou cabo (comprimento e kg/m ou secção), bloco (A × B × C), contagem ou fórmula. A massa sai da densidade.</li>
+<li><strong>Sobreespessura e corte (kerf)</strong> somados às cotas, e <strong>perda de processo</strong>: necessário = bruto × n / (1 − perda).</li>
+<li><strong>Formatos comerciais inteiros:</strong> a app conta quantas peças cabem numa chapa (em grelha, nas duas orientações, já com o kerf) ou numa barra, e compra chapas ou barras inteiras.</li>
+<li><strong>Crédito de sobras:</strong> a parte da chapa que sobra e se reaproveita volta como crédito, ao valor de sobra definido no catálogo.</li>
+<li><strong>Escalões de preço</strong> por material (por exemplo 1,10 €/kg, 1,02 €/kg a partir de 500 kg, 0,95 €/kg a partir de 2000 kg), escolhidos pelo total do material no lote, somando todas as peças.</li>
+</ul>
+
+<p>Um exemplo com a caixa de 400 × 600 × 150 mm: a planificação de 900 × 700 mm, com 10 mm de sobreespessura e 0,3 mm de kerf, cabe 6 vezes numa chapa de 3000 × 1500 mm. Cinquenta caixas, com 2 % de perda, pedem 52 planificações, ou seja 9 chapas inteiras de 2 mm, cerca de 636 kg. Isso passa o escalão dos 500 kg, e o desconto aparece assinalado no resumo.</p>
+
+<figure class="fc-cn-figure">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/11/softorcamento-vistas_fbbcd4e9.jpg" alt="Ilustração: seis planificações da caixa encaixadas numa chapa de 3000 por 1500 mm com a sobra tracejada, a caixa aberta já quinada e soldada, as quatro operações e a curva do custo de laser por caixa a descer de 28,41 euros para 2,34 euros entre 1 e 250 unidades" width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption>Da chapa ao preço: seis planificações por chapa, as operações da caixa e o custo de laser por caixa a descer com a quantidade.</figcaption>
+</figure>
+
+<h3>Tempos e postos de trabalho</h3>
+
+<p>Cada operação usa um posto do catálogo, com custo/hora da máquina, taxa de ocupação, custo/hora de mão de obra, número de operadores e eficiência. O tempo de uma operação é:</p>
+
+<pre style="background:#f6f4f2;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>tempo = afinação + n × ciclo × (1 + paragens) / eficiência</code></pre>
+
+<p>O ciclo pode ser em minutos por peça ou em metros por peça a uma velocidade, o que serve para corte laser, plasma ou soldadura. O custo da máquina é <strong>absorvido pelas horas ocupadas</strong>: um laser de 65 €/h ocupado 75 % do tempo custa, na verdade, 65 × 100 / 75 ≈ 86,67 €/h. Somando 18 €/h de operador, cada hora de laser custa cerca de 104,67 €.</p>
+
+<p>É aqui que a quantidade pesa. Na mesma caixa, o corte laser (4,4 m a 4 m/min, 15 minutos de afinação, 5 % de paragens, 90 % de eficiência) fica assim:</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;">
+<thead>
+<tr><th>Quantidade</th><th>Tempo do lote</th><th>Custo do lote</th><th>Por caixa</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>16,3 min</td><td>28,41 €</td><td>28,41 €</td></tr>
+<tr><td>10</td><td>27,8 min</td><td>48,55 €</td><td>4,86 €</td></tr>
+<tr><td>50</td><td>79,2 min</td><td>138,10 €</td><td>2,76 €</td></tr>
+<tr><td>250</td><td>335,8 min</td><td>585,84 €</td><td>2,34 €</td></tr>
+</tbody>
+</table>
+
+<p>O separador Escalões mostra exatamente isto para a peça inteira: uma barra por quantidade, que separa os custos fixos de lote (afinações, taxas, mínimos faturáveis) dos custos variáveis e da margem. Vê-se num relance a partir de que quantidade deixa de compensar baixar o preço.</p>
+
+<h3>Subcontratação, consumíveis e o caminho até ao preço</h3>
+
+<ul>
+<li><strong>Subcontratação</strong> por peça, por kg (massa líquida), por m² (área líquida) ou por lote, com taxa de lote e mínimo faturável: custo = max(mínimo, custo × quantidade × n + taxa de lote).</li>
+<li><strong>Consumíveis</strong> por peça, por lote ou por hora de máquina: um disco que dura 4 horas entra como 0,25 por hora.</li>
+<li><strong>Indiretos</strong> em €/hora de máquina, em percentagem do custo direto ou fixos por lote, e <strong>contingência</strong> sobre o direto mais indiretos.</li>
+<li><strong>Margem</strong> em <em>markup</em> sobre o custo ou em margem sobre o preço. São coisas diferentes (25 % de <em>markup</em> não é 25 % de margem), e a app deixa escolher qual se usa.</li>
+</ul>
+
+<p>No fim há três vistas: Escalões, Custos (a decomposição em matéria-prima, mão de obra e máquina, subcontratação, consumíveis, indiretos, contingência e margem) e <strong>Passo a passo</strong>, onde cada cálculo aparece com a fórmula, os valores substituídos e o resultado.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Por dentro: decisões que não são as óbvias</h2>
+
+<figure class="fc-cn-figure">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/11/softorcamento-ilustracao_ba0f379b.jpg" alt="Diagrama: do levantamento de campo ao orçamento, ao motor de custos, às revisões e exportações, e da produção de volta ao catálogo; tudo dentro do aparelho, com dados cifrados e o ficheiro .slb como única saída" width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption>O ciclo completo fica no aparelho: o realizado da produção volta a calibrar o catálogo que alimenta o orçamento seguinte.</figcaption>
+</figure>
+
+<h3>Arredondar ao cêntimo uma única vez</h3>
+
+<p>Um orçamento em que a decomposição não soma o total perde a confiança do cliente na primeira leitura. Por isso, as quantidades, tempos e expressões são calculados em <code>Double</code>, mas <strong>cada linha de custo é arredondada ao cêntimo uma só vez</strong> (<code>HALF_UP</code>, via <code>BigDecimal</code>) e guardada como cêntimos inteiros. Subtotais e totais são somas de cêntimos, e por isso batem sempre certo.</p>
+
+<p>O preço segue a lógica de uma fatura: arredonda-se o preço unitário, e o preço do lote é o preço unitário × quantidade. A margem é a diferença entre preço e custo, e absorve o cêntimo de arredondamento. Nos arredondamentos para cima e para baixo (chapas, barras, encaixe) há uma tolerância de 10⁻⁹, para que um 2,0000000001 vindo de uma conta em vírgula flutuante não faça comprar uma terceira chapa.</p>
+
+<h3>Um analisador de expressões próprio</h3>
+
+<p>As fórmulas são escritas por pessoas que usam vírgula decimal. O analisador da app é descendente recursivo, com comparações, potências, funções (<code>min</code>, <code>max</code>, <code>ceil</code>, <code>floor</code>, <code>round</code>, <code>sqrt</code>, <code>if</code>, <code>and</code>, <code>or</code>…) e a constante <code>pi</code>. Aceita <code>2,5</code> e <code>2.5</code>, porque a vírgula só é decimal entre dígitos, e os argumentos das funções separam-se por ponto e vírgula: <code>if(altura &gt; 900; 3; 2)</code>. Divisões por zero, variáveis desconhecidas e resultados infinitos dão erro com a posição exata, em vez de um número errado em silêncio.</p>
+
+<h3>Revisões imutáveis, com diferenças campo a campo</h3>
+
+<p>Quando um orçamento é enviado, congela-se como <strong>Rev. A</strong>, com data e motivo. Uma revisão guarda uma cópia completa da especificação, incluindo os materiais, postos e fórmulas tal como estavam nesse dia, e os totais por lote. Não existe operação de edição de revisões: o modelo é feito de classes de dados imutáveis. A Rev. B mostra o que mudou face à A, campo a campo (as listas são emparelhadas por identificador, para distinguir «linha alterada» de «linha removida e outra acrescentada»), e a variação do preço em cada lote.</p>
+
+<h3>Catálogo versionado e instantâneos</h3>
+
+<p>Cada alteração ao catálogo aumenta a sua versão e fica registada, e cada mudança de preço de um material entra no histórico com data. Os orçamentos não apontam para o catálogo: guardam uma cópia do que usam. Se o preço do aço subir amanhã, o rascunho avisa que está desatualizado e oferece <em>Atualizar</em>; as revisões já enviadas continuam exatamente iguais.</p>
+
+<h3>Orçado vs realizado, e calibração</h3>
+
+<p>A partir de uma revisão congelada cria-se uma ordem de produção, onde se registam as horas reais de afinação e de produção, o material gasto e a sucata, e o que o subcontratado faturou. A app recalcula o lote com a quantidade real e compara linha a linha, com custo e margem reais. Com várias ordens fechadas, a calibração sugere a eficiência real de cada posto (Σ horas orçadas × eficiência / Σ horas reais) e a perda real de cada material. As sugestões aplicam-se ao catálogo, como nova versão, e o orçamento seguinte já parte de números medidos.</p>
+
+<h3>Do levantamento no local à proposta</h3>
+
+<p>No separador Campo registam-se cliente, local, cotas e quantidades, fotografias e observações, sem rede. Converter em proposta cria um orçamento a partir da peça modelo da família, e as medições cujo nome coincide com uma variável da fórmula (sem ligar a acentos ou maiúsculas) preenchem-na. Uma cota chamada «Altura» enche a variável <code>altura</code>.</p>
+
+<h3>Exportações para o cliente e para dentro de casa</h3>
+
+<p>Há duas cópias do mesmo orçamento: a do <strong>cliente</strong>, com âmbito, quantidades, preços, condições e revisões, e a <strong>interna</strong>, com a decomposição, custos fixos por unidade, margem, diferenças face à revisão anterior e, se se quiser, o passo a passo. Sai em PDF A4 (gerado com o <code>PdfDocument</code> nativo, com tabelas divididas entre páginas e cabeçalho repetido), Markdown, CSV e JSON para ligar a um ERP ou a scripts.</p>
+
+<p>O CSV segue a RFC 4180 e tem uma proteção que poucas apps se lembram de ter: os campos de texto que começam por <code>=</code>, <code>+</code>, <code>-</code> ou <code>@</code> levam um apóstrofo à frente, para que um nome de cliente malicioso não se torne uma fórmula quando o ficheiro é aberto numa folha de cálculo.</p>
+
+<h3>Motor em Kotlin puro</h3>
+
+<p>Toda a lógica de cálculo (expressões, custos, revisões e diferenças, orçado vs realizado, calibração, exportações, cifra) vive em Kotlin puro, sem depender do Android, e é testada numa JVM com <strong>19 testes</strong>: chapas com e sem encaixe, barras com corte, crédito de sobras, escalões, tempos, mínimos de subcontratação, diluição de custos fixos, imutabilidade das revisões, proteção do CSV e o formato de cópia entre aparelhos.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Privacidade e segurança</h2>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;">
+<thead>
+<tr><th>O quê</th><th>Como</th></tr>
+</thead>
+<tbody>
+<tr><td>Rede</td><td>Nenhuma. As permissões de Internet e de estado da rede são removidas do manifesto. Sem contas, sem nuvem, sem telemetria.</td></tr>
+<tr><td>Dados guardados</td><td>Um ficheiro JSON cifrado com AES-256-GCM, chave por ficheiro derivada com HKDF a partir de um segredo protegido pelo Android Keystore. Escrita atómica.</td></tr>
+<tr><td>Fotografias</td><td>Tiradas pela app da câmara do sistema ou escolhidas no seletor de fotos, sem permissão de câmara; reduzidas, sem EXIF nem GPS, e cifradas uma a uma.</td></tr>
+<tr><td>Bloqueio</td><td>No telemóvel, biometria ou credencial do aparelho ao abrir e após 30 s em segundo plano. No tablet, sem bloqueio próprio. Capturas de ecrã bloqueadas em ambos.</td></tr>
+<tr><td>Cópias de segurança</td><td>Desligadas (<code>allowBackup=false</code>): nada vai para a nuvem do sistema.</td></tr>
+<tr><td>Cópia entre aparelhos</td><td>Ficheiro <code>.slb</code> cifrado com palavra-passe (AES-256-GCM, PBKDF2 com 200 000 iterações), validado por inteiro antes de substituir os dados locais.</td></tr>
+</tbody>
+</table>
+
+<p>Os dados ficam num ficheiro JSON cifrado em vez de numa base SQLite/Room. É um desvio consciente, comum a todas as apps SofteLabs: uma base SQLite guardaria tabelas de preços e margens em claro, e para o volume de dados de uma oficina um ficheiro cifrado por inteiro é mais simples e mais seguro.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>A pilha técnica</h2>
+
+<ul>
+<li>Kotlin 2.0.21, Jetpack Compose com Material 3 (BOM 2025.04.01)</li>
+<li>Android 10 (API 29) ou superior, compilado para a API 36; telemóvel e tablet na mesma app, com barra inferior ou barra lateral conforme o ecrã</li>
+<li>Sem bibliotecas de terceiros no motor; PDF com as APIs nativas do Android</li>
+<li>Interface bilingue, português e inglês, segundo o idioma do sistema</li>
+<li>Documentação de utilizador e técnica dentro da app, nas duas línguas</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Limites, ditos às claras</h2>
+
+<blockquote class="fc-cn-pullquote">
+<p>A SoftOrçamento é uma calculadora de custos explicável, não um ERP nem um programa de faturação.</p>
+</blockquote>
+
+<ul>
+<li>O encaixe em chapa é em grelha, nas duas orientações. Não faz <em>nesting</em> livre de formas irregulares, que continua a ser trabalho do software da máquina.</li>
+<li>No orçado vs realizado, os consumíveis e o crédito de sobras contam como orçado.</li>
+<li>Não há trabalho em equipa nem sincronização: cada aparelho tem os seus dados, e a passagem entre aparelhos faz-se pelo ficheiro <code>.slb</code>.</li>
+<li>O catálogo inicial é um exemplo, com preços ilustrativos. Deve ser revisto ou apagado antes do primeiro orçamento a sério.</li>
+<li>A app não emite faturas nem documentos fiscais.</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Para terminar</h2>
+
+<p>A SoftOrçamento nasceu de uma pergunta simples que um cliente faz muitas vezes: «porque é que 10 peças custam tanto mais por unidade do que 250?». Com a app, a resposta deixa de ser «é assim» e passa a ser uma barra, uma tabela e um passo a passo que se pode mostrar. E a tabela de preços da casa fica onde deve estar: em casa.</p>
+
+<p>Se experimentar e faltar um tipo de operação, de material ou de exportação que usa todos os dias, diga-me. É assim que o catálogo cresce.</p>
+</section>
+<div style="
+    margin: 30px 0;
+    padding: 18px 22px;
+    background: #f8f7f4;
+    border-left: 4px solid #b59452;
+    border-radius: 4px;
+    font-family: Georgia, 'Times New Roman', serif;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+">
+    <div style="
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        color: #92743c;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+    ">
+        &#10022; Autoria e Investigação
+    </div>
+
+    <p style="
+        font-size: 15px;
+        line-height: 1.8;
+        color: #343434;
+        font-style: italic;
+        margin: 0;
+    ">
+        Artigo da autoria de
+        <strong>Francisco Gonçalves</strong>
+        e co-autoria de
+        <strong>Augustus Veritas</strong>,
+        na investigação de fontes.
+    </p>
+
+    <div style="
+        margin-top: 12px;
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        color: #777777;
+        letter-spacing: 1px;
+    ">
+        Fragmentos do Caos &middot; Redação Editorial
+    </div>
+</div>
+
+
+<aside class="fc-cn-cta fc-cn-cta--bottom" style="border:3px dashed #b4541a;background:#fdf1e8;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p style="margin:0 0 8px 0;"><strong>⬇ Obter a SoftOrçamento</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/index-en.html" rel="noopener"><strong>[LINK DA LOJA DE APPS]</strong></a></p>
+</aside>
+
+<p class="fc-cn-note"><small>SoftOrçamento é uma app da SofteLabs. Sem anúncios, contas nem recolha de dados. Os valores dos exemplos vêm do catálogo de exemplo da app e são ilustrativos.</small></p>
+
+</div>
+</article>
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
