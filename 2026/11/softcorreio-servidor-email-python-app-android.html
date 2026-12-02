@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoftCorreio: um servidor de email em Python e uma app Android para o ler</title>
+<meta name="description" content="SoftCorreio: um servidor de email em Python e uma app Android para o ler">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">SoftCorreio: um servidor de email em Python e uma app Android para o ler</h1>
+      <p class="meta">Publicado em 2026-11-30 12:01:31</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/11/softcorreio-destaque_2e233e6c.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news" data-fc-format="canonical" lang="pt-PT">
+<p class="fc-cn-kicker">Servidores · Android</p>
+<p class="fc-cn-dek"><strong>SMTP, IMAP e POP3 com SPF, DKIM e DMARC, fila com novas tentativas, smarthost e systemd num servidor em Python só com a biblioteca padrão, e um cliente Android com editor HTML seguro e eliminação no servidor.</strong></p>
+<div class="fc-cn-body">
+<p class="fc-cn-lede"><em>Ter o próprio servidor de email parece coisa de outros tempos: hoje quase toda a gente entrega o correio a um grande fornecedor e esquece o assunto. O SoftCorreio faz o caminho contrário. É um servidor de email completo escrito em Python, só com a biblioteca padrão, que corre num servidor Linux com systemd, e uma app Android que o usa como cliente. As mensagens ficam numa máquina que é nossa, e cada decisão do servidor fica escrita num cabeçalho que se pode ler.</em></p>
+
+<p>Este é o relato técnico de como as duas partes funcionam: o que o servidor faz quando chega uma mensagem, como é que a envia, o que aprendemos ao pô-lo em produção num domínio real (incluindo a parte em que o Gmail o mandava para o spam), e como é que a app escreve HTML sem deixar entrar scripts. No fim, os limites, ditos às claras.</p>
+
+<!--more-->
+
+<aside class="fc-cn-cta fc-cn-cta--top" style="border:3px dashed #0b3f4c;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p style="margin:0 0 8px 0;"><strong>⬇ Obter a app SoftCorreio na loja de apps (Android 10 ou superior)</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/index-en.html#catalogo" rel="noopener"><strong>[LINK DA LOJA DE APPS]</strong></a></p>
+</aside>
+
+<section class="fc-cn-section">
+<h2>Porquê um servidor de email próprio</h2>
+
+<p>O email é dos poucos serviços da Internet que continua a ser verdadeiramente federado: qualquer domínio pode receber e enviar correio para qualquer outro, desde que fale SMTP e publique meia dúzia de registos DNS. Na prática, porém, «publicar meia dúzia de registos» esconde uma pilha de normas (SPF, DKIM, DMARC, PTR, TLS) que os grandes fornecedores aplicam sem perdão. É por isso que muita gente desiste.</p>
+
+<p>O SoftCorreio nasceu com três objetivos simples:</p>
+<ul>
+<li><strong>Ser legível de ponta a ponta.</strong> Cerca de 4600 linhas de Python sem dependências externas, que se leem numa tarde. Não há <code>pip install</code>, nem bibliotecas de terceiros a atualizar, nem código que ninguém percebe.</li>
+<li><strong>Fazer as coisas como os grandes.</strong> Verificar SPF, DKIM e DMARC à entrada, assinar com DKIM à saída, ter fila com novas tentativas e avisos de falha (DSN), IMAP com IDLE e TLS em todas as portas.</li>
+<li><strong>Ter um cliente à medida.</strong> A app Android liga-se ao servidor por IMAP e SMTP, como qualquer outro cliente, mas mostra o que o servidor decidiu sobre cada mensagem.</li>
+</ul>
+
+<p>A primeira versão da app tinha o servidor lá dentro, a correr no próprio telemóvel. Funcionava, mas um telemóvel é um péssimo servidor de correio: muda de IP, adormece, não tem DNS inverso e não pode abrir a porta 25. Na versão 2.0.0 a app passou a ser só cliente, e o servidor foi reescrito em Python para correr numa máquina que está sempre ligada.</p>
+</section>
+
+<aside class="fc-cn-factbox" aria-label="Ficha técnica" style="border-left:4px solid #0b3f4c;background:#f3f5f6;padding:12px 18px;margin:24px 0;">
+<h2 class="fc-cn-factbox-title">Ficha técnica</h2>
+<dl>
+<dt>Servidor</dt><dd>SoftCorreio Server 1.0.5, Python 3.9 ou superior, só biblioteca padrão</dd>
+<dt>Protocolos</dt><dd>SMTP (25, 587, 465), IMAP4rev1 (143, 993), POP3 (110, 995)</dd>
+<dt>Autenticação do correio</dt><dd>SPF, DKIM (rsa-sha256) e DMARC à entrada; assinatura DKIM à saída</dd>
+<dt>Instalação</dt><dd>Linux com systemd, utilizador sem privilégios, certificado Let's Encrypt</dd>
+<dt>App</dt><dd>SoftCorreio 2.2.0 para Android 10 ou superior, telemóvel e tablet</dd>
+<dt>Permissões da app</dt><dd>Só Internet e biometria</dd>
+<dt>Idiomas</dt><dd>Português e inglês</dd>
+<dt>Contas e telemetria</dt><dd>Nenhumas</dd>
+</dl>
+</aside>
+
+<section class="fc-cn-section">
+<h2>Por dentro: o caminho de uma mensagem</h2>
+
+<figure class="fc-cn-figure">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/11/softcorreio-ilustracao_bdfac00a.jpg" alt="Diagrama: a mensagem vinda da Internet entra pelo MX na porta 25, passa pelas verificações SPF, DKIM e DMARC e fica nas caixas, que a app lê por IMAP 993; a app envia por SMTPS 465 com autenticação, o servidor assina com DKIM, põe na fila e entrega diretamente ou através de um smarthost" width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption>Como o correio circula: receção à esquerda, envio à direita.</figcaption>
+</figure>
+
+<p>O servidor é um único processo Python com uma <em>thread</em> por ligação. Os domínios, as caixas e os aliases vivem num ficheiro <code>db.json</code>, que a ferramenta de administração edita e que o servidor volta a ler quando a data de modificação muda, sem reiniciar. Cada pasta de cada caixa é um diretório com as mensagens em ficheiros <code>.eml</code> e um <code>index.json</code> com os UID e as marcas IMAP. É uma escolha deliberadamente simples: uma cópia de segurança é um <code>rsync</code>, e uma mensagem perdida encontra-se com <code>grep</code>.</p>
+
+<h3>Só a biblioteca padrão, a sério</h3>
+
+<p>Duas peças que normalmente vêm de bibliotecas externas foram escritas à mão:</p>
+<ul>
+<li><strong>RSA para o DKIM.</strong> Geração de chaves de 2048 bits com teste de primalidade probabilístico (40 rondas), assinatura PKCS#1 v1.5 com o teorema chinês dos restos, e leitura e escrita de chaves em PEM (PKCS#1 e PKCS#8) com um codificador DER mínimo. São 165 linhas.</li>
+<li><strong>Cliente DNS.</strong> O Python não sabe perguntar registos MX, TXT ou PTR sem ajuda. O módulo <code>dnsc</code> monta os pacotes à mão, pergunta por UDP, repete por TCP quando a resposta vem truncada (as chaves DKIM em TXT passam muitas vezes dos 512 bytes), usa um identificador de pergunta aleatório e guarda as respostas em cache entre 30 segundos e uma hora, conforme o TTL.</li>
+</ul>
+<p>O <code>openssl</code> da linha de comandos só é usado para um caso: gerar um certificado autoassinado para testes.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Receber: SPF, DKIM e DMARC</h2>
+
+<p>Quando outro servidor entrega uma mensagem na porta 25, o SoftCorreio faz as três verificações que hoje decidem se um email é de confiança:</p>
+<ul>
+<li><strong>SPF</strong>: o IP que está a entregar pode enviar em nome daquele domínio? O avaliador segue <code>include</code>, <code>redirect</code>, <code>a</code>, <code>mx</code> e <code>exists</code>, e respeita o limite de 10 consultas DNS da norma, para que um registo mal feito (ou malicioso) não ponha o servidor a fazer centenas de perguntas.</li>
+<li><strong>DKIM</strong>: a assinatura criptográfica no cabeçalho bate certo com a chave pública publicada no DNS? Suporta as canonicalizações <em>simple</em> e <em>relaxed</em>.</li>
+<li><strong>DMARC</strong>: o domínio que aparece no «De:» está alinhado com um SPF ou um DKIM válidos? O alinhamento pode ser estrito ou relaxado, e para subdomínios aplica-se a política <code>sp</code>.</li>
+</ul>
+
+<p>O resultado fica num cabeçalho <code>Authentication-Results</code> acrescentado à mensagem:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>Authentication-Results: mail.softelabs.pt;
+	spf=pass smtp.mailfrom=exemplo.org;
+	dkim=pass header.d=exemplo.org;
+	dmarc=pass header.from=exemplo.org</code></pre>
+
+<p>Antes de o acrescentar, o servidor apaga qualquer <code>Authentication-Results</code> que já venha na mensagem a fingir ser dele (RFC 8601, secção 5). Sem isso, um remetente esperto podia escrever ele próprio «dkim=pass» e enganar o cliente.</p>
+
+<p>Com o resultado na mão, a decisão é simples: se o SPF ou o DMARC falham, a mensagem vai para a pasta <strong>Junk</strong>; se o domínio de origem publica <code>p=reject</code> e o DMARC falha, a mensagem é recusada logo na conversa SMTP com um 550. O servidor nunca aceita mensagens para domínios que não são seus, ou seja, não é um <em>relay</em> aberto.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Enviar: assinatura, fila e avisos de falha</h2>
+
+<p>O envio entra pelas portas 587 (STARTTLS) e 465 (TLS desde o primeiro byte), sempre com autenticação. Cada utilizador só pode usar como remetente o seu próprio endereço ou um dos seus aliases. O servidor acrescenta <code>Date</code> e <code>Message-ID</code> quando faltam, assina com DKIM (rsa-sha256, relaxed/relaxed) e põe a mensagem na fila.</p>
+
+<p>A fila tenta entregar ao servidor MX de cada destinatário, com STARTTLS quando o outro lado o oferece. Se a entrega falha temporariamente, volta a tentar com intervalos crescentes:</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;display:block;overflow-x:auto;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Tentativa</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">1.ª</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">2.ª</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">3.ª</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">4.ª</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">5.ª</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">6.ª</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">7.ª</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">8.ª</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">9.ª</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">seguintes</th></tr></thead>
+<tbody><tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Próxima daqui a</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">1 min</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">5 min</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">15 min</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">30 min</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">1 h</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">2 h</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">4 h</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">6 h</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">8 h</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">12 h</td></tr></tbody>
+</table>
+
+<p>Ao fim de 72 horas, ou logo que o destino responda com um erro permanente (5xx), o remetente recebe um aviso de falha no formato normalizado (DSN, RFC 3464), com a mensagem original em anexo e o motivo exato que o outro servidor deu.</p>
+
+<p>Há ainda um «guarda» contra força bruta: 5 autenticações falhadas em 10 minutos bloqueiam o IP durante 30 minutos. Os limites de ligações aplicam-se no total e por IP.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>O que aprendemos em produção: o PTR e o smarthost</h2>
+
+<p>O servidor está em uso no domínio softelabs.pt. A receção funcionou à primeira. O envio também, tecnicamente: as mensagens chegavam ao destino com SPF, DKIM e DMARC todos a passar. Mas o Gmail punha-as no spam.</p>
+
+<p>A razão não estava no SoftCorreio. A ligação à Internet tem um IP cujo DNS inverso (PTR) é um nome genérico do operador, do tipo que os grandes fornecedores associam a ligações domésticas e a computadores infetados. Não basta ter tudo certo no nosso DNS; o IP de onde sai a mensagem também tem de ter boa reputação, e isso não depende de nós.</p>
+
+<p>A solução clássica é um <strong>smarthost</strong>: em vez de entregar diretamente ao MX de destino, o servidor entrega a um serviço de envio com boa reputação (usámos o SMTP2GO, mas qualquer serviço com SMTP autenticado serve), que reencaminha. A assinatura DKIM continua a ser a nossa, por isso o alinhamento DMARC mantém-se. A configuração é uma secção do ficheiro:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>[relay]
+smarthost      = smtp.fornecedor.example
+smarthost_port = 587
+smarthost_tls  = starttls
+smarthost_user = utilizador-do-servico
+smarthost_pass = ********</code></pre>
+
+<p>A primeira tentativa deu um <code>535 Authentication failed</code>. Isto levou a três melhorias na versão 1.0.5:</p>
+<ul>
+<li><strong>Login próprio em UTF-8.</strong> O <code>smtplib</code> do Python só aceita palavras-passe em ASCII. O servidor passou a fazer ele próprio os mecanismos PLAIN, LOGIN e CRAM-MD5, por esta ordem, em UTF-8. As aspas à volta dos valores no ficheiro de configuração são ignoradas.</li>
+<li><strong>Um 535 já não devolve as mensagens.</strong> Um login recusado pelo smarthost é um problema de configuração, não do destinatário. As mensagens ficam na fila até a configuração ser corrigida, em vez de gerarem avisos de falha. E <code>systemctl reload</code> volta a ler a secção <code>[relay]</code> sem reiniciar.</li>
+<li><strong>Um comando para testar.</strong> <code>softcorreio relay-test</code> mostra o que foi lido da configuração (sem a palavra-passe), liga ao smarthost, faz STARTTLS e tenta cada mecanismo, dizendo qual passou. Com <code>--to</code>, envia também uma mensagem de teste.</li>
+</ul>
+
+<p>Com o <code>relay-test</code>, o diagnóstico ficou claro em segundos: os três mecanismos davam 535, por isso o problema estava nas credenciais e no serviço, não no código. A causa final foi curiosa: a conta estava na região europeia do fornecedor e só autenticava no endereço SMTP dessa região. Com o endereço regional, o envio passou a funcionar, e o correio deixou de cair no spam.</p>
+
+<blockquote class="fc-cn-pullquote" style="border-left:4px solid #0b3f4c;margin:1em 0;padding:.2em 1em;font-style:italic;">
+<p>Ter tudo certo no DNS é necessário, mas não chega: a reputação do IP de onde sai a mensagem conta tanto como as assinaturas.</p>
+</blockquote>
+</section>
+
+<section class="fc-cn-section">
+<h2>IMAP: um pormenor de ordem que baralhava a app</h2>
+
+<p>O servidor IMAP implementa o IMAP4rev1 com as extensões de que um cliente moderno precisa: IDLE (aviso imediato de correio novo), MOVE, UIDPLUS, SPECIAL-USE (pastas com papéis como Enviadas, Rascunhos, Lixo), LITERAL+, NAMESPACE e nomes de pastas com acentos. Também há POP3 para quem o prefira.</p>
+
+<p>Um dos erros mais instrutivos apareceu quando a app guardava uma cópia em Enviadas com <code>APPEND</code>. O servidor respondia com o <code>OK</code> do comando e só depois enviava as notificações pendentes (<code>* 12 EXISTS</code>). A norma diz que essas respostas sem etiqueta devem chegar <em>antes</em> do <code>OK</code> etiquetado, e a app, que lê respostas por ordem, atribuía-as ao comando seguinte. A versão 1.0.4 corrigiu a ordem e passou a suportar <code>EXPUNGE</code> e <code>UID EXPUNGE</code>, que a app usa para apagar.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Instalação: systemd, sem root e com TLS renovável</h2>
+
+<p>O <code>install.sh</code> copia o código para <code>/opt/softcorreio</code>, cria o utilizador <code>softcorreio</code>, a configuração em <code>/etc/softcorreio</code> e os dados em <code>/var/lib/softcorreio</code>. O serviço corre sem privilégios: a única capacidade que recebe é a de abrir portas abaixo de 1024.</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>[Service]
+User=softcorreio
+ExecStart=/usr/bin/python3 -m softcorreio -c /etc/softcorreio/softcorreio.conf serve
+ExecReload=/bin/kill -HUP $MAINPID
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/softcorreio
+UMask=0077</code></pre>
+
+<p>O <code>SIGHUP</code> recarrega o certificado TLS sem cortar as ligações abertas. O servidor até arranca sem certificado, e abre as portas 465, 993 e 995 quando ele aparecer. Um <em>hook</em> do certbot copia o certificado Let's Encrypt para o sítio certo em cada renovação. Quando a porta 80 do servidor está atrás de um proxy que não entrega o desafio HTTP, a renovação faz-se pelo desafio DNS.</p>
+
+<p>A gestão faz-se com a ferramenta <code>softcorreio</code>:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>sudo softcorreio domain add exemplo.pt
+sudo softcorreio account add ana@exemplo.pt --name "Ana" --quota 5000
+sudo softcorreio alias set postmaster@exemplo.pt ana@exemplo.pt
+sudo softcorreio dkim keygen exemplo.pt
+sudo softcorreio dns exemplo.pt       # mostra os registos MX, SPF, DKIM e DMARC a publicar
+sudo softcorreio dkim on exemplo.pt   # depois de o DNS propagar
+sudo softcorreio doctor exemplo.pt    # verifica MX, A, PTR, SPF, DKIM e DMARC publicados
+sudo softcorreio queue list</code></pre>
+
+<p>O <code>doctor</code> é o comando mais útil no primeiro dia: pergunta ao DNS público tudo o que o servidor precisa e diz o que falta, em linguagem simples.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>A app: um cliente que mostra o que o servidor decidiu</h2>
+
+<p>A app SoftCorreio é um cliente IMAP e SMTP escrito em Kotlin, com a interface em Jetpack Compose, que se adapta ao telemóvel (barra inferior) e ao tablet (barra lateral). O protocolo foi escrito de raiz, sem bibliotecas de email, e testado contra o servidor Python verdadeiro.</p>
+
+<ul>
+<li><strong>Contas.</strong> A predefinição «SoftCorreio» pede só o nome do servidor e usa IMAP na porta 993 e SMTP na 465, ambos com TLS. Também funciona com Gmail, Outlook ou o servidor do operador (com palavra-passe de aplicação).</li>
+<li><strong>Ler.</strong> Pastas com os papéis especiais do servidor, pesquisa feita no próprio servidor (com acentos), anexos, cabeçalhos completos e a origem da mensagem. O HTML é mostrado sem imagens remotas nem scripts. E cada mensagem mostra o resultado de SPF, DKIM e DMARC lido do <code>Authentication-Results</code>.</li>
+<li><strong>Escrever.</strong> Responder, responder a todos e reencaminhar, com anexos até 35 MB. Guarda uma cópia em Enviadas, marca o original como respondido e guarda os rascunhos no servidor, onde o Thunderbird ou outro cliente também os vê.</li>
+<li><strong>Eliminar no servidor</strong> (desde a 2.1.0). Uma a uma, em seleção múltipla ou a pasta inteira. Por baixo é <code>UID STORE +FLAGS (\Deleted)</code> seguido de <code>UID EXPUNGE</code>, que só apaga aquelas mensagens. Se o servidor não tiver UIDPLUS, a app recorre ao <code>EXPUNGE</code> simples.</li>
+</ul>
+
+<h3>Certificados, palavras-passe e bloqueio</h3>
+
+<p>Se o servidor usa Let's Encrypt, o certificado é validado pelo sistema e pelo nome do servidor, como num navegador. Se usa um certificado autoassinado, a app mostra a impressão SHA-256 e, se o utilizador confirmar, passa a aceitar só aquele certificado (<em>pinning</em>). As palavras-passe das contas ficam cifradas com o Android Keystore. No telemóvel, a app abre com biometria ou PIN e volta a pedir ao fim de 30 segundos em segundo plano. O ecrã está protegido contra capturas, as cópias de segurança do Android estão desligadas, e as contas podem passar para outro aparelho num ficheiro <code>.slb</code> cifrado com palavra-passe (AES-256-GCM, PBKDF2 com 200 000 iterações).</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Escrever em HTML sem abrir a porta a scripts</h2>
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/11/file_00000000389c824380f79cdbc14c150c_8ccd812a.jpg">
+<p>A versão 2.2.0 trouxe um editor visual: negrito, itálico, sublinhado, riscado, cor, títulos, listas, citações e ligações, com desfazer. O Compose não tem um editor de texto rico, por isso o editor é uma WebView com um documento <code>contenteditable</code> que vem dentro da app. É o único sítio da app com JavaScript, e está fechado a sete chaves:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>&lt;meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline';
+               style-src 'unsafe-inline'; img-src data:"&gt;</code></pre>
+
+<ul>
+<li>A política de segurança de conteúdo não deixa carregar nada de fora, e a WebView tem os pedidos de rede bloqueados e o acesso a ficheiros desligado.</li>
+<li>A ponte entre o JavaScript e o Kotlin tem uma única função, <code>changed(html)</code>, que entrega o conteúdo do editor. Não há forma de o JavaScript chamar mais nada da app.</li>
+<li>Antes de sair, o HTML passa por um limpador em Kotlin puro com <strong>lista branca</strong>: ficam só etiquetas de formatação (<code>b</code>, <code>i</code>, <code>u</code>, <code>p</code>, listas, <code>blockquote</code>, <code>a</code>, <code>font</code>…), e os únicos atributos que sobrevivem são <code>href</code> com <code>http</code>, <code>https</code> ou <code>mailto</code>, e <code>color</code> com um valor simples. Scripts, estilos, eventos, imagens e formulários saem com o conteúdo.</li>
+</ul>
+
+<p>A mensagem é enviada como <code>multipart/alternative</code>: uma parte HTML e uma parte em texto simples gerada a partir dela, com as listas como «•» e «1.», as ligações como «texto &lt;url&gt;» e as citações com «&gt; ». Quem lê num cliente só de texto recebe uma mensagem legível, e os filtros de spam, que desconfiam de mensagens só em HTML, ficam satisfeitos. A preferência entre formatado e texto simples fica lembrada.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Como foi testado</h2>
+
+<ul>
+<li><strong>Servidor: 21 testes automáticos</strong> (<code>unittest</code>). Arrancam dois servidores SoftCorreio em 127.0.0.1 com um DNS simulado e usam os clientes <code>smtplib</code>, <code>imaplib</code> e <code>poplib</code> do Python. Cobrem a entrega entre os dois servidores com SPF, DKIM e DMARC a passar, os avisos de falha, a recusa de relay, os remetentes falsificados com DMARC <code>p=reject</code>, o tamanho máximo, o IMAP com IDLE, o POP3, o bloqueio de IP, o recarregamento do TLS e o smarthost (com a assinatura DKIM verificada à chegada).</li>
+<li><strong>App: 10 testes na JVM</strong>, 5 dos quais correm contra o servidor Python verdadeiro: certificado fixado, palavra-passe errada, pastas, envio, pesquisa, marcas, mover, cópia em Enviadas, rascunhos e eliminação. Os outros 5 testam o MIME, os nomes de pastas em UTF-7 modificado e o limpador de HTML, e o editor foi experimentado num navegador Chromium.</li>
+<li><strong>Em produção</strong>, o servidor recebe e envia correio no domínio softelabs.pt, através do smarthost.</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Limites, ditos às claras</h2>
+
+<blockquote class="fc-cn-pullquote" style="border-left:4px solid #0b3f4c;margin:1em 0;padding:.2em 1em;font-style:italic;">
+<p>O SoftCorreio é um servidor para uma casa ou uma pequena empresa, não um fornecedor de email.</p>
+</blockquote>
+
+<ul>
+<li>Não é um servidor de grande volume: uma <em>thread</em> por ligação e índices JSON por pasta chegam para dezenas de caixas, não para milhares.</li>
+<li>As mensagens não estão cifradas em repouso no servidor; ficam protegidas pelas permissões do utilizador <code>softcorreio</code>. Para mais, use cifra de disco (LUKS).</li>
+<li>Não há filtro de spam por conteúdo nem antivírus: só SPF, DKIM, DMARC e a pasta Junk. Pode pôr-se o rspamd à frente.</li>
+<li>Os reencaminhamentos para fora não usam SRS, por isso podem falhar o SPF no destino. Também não há MTA-STS, DANE, ARC, Sieve nem webmail.</li>
+<li>O domínio organizacional do DMARC usa uma lista curta de sufixos (como <code>com.pt</code> ou <code>co.uk</code>), não a lista pública de sufixos completa.</li>
+<li>A app não avisa quando chega correio com ela fechada, não lê sem rede e não suporta OAuth2: o Gmail e o Outlook pedem uma palavra-passe de aplicação. Não tem imagens embutidas no editor.</li>
+<li>Num IP com DNS inverso genérico, o envio direto vai quase de certeza para o spam dos grandes fornecedores. Conte com um smarthost.</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Para terminar</h2>
+
+<p>Montar um servidor de email em 2026 é menos uma questão de código e mais uma questão de reputação: o SMTP, o IMAP e até o DKIM cabem em poucos milhares de linhas, mas a confiança dos grandes fornecedores conquista-se com DNS bem feito, um IP limpo e paciência. O SoftCorreio tenta tornar essa parte visível: o <code>doctor</code> diz o que falta no DNS, o <code>relay-test</code> diz porque é que o smarthost recusa, e a app mostra em cada mensagem o que o servidor verificou.</p>
+
+<p>Se experimentar e encontrar um servidor de destino que não aceite as mensagens, ou uma extensão IMAP de que sinta falta, diga-me. É assim que o servidor cresce.</p>
+</section>
+
+<aside class="fc-cn-cta fc-cn-cta--bottom" style="border:3px dashed #0b3f4c;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p style="margin:0 0 8px 0;"><strong>⬇ Obter a app SoftCorreio</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/index-en.html#catalogo" rel="noopener"><strong>[LINK DA LOJA DE APPS]</strong></a></p>
+</aside>
+<div style="
+    margin: 30px 0;
+    padding: 18px 22px;
+    background: #f8f7f4;
+    border-left: 4px solid #b59452;
+    border-radius: 4px;
+    font-family: Georgia, 'Times New Roman', serif;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+">
+    <div style="
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        color: #92743c;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+    ">
+        &#10022; Autoria e Investigação
+    </div>
+
+    <p style="
+        font-size: 15px;
+        line-height: 1.8;
+        color: #343434;
+        font-style: italic;
+        margin: 0;
+    ">
+        Artigo da autoria de
+        <strong>Francisco Gonçalves</strong>
+        e co-autoria de
+        <strong>Augustus Veritas</strong>,
+        na investigação de fontes.
+    </p>
+
+    <div style="
+        margin-top: 12px;
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        color: #777777;
+        letter-spacing: 1px;
+    ">
+        Fragmentos do Caos &middot; Redação Editorial
+    </div>
+</div>
+
+
+<p class="fc-cn-note"><small>SoftCorreio é um projeto da SofteLabs. Sem anúncios, contas na nuvem nem recolha de dados. Os nomes de servidor e os endereços nos exemplos são ilustrativos.</small></p>
+
+</div>
+</article>
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>

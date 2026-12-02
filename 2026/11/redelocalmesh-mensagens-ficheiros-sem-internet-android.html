@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RedeLocalMesh: mensagens e ficheiros entre telemóveis sem internet</title>
+<meta name="description" content="RedeLocalMesh: mensagens e ficheiros entre telemóveis sem internet">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">RedeLocalMesh: mensagens e ficheiros entre telemóveis sem internet</h1>
+      <p class="meta">Publicado em 2026-11-30 12:57:35</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/11/redelocalmesh-destaque_5dbb43a1.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news" data-fc-format="canonical" lang="pt-PT">
+<p class="fc-cn-kicker">Redes · Android</p>
+<p class="fc-cn-dek"><strong>Descoberta por Bluetooth LE, grupo Wi-Fi Direct da equipa sem convites, cifra de ponta a ponta com P-256 e AES-GCM, entrega por armazenar e reencaminhar e uma pasta partilhada no browser, tudo sem rede móvel, sem router e sem contas.</strong></p>
+<div class="fc-cn-body">
+<p class="fc-cn-lede"><em>Numa obra no meio do monte, num trabalho de campo ou depois de uma tempestade, a primeira coisa a desaparecer é a rede móvel. Os telemóveis continuam a ter Wi-Fi, Bluetooth e GPS, mas de repente não servem para enviar uma fotografia ao colega que está a 200 metros. A RedeLocalMesh resolve esse caso: os telemóveis de uma equipa encontram-se sozinhos, falam diretamente uns com os outros e trocam mensagens, coordenadas, listas de tarefas, plantas e fotografias, tudo cifrado de ponta a ponta. Sem internet, sem rede móvel, sem router e sem contas.</em></p>
+
+<p>Este é o relato técnico de como funciona: como é que os telemóveis se descobrem sem se denunciarem a estranhos, como é que uma palavra-passe combinada de viva voz se transforma em chaves, rede Wi-Fi e sinais, como é que uma mensagem salta de telemóvel em telemóvel sem que os intermediários a possam ler, e como se abre uma pasta do telemóvel no browser de um portátil. No fim, os limites, ditos às claras, porque uma app destas promete facilmente mais do que o rádio consegue dar.</p>
+
+<!--more-->
+
+<aside class="fc-cn-cta fc-cn-cta--top" style="border:3px dashed #0b3f4c;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p style="margin:0 0 8px 0;"><strong>⬇ Obter a app RedeLocalMesh na loja de apps (Android 10 ou superior)</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/index-en.html#catalogo" rel="noopener"><strong>[LINK DA LOJA DE APPS]</strong></a></p>
+</aside>
+
+<section class="fc-cn-section">
+<h2>O problema: uma equipa, vários telemóveis e nenhuma rede</h2>
+
+<p>Quase todas as apps de mensagens partem do princípio de que há um servidor algures na internet. Quando não há, ficam mudas, mesmo com o destinatário ao alcance da voz. O Android, no entanto, tem tudo o que é preciso para os telemóveis falarem diretamente: <strong>Wi-Fi Direct</strong> para dados a dezenas de megabits, <strong>Bluetooth Low Energy</strong> para anunciar presença gastando pouca bateria, e um <strong>hotspot local</strong> para receber portáteis. O que falta é juntar as peças de forma que funcionem sozinhas, sem diálogos de emparelhamento a cada ligação.</p>
+
+<p>A RedeLocalMesh foi desenhada com quatro objetivos:</p>
+<ul>
+<li><strong>Zero infraestrutura.</strong> Nada de servidores, contas, números de telefone ou nuvem. Uma equipa é um nome e uma palavra-passe, combinados pessoalmente.</li>
+<li><strong>Ligação automática.</strong> Ligar o interruptor e guardar o telemóvel no bolso. Os colegas que estiverem perto encontram-se e formam a rede sem toques nem confirmações.</li>
+<li><strong>Cifra de ponta a ponta a sério.</strong> Uma mensagem para uma pessoa só é legível por essa pessoa, mesmo que viaje por três telemóveis de colegas até lá chegar.</li>
+<li><strong>Honestidade sobre o rádio.</strong> Wi-Fi Direct não é uma rede em malha. A app diz o que faz em tempo real e o que faz só quando alguém se desloca.</li>
+</ul>
+</section>
+
+<aside class="fc-cn-factbox" aria-label="Ficha técnica" style="border-left:4px solid #0b3f4c;background:#f3f5f6;padding:12px 18px;margin:24px 0;">
+<h2 class="fc-cn-factbox-title">Ficha técnica</h2>
+<dl>
+<dt>App</dt><dd>RedeLocalMesh 1.0.0 para Android 10 ou superior, telemóvel e tablet</dd>
+<dt>Descoberta</dt><dd>Bluetooth LE (só anúncio, sem GATT) e sinais UDP na rede local</dd>
+<dt>Transporte</dt><dd>Grupo Wi-Fi Direct da equipa, hotspot local ou qualquer rede Wi-Fi partilhada</dd>
+<dt>Criptografia</dt><dd>ECDH e ECDSA P-256, AES-256-GCM, HKDF-SHA256, PBKDF2 com 200 000 iterações</dd>
+<dt>Multi-salto</dt><dd>Armazenar e reencaminhar, até 8 saltos e 3 dias (configurável)</dd>
+<dt>Partilha no browser</dt><dd>Servidor HTTP próprio, PIN opcional, descargas com retoma</dd>
+<dt>Código</dt><dd>Kotlin e Jetpack Compose, cerca de 4200 linhas, motor sem dependências Android</dd>
+<dt>Idiomas</dt><dd>Português e inglês</dd>
+<dt>Contas e telemetria</dt><dd>Nenhumas</dd>
+</dl>
+</aside>
+
+<section class="fc-cn-section">
+<h2>Por dentro: como os telemóveis se encontram</h2>
+
+<figure class="fc-cn-figure">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/11/redelocalmesh-ilustracao_7d6c893b.jpg" alt="Diagrama: a palavra-passe da equipa gera a chave da equipa e dela saem o sinal BLE, o grupo Wi-Fi Direct e o canal da equipa; no grupo A os telemóveis ligam-se ao dono do grupo, que reencaminha de imediato; um colega que se desloca leva os pacotes cifrados até ao grupo B; um portátil abre a pasta partilhada por HTTP" width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption>Como a rede se forma: descoberta por BLE, estrela Wi-Fi Direct e armazenar e reencaminhar entre grupos.</figcaption>
+</figure>
+
+<p>Cada telemóvel com a rede ligada emite, de poucos em poucos segundos, um pequeno sinal Bluetooth LE. Esse sinal tem 14 bytes, o suficiente para caber num anúncio BLE clássico, e diz apenas três coisas: «sou da equipa», «o meu identificador curto é este» e «sou dono do grupo, tenho o servidor HTTP ligado ou tenho o hotspot ligado».</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>"RL" | versão | etiqueta da janela (6) | id curto cifrado (4) | flags (1)</code></pre>
+
+<p>A etiqueta é um HMAC da janela de tempo atual (15 minutos) com uma chave da equipa, e o identificador curto vai cifrado com essa janela. O efeito é duplo: quem não é da equipa não reconhece o sinal como sendo da RedeLocalMesh de ninguém em particular, e não consegue seguir o mesmo telemóvel de uma janela para a seguinte. Quem é da equipa reconhece-o de imediato, aceitando a janela anterior e a seguinte para tolerar relógios desacertados.</p>
+
+<p>Quando um telemóvel vê colegas, decide sozinho o que fazer:</p>
+<ul>
+<li>Se algum colega anuncia que é <strong>dono do grupo</strong>, junta-se a esse grupo Wi-Fi Direct.</li>
+<li>Se ninguém é dono e o seu identificador curto é o <strong>menor</strong> de todos os que vê, cria o grupo.</li>
+<li>Se, por azar, dois donos se encontram no mesmo sítio, o de identificador maior desfaz o seu e junta-se ao outro.</li>
+</ul>
+
+<p>A regra é a mesma em todos os telemóveis, por isso não há negociação: todos chegam à mesma conclusão a partir do que veem. O BLE serve só para isto. Não há ligações GATT nem dados por Bluetooth, o que também poupa uma permissão (<code>BLUETOOTH_CONNECT</code>). As mensagens e os ficheiros passam sempre por Wi-Fi.</p>
+
+<p>Se os telemóveis já estiverem na mesma rede (um router que exista no local, o hotspot de um deles), o mesmo sinal é difundido por UDP na porta 47781, de 4 em 4 segundos, em todas as interfaces IPv4. Quem o ouve liga-se por TCP. Para routers que bloqueiam difusões, há «Ligar por IP…».</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Uma palavra-passe, várias chaves</h2>
+
+<p>Tudo começa no nome e na palavra-passe da equipa. A app nunca guarda a palavra-passe: guarda uma chave derivada dela, e dessa chave saem todas as outras.</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>chave da equipa = PBKDF2-HMAC-SHA256(palavra-passe,
+                    sal = "RedeLocalMesh team v1:" + nome normalizado,
+                    200 000 iterações, 32 bytes)
+
+canal da equipa   = HKDF(chave, "RLM team channel")
+sinal BLE/UDP     = HKDF(chave, "RLM beacon")
+nome do grupo     = "DIRECT-RL-" + HKDF(chave, "RLM p2p name")[4 bytes]
+palavra-passe Wi-Fi = HKDF(chave, "RLM p2p pass") em 16 caracteres sem ambiguidades</code></pre>
+
+<p>O último par é o truque que torna a ligação automática. Desde o Android 10, o <code>WifiP2pConfig.Builder</code> deixa criar e juntar um grupo Wi-Fi Direct com nome e palavra-passe escolhidos pela app, sem o diálogo de convite que o Wi-Fi Direct clássico mostra a cada ligação. Como todos os telemóveis da equipa derivam o mesmo nome e a mesma palavra-passe, juntam-se sem perguntar nada a ninguém. E como é uma rede WPA2 normal, um portátil também se liga a ela: a app mostra o nome, a palavra-passe e um código QR.</p>
+
+<p>Cada telemóvel tem ainda a sua própria identidade: um par de chaves P-256 para assinar (ECDSA) e outro para acordar chaves (ECDH), criados no aparelho. Para confirmar que ninguém se fez passar por um colega, a app mostra um <strong>número de segurança</strong> de 12 algarismos, calculado a partir das chaves públicas, que se compara pessoalmente e se marca como verificado.</p>
+
+<p>Porquê P-256 e não as curvas mais modernas X25519 e Ed25519? Porque o Android só as oferece a partir da API 33, e a app suporta o Android 10 (API 29). A curva P-256 tem uma armadilha conhecida: o JCA não garante que um ponto recebido está mesmo na curva, e um ponto inválido pode revelar bits da chave privada. Por isso, antes de qualquer ECDH, a app verifica à mão que <code>y² = x³ + ax + b (mod p)</code>.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>O aperto de mão entre dois telemóveis</h2>
+
+<p>As ligações entre telemóveis são TCP na porta 47780. Antes de trocarem qualquer dado, os dois lados fazem um aperto de mão curto:</p>
+<ol>
+<li><strong>HELLO</strong>, em claro: identificador, chaves públicas, uma chave P-256 efémera, um nonce e uma etiqueta da equipa. Se a etiqueta não bater certo, a ligação fecha logo.</li>
+<li>Os dois calculam <code>T = SHA-256(HELLO do iniciador ‖ HELLO do respondedor)</code> e derivam duas chaves de sessão, uma por sentido, com HKDF sobre o ECDH efémero e com a chave da equipa como sal.</li>
+<li><strong>AUTH</strong>, já cifrado: cada lado assina <code>T</code> com a sua chave de identidade. Quem não tem a chave da equipa não consegue decifrar o primeiro AUTH; quem não tem a chave privada não consegue assinar.</li>
+</ol>
+
+<p>A partir daí, cada trama é <code>comprimento ‖ AES-256-GCM</code> com um contador de 64 bits como nonce, até 1 MiB por trama, com um PING a cada 15 segundos e fecho ao fim de 60 segundos de silêncio. Como as chaves de sessão vêm de chaves efémeras, a ligação tem sigilo futuro: gravar o tráfego hoje e roubar o telemóvel amanhã não chega para decifrar a ligação. Quando os dois lados se ligam ao mesmo tempo, fica a ligação aberta pelo identificador menor, com a mesma regra dos dois lados.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Pacotes que os intermediários transportam mas não leem</h2>
+
+<p>Cada mensagem, coordenada, lista de tarefas ou ficheiro vira um <strong>pacote</strong>. O pacote é a unidade que viaja pela rede, e é desenhado para poder passar por telemóveis que não são o destino:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>"RLB1" | u32 | cabeçalho JSON assinado | u16 | assinatura ECDSA
+       | HMAC da equipa (32) | corpo cifrado</code></pre>
+
+<ul>
+<li>O conteúdo é cifrado com uma <strong>chave aleatória de 256 bits</strong> por pacote.</li>
+<li>Essa chave é embrulhada para cada destinatário com ECIES (P-256 efémera, ECDH, HKDF, AES-GCM). Numa conversa com uma pessoa, só essa pessoa a desembrulha. O remetente embrulha-a sempre também para si próprio, para conseguir reler o que enviou.</li>
+<li>Nas mensagens para <strong>toda a equipa</strong>, a chave é embrulhada com a chave do canal da equipa, e qualquer membro, presente ou futuro, a consegue ler.</li>
+<li>O corpo é cifrado em blocos de 64 KiB com AES-256-GCM. O nonce é a base XOR o número do bloco, e os dados autenticados incluem o número do bloco e uma marca de «último bloco». Isto impede que alguém corte, reordene ou junte blocos de pacotes diferentes sem ser apanhado.</li>
+</ul>
+
+<p>Um telemóvel que só transporta o pacote verifica a assinatura do remetente, o HMAC da equipa e o SHA-256 do corpo, e recusa pacotes falsificados ou corrompidos. Mas não lê o conteúdo. O que um membro da equipa consegue ver de um pacote alheio são os metadados: quem enviou, para quem, o tamanho e as datas.</p>
+
+<blockquote class="fc-cn-pullquote" style="border-left:4px solid #0b3f4c;margin:1em 0;padding:.2em 1em;font-style:italic;">
+<p>Os colegas pelo caminho são carteiros: confirmam que o envelope é genuíno, mas não o abrem.</p>
+</blockquote>
+</section>
+
+<section class="fc-cn-section">
+<h2>Multi-salto: armazenar e reencaminhar, sem magia</h2>
+
+<p>Aqui é preciso ser rigoroso, porque «rede em malha» é uma expressão que promete muito. O Wi-Fi Direct é uma <strong>estrela</strong>: um dono do grupo e vários clientes, e cada telemóvel só está num grupo de cada vez. Dentro do grupo, os clientes ligam-se por TCP ao dono, e o dono reencaminha de imediato. Até aí, a entrega é em tempo real.</p>
+
+<p>Entre grupos separados não há rádio a fazer a ponte. A RedeLocalMesh resolve isso como as redes tolerantes a atrasos: cada telemóvel <strong>guarda</strong> os pacotes que recebe e <strong>entrega-os</strong> a quem encontrar depois. O colega que vai da frente de obra até ao estaleiro leva as mensagens no bolso, sem fazer nada, e entrega-as ao chegar.</p>
+
+<p>Quando dois telemóveis se ligam, trocam três tipos de mensagens:</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;display:block;overflow-x:auto;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Mensagem</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Conteúdo</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Para quê</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;"><code>INV</code></td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">identificador e número de saltos de cada pacote</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">dizer o que tenho</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;"><code>WANT</code></td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">identificador e deslocamento</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">pedir o que falta, a partir do byte certo</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;"><code>DATA</code></td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">blocos de 256 KiB</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">transferir, com retoma se a ligação cair</td></tr>
+</tbody>
+</table>
+
+<p>Um pacote novo é oferecido a todos os vizinhos, atuais e futuros, até expirar (3 dias por omissão, de 1 a 30) ou atingir o máximo de saltos (8 por omissão, até 32). É encaminhamento epidémico: não há tabelas de rotas, e o mesmo pacote pode chegar por vários caminhos, sendo os duplicados descartados pelo identificador. Quando o destinatário o recebe, devolve um <strong>recibo</strong> cifrado só para o remetente, que passa a ver «✓✓ entregue». Cartões com o nome de cada aparelho propagam-se da mesma forma, para que toda a gente saiba quem é quem, mesmo sem se ter cruzado.</p>
+
+<p>Os pacotes ficam num armazém próprio, selado com uma chave local do aparelho. Há uma quota (1 GB por omissão): quando enche, saem primeiro os pacotes de terceiros mais antigos, e os ficheiros que o próprio enviou ou recebeu ficam fixados até serem apagados.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Uma pasta do telemóvel no browser de um portátil</h2>
+
+<p>Nem toda a gente da equipa tem a app, e às vezes o ficheiro tem de ir para um portátil. Para isso há um servidor HTTP/1.1 escrito de raiz sobre <em>sockets</em>, na porta 8080 por omissão. Escolhe-se uma pasta no seletor do Android (sem pedir acesso geral ao armazenamento) e qualquer aparelho ligado ao grupo Wi-Fi Direct da equipa ou ao hotspot local a abre no browser, num endereço como <code>http://192.168.49.1:8080/</code>.</p>
+
+<ul>
+<li>Listagem e descarga com <code>Range</code>, para retomar ficheiros grandes.</li>
+<li>Envio opcional para a pasta, em fluxo, até 2 GB por ficheiro, sem nunca substituir um ficheiro existente (acrescenta « (2)»).</li>
+<li>Nomes de ficheiros saneados: <code>..</code>, ficheiros ocultos e separadores são recusados, para ninguém sair da pasta.</li>
+<li>PIN opcional, com <em>cookie</em> de sessão aleatória (HttpOnly, SameSite=Strict, 12 h). Cinco erros seguidos do mesmo IP bloqueiam esse IP durante um minuto.</li>
+<li>Páginas sem scripts, com política de segurança de conteúdo, <code>nosniff</code> e <code>no-store</code>.</li>
+</ul>
+
+<p>O que o servidor <strong>não</strong> tem é HTTPS. Sem internet não há como obter um certificado válido, e um certificado autoassinado só ensina as pessoas a ignorar avisos do browser. A app di-lo onde se liga o servidor: o tráfego do browser é visível a quem estiver na mesma rede Wi-Fi. Para o que exige sigilo, usam-se as mensagens da app.</p>
+
+<p>Para os portáteis há ainda o <strong>hotspot local</strong> (<code>LocalOnlyHotspot</code>). Aqui o Android impõe uma regra: o nome e a palavra-passe são escolhidos ao acaso pelo sistema de cada vez que o hotspot arranca, e fixá-los exige permissões de sistema que uma app normal não tem. A app mostra-os com um QR para a câmara de outro aparelho ler. Na prática, o grupo Wi-Fi Direct da equipa chega quase sempre, tem credenciais fixas e também aceita portáteis.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Manter a rede viva com o ecrã apagado</h2>
+
+<p>Uma rede destas só é útil se continuar a funcionar com o telemóvel no bolso. A app usa um serviço em primeiro plano do tipo <code>connectedDevice</code>, com notificação permanente sem nomes, um WakeLock parcial, WifiLocks de alto desempenho e baixa latência, e um MulticastLock para continuar a ouvir os sinais UDP com o ecrã apagado. Se o sistema matar o processo, o serviço volta (<code>START_STICKY</code>).</p>
+
+<p>A escolha do tipo não é um pormenor. O tipo <code>dataSync</code>, que seria a escolha óbvia, tem no Android 15 um limite de 6 horas por dia, e uma equipa pode precisar da rede o dia inteiro. O tipo <code>connectedDevice</code> descreve o que a app faz de facto (manter ligações a aparelhos externos por Wi-Fi Direct e BLE) e não tem esse limite.</p>
+
+<p>As permissões são só as que o rádio exige: estado e alteração do Wi-Fi, <code>NEARBY_WIFI_DEVICES</code> e <code>BLUETOOTH_SCAN</code> marcadas como <code>neverForLocation</code>, anúncio BLE, notificações e serviço em primeiro plano. No Android 10 a 12, o sistema exige a localização para procurar aparelhos por Wi-Fi Direct e BLE, e a app pede-a só em primeiro plano. Não pede câmara (a fotografia usa a app de câmara do sistema), armazenamento (usa o seletor), localização em segundo plano, nem <code>BLUETOOTH_CONNECT</code>.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>No próprio telemóvel</h2>
+
+<p>Tudo o que a app guarda (identidade, chave da equipa, definições, membros e mensagens) vive num único ficheiro JSON cifrado com AES-256-GCM, com a chave no Android Keystore. Os ficheiros abertos noutra app são decifrados para a cache e apagados no arranque seguinte. As cópias de segurança do Android estão desligadas e o ecrã está protegido contra capturas.</p>
+
+<p>No telemóvel, a app pede biometria ou o código do aparelho ao abrir e depois de 30 segundos em segundo plano, e a rede continua a funcionar enquanto está bloqueada. No tablet, que costuma ficar num posto fixo, não há bloqueio próprio. Para mudar de telemóvel, exporta-se tudo para um ficheiro <code>.slb</code> cifrado com uma palavra-passe (AES-256-GCM, PBKDF2 com 200 000 iterações), com a opção de levar a identidade.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Como foi testado</h2>
+
+<p>O motor da app (criptografia, equipa, pacotes, armazém, ligações, encaminhamento, servidor HTTP, coordenadas e cópias <code>.slb</code>) está em Kotlin puro, sem dependências do Android, e tem <strong>18 testes automáticos</strong> que correm numa JVM normal:</p>
+<ul>
+<li>HKDF contra os vetores da RFC 5869, ECIES e ECDSA, e recusa de um ponto fora da curva.</li>
+<li>Cifra do corpo: tentativas de truncar, reordenar e alterar blocos são todas apanhadas.</li>
+<li>Derivação da equipa e das credenciais Wi-Fi Direct, sinais e janelas de tempo, e um sinal de outra equipa que não é reconhecido.</li>
+<li>Pacotes: o destinatário lê, o retransmissor não, e um pacote falsificado é recusado.</li>
+<li>Uma rede de <strong>três nós</strong> com entrega a dois saltos e o recibo a fazer o caminho de volta, o limite de saltos, as ligações duplicadas e uma transferência que retoma no byte certo depois de a ligação cair.</li>
+<li>O servidor HTTP: <code>Range</code>, tentativas de fuga da pasta, envio multipart, PIN e bloqueio.</li>
+</ul>
+
+<p>A app inteira compila sem erros. O que os testes na JVM não conseguem validar é o rádio: Wi-Fi Direct, BLE, hotspot e o comportamento do serviço com a gestão de bateria de cada fabricante só se confirmam em telemóveis reais, e esta versão 1.0.0 ainda vai passar por esse ensaio de campo. É a parte em que mais conto com a experiência de quem a usar.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Limites, ditos às claras</h2>
+
+<blockquote class="fc-cn-pullquote" style="border-left:4px solid #0b3f4c;margin:1em 0;padding:.2em 1em;font-style:italic;">
+<p>A RedeLocalMesh é uma ferramenta de trabalho para equipas sem rede, não equipamento de comunicações de emergência certificado.</p>
+</blockquote>
+
+<ul>
+<li><strong>O multi-salto não é encaminhamento em tempo real.</strong> Dentro de um grupo Wi-Fi Direct a entrega é imediata; entre grupos afastados, a mensagem só avança quando alguém se desloca entre eles.</li>
+<li><strong>O BLE serve só para descobrir colegas.</strong> Sem Wi-Fi não passam dados. O alcance típico é de 30 a 100 metros ao ar livre, bastante menos com paredes e betão.</li>
+<li><strong>O hotspot local tem nome e palavra-passe aleatórios</strong> a cada arranque, por decisão do Android, e muitos telemóveis não mantêm o hotspot e um grupo Wi-Fi Direct ao mesmo tempo.</li>
+<li><strong>O servidor HTTP não é cifrado.</strong> Use PIN, só em redes de confiança, e nada que exija sigilo.</li>
+<li><strong>Não há sigilo futuro nas mensagens.</strong> As ligações têm chaves efémeras, mas as chaves de identidade são estáticas (não há <em>double ratchet</em>): quem obtiver a chave privada de um aparelho lê as mensagens antigas desse aparelho que ainda existam.</li>
+<li><strong>O canal da equipa é legível por quem souber a palavra-passe da equipa</strong>, incluindo quem entrar depois. Se um telemóvel se perder, a equipa muda de palavra-passe.</li>
+<li>Os sinais BLE usam o identificador de fabricante <code>0xFFFF</code>, que o Bluetooth SIG reserva para testes, porque a SofteLabs não tem identificador próprio.</li>
+<li>No Android 10 a 12 a descoberta exige a localização ligada e não corre com a app em segundo plano (as ligações já abertas, o servidor e os sinais UDP continuam). Fabricantes com gestão de bateria agressiva podem parar o serviço.</li>
+<li>Não dá acesso à internet nem faz chamadas de voz.</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Para terminar</h2>
+
+<p>O mais interessante deste projeto foi descobrir quanto o Android já oferece para comunicação sem infraestrutura, e quanto disso está escondido atrás de diálogos, permissões e limites que mudam de versão para versão. A peça que fez a diferença foi pequena: derivar o nome e a palavra-passe do grupo Wi-Fi Direct da palavra-passe da equipa, para que os telemóveis se juntem sem perguntar. O resto é criptografia bem conhecida, aplicada com cuidado, e um modelo de entrega que não finge ser o que não é.</p>
+
+<p>Se a levar para uma obra, um trilho ou um exercício de proteção civil, diga-me como correu: quantos telemóveis, que distâncias, que marcas se portaram mal com a bateria. É assim que a próxima versão melhora.</p>
+</section>
+
+<aside class="fc-cn-cta fc-cn-cta--bottom" style="border:3px dashed #0b3f4c;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p style="margin:0 0 8px 0;"><strong>⬇ Obter a app RedeLocalMesh</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/index-en.html#catalogo" rel="noopener"><strong>[LINK DA LOJA DE APPS]</strong></a></p>
+</aside>
+<div style="
+    margin: 30px 0;
+    padding: 18px 22px;
+    background: #f8f7f4;
+    border-left: 4px solid #b59452;
+    border-radius: 4px;
+    font-family: Georgia, 'Times New Roman', serif;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+">
+    <div style="
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        color: #92743c;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+    ">
+        &#10022; Autoria e Investigação
+    </div>
+
+    <p style="
+        font-size: 15px;
+        line-height: 1.8;
+        color: #343434;
+        font-style: italic;
+        margin: 0;
+    ">
+        Artigo da autoria de
+        <strong>Francisco Gonçalves</strong>
+        e co-autoria de
+        <strong>Augustus Veritas</strong>,
+        na investigação de fontes.
+    </p>
+
+    <div style="
+        margin-top: 12px;
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        color: #777777;
+        letter-spacing: 1px;
+    ">
+        Fragmentos do Caos &middot; Redação Editorial
+    </div>
+</div>
+
+<p class="fc-cn-note"><small>RedeLocalMesh é um projeto da SofteLabs. Sem anúncios, contas na nuvem nem recolha de dados. Os endereços nos exemplos são os que o Android usa por omissão num grupo Wi-Fi Direct.</small></p>
+
+</div>
+</article>
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>

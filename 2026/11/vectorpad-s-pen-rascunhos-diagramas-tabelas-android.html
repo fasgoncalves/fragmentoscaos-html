@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VectorPad: rascunhos da S Pen que viram diagramas, tabelas e tarefas</title>
+<meta name="description" content="VectorPad: rascunhos da S Pen que viram diagramas, tabelas e tarefas">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">VectorPad: rascunhos da S Pen que viram diagramas, tabelas e tarefas</h1>
+      <p class="meta">Publicado em 2026-11-30 15:49:06</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/11/vectorpad-destaque_a2a9e7f9.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news" data-fc-format="canonical" lang="pt-PT">
+<p class="fc-cn-kicker">Ferramentas · Android</p>
+<p class="fc-cn-dek"><strong>Reconhecimento geométrico no aparelho com Ramer-Douglas-Peucker, tinta original e camada vetorial lado a lado, laço com o botão lateral e menu radial, apagar em ziguezague e exportação para SVG, Mermaid, PlantUML, CSV, Markdown e SQLite, sem rede e sem permissões.</strong></p>
+<div class="fc-cn-body">
+<p class="fc-cn-lede"><em>Quem pensa com uma caneta na mão desenha caixas, setas e grelhas muito antes de abrir uma ferramenta de diagramas. O problema vem depois: o rascunho fica numa fotografia ou numa nota manuscrita, e alguém tem de o desenhar outra vez no computador. O VectorPad é uma app Android para a S Pen que faz essa passagem no próprio tablet ou telemóvel: escreve-se e desenha-se à vontade e, quando se quer, circunda-se uma parte da página e ela passa a diagrama, tabela, lista de tarefas ou texto, pronta a exportar em SVG, Mermaid, PlantUML, CSV, Markdown ou SQLite. Sem rede, sem contas e sem inteligência artificial: só geometria.</em></p>
+
+<p>Este é o relato técnico de como funciona: como se lê a S Pen sem o SDK da Samsung, porque é que a tinta original nunca se perde, como um algoritmo com cinquenta anos (Ramer-Douglas-Peucker) distingue um retângulo de uma seta, como uma grelha desenhada à mão se transforma numa tabela SQL com tipos, e o que a app ainda não faz. No fim, os limites, ditos às claras, porque esta versão 1.0.0 ainda não passou por um aparelho real.</p>
+
+<!--more-->
+
+<aside class="fc-cn-cta fc-cn-cta--top" aria-label="Descarregar">
+<p class="fc-cn-cta-title"><strong>⬇ Obter a app VectorPad na loja de apps (Android 10 ou superior)</strong></p>
+<p><a class="fc-cn-cta-link" href="https://SUBSTITUIR-LINK-LOJA.invalid/vectorpad" rel="noopener">[SUBSTITUIR: LINK DA LOJA DE APPS]</a></p>
+</aside>
+
+<section class="fc-cn-section">
+<h2>A ideia: um compilador de rascunhos</h2>
+
+<p>As apps de notas para caneta guardam bem a tinta, mas a tinta é um beco sem saída: não se cola num README, não entra numa folha de cálculo e não gera uma tabela de base de dados. As ferramentas de diagramas, por outro lado, obrigam a largar a caneta e a arrastar caixas com o dedo. O VectorPad trata o rascunho como código-fonte: a página é escrita livremente e, quando o autor decide, uma parte dela é «compilada» para uma estrutura limpa, com formas, ligações, células e itens, que depois se exporta para os formatos que as outras ferramentas já leem.</p>
+
+<p>Os objetivos da versão 1.0.0 foram quatro:</p>
+<ul>
+<li><strong>A caneta manda.</strong> Escrever, selecionar, converter, apagar e mover fazem-se com a S Pen, sem andar a trocar de ferramenta na barra.</li>
+<li><strong>Nada se perde.</strong> A conversão nunca substitui a tinta original; acrescenta-lhe uma camada.</li>
+<li><strong>Determinismo.</strong> O mesmo desenho dá sempre o mesmo diagrama e o mesmo texto exportado, para que o resultado possa ir para um repositório Git sem diferenças fantasma.</li>
+<li><strong>Tudo no aparelho.</strong> Nenhuma permissão, nenhum pedido à rede, dados cifrados.</li>
+</ul>
+</section>
+
+<aside class="fc-cn-factbox" aria-label="Ficha técnica">
+<h2 class="fc-cn-factbox-title">Ficha técnica</h2>
+<dl>
+<dt>App</dt><dd>VectorPad 1.0.0 para Android 10 ou superior, telemóvel e tablet</dd>
+<dt>Entrada</dt><dd>S Pen e canetas ativas por <code>MotionEvent</code>: posição, pressão, inclinação, orientação, tempo, botão lateral e borracha</dd>
+<dt>Reconhecimento</dt><dd>Geométrico e determinístico (RDP, reamostragem, interseções), sem modelos nem rede</dd>
+<dt>Converte em</dt><dd>Diagramas (retângulo, elipse, losango, linha, seta), tabelas, listas de tarefas, texto</dd>
+<dt>Exporta</dt><dd>SVG, Mermaid, PlantUML, Markdown, CSV, SQL e SQLite, JSON da tinta</dd>
+<dt>Dados</dt><dd>Ficheiro JSON cifrado com AES-256-GCM; cópias <code>.slb</code> com palavra-passe</dd>
+<dt>Permissões</dt><dd>Nenhuma (nem internet)</dd>
+<dt>Código</dt><dd>Kotlin e Jetpack Compose, cerca de 5200 linhas; motor sem dependências Android com 28 testes</dd>
+<dt>Idiomas</dt><dd>Português e inglês</dd>
+</dl>
+</aside>
+
+<section class="fc-cn-section">
+<h2>Ler a S Pen sem o SDK da Samsung</h2>
+
+<p>A S Pen fala com o Android pelos mesmos eventos que qualquer caneta ativa, e isso chega para quase tudo. Cada <code>MotionEvent</code> traz não só o ponto atual mas também as amostras históricas acumuladas desde o evento anterior; o VectorPad lê todas (<code>getHistoricalX</code>, <code>getHistoricalPressure</code> e companhia), para que um traço rápido não perca curvas. De cada amostra guarda a posição, a pressão, a inclinação (<code>AXIS_TILT</code>), a orientação (<code>AXIS_ORIENTATION</code>) e o instante.</p>
+
+<ul>
+<li>O <strong>botão lateral</strong> chega em <code>buttonState</code> como <code>BUTTON_STYLUS_PRIMARY</code>. Com ele premido, o traço deixa de ser tinta e passa a ser um laço de seleção.</li>
+<li>A <strong>borracha</strong> na ponta de trás de algumas canetas chega como <code>TOOL_TYPE_ERASER</code> e apaga.</li>
+<li>Quando o sistema rejeita a palma da mão, envia <code>ACTION_CANCEL</code> e o traço em curso é descartado.</li>
+<li>Os <strong>dedos não escrevem</strong>: um dedo desloca a página, dois ampliam. Há uma opção para desenhar com o dedo em aparelhos sem caneta.</li>
+</ul>
+
+<p>A latência é o que separa uma app de caneta agradável de uma irritante. A tinta vive numa <code>View</code> clássica e não num <em>canvas</em> do Compose: os traços já fixados ficam num bitmap em cache e, enquanto se escreve, só o traço vivo é redesenhado. No Android 11 e seguintes, <code>requestUnbufferedDispatch</code> pede ao sistema que entregue os eventos da caneta sem esperar pelo próximo fotograma. O passo seguinte possível seria o <em>front-buffered rendering</em> do androidx.graphics, que ficou de fora para não acrescentar dependências.</p>
+
+<p>O que não está: as <strong>Air Actions</strong>, os gestos no ar e o botão à distância. Só funcionam pelo S Pen Remote SDK da Samsung, proprietário e fechado para estas funções em apps de terceiros. Se o botão lateral estiver ocupado pelo Air command do sistema, a barra tem uma ferramenta Laço que faz o mesmo.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Duas camadas: a tinta fica, o vetor junta-se</h2>
+
+<figure class="fc-cn-figure">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/11/vectorpad-ilustracao_1a6ea50a.jpg" alt="Diagrama do VectorPad: à esquerda a tinta da S Pen com uma caixa, uma seta e um losango desenhados à mão e um laço à volta; ao centro o menu radial com Diagrama, Tabela, Texto, Tarefas, Só tinta e Apagar; à direita a camada vetorial limpa; por baixo as exportações SVG, Mermaid, PlantUML, CSV, Markdown e SQLite" width="1200" height="720">
+<figcaption>Do rascunho ao ficheiro: laço com o botão lateral, menu radial, camada vetorial por cima da tinta e exportação.</figcaption>
+</figure>
+
+<p>O modelo de dados tem duas camadas que nunca se confundem.</p>
+
+<p>A <strong>camada 1</strong> é a tinta bruta: cada traço (<code>Stroke</code>) é um conjunto de vetores paralelos com x, y, pressão, inclinação, orientação e tempo em milissegundos, mais a cor, a largura e a ferramenta. Nenhuma conversão alisa, simplifica ou apaga estes pontos.</p>
+
+<p>A <strong>camada 2</strong> é semântica: nós (<code>VNode</code>, com forma retângulo, elipse, losango ou tarefa), ligações (<code>VEdge</code>, com setas em cada ponta, nó de origem e de destino e etiqueta), tabelas (<code>VTable</code>, com as fronteiras das linhas e colunas e a tinta de cada célula) e textos (<code>VText</code>). Cada objeto guarda apenas os identificadores dos traços de onde nasceu. Por isso, «Só tinta» no menu desfaz a conversão sem perder nada, e voltar a converter os mesmos traços remove primeiro os objetos antigos.</p>
+
+<p>No ecrã, o botão Camadas regula a opacidade de cada uma: só a tinta, só o vetor ou as duas misturadas, com a escrita original por baixo das caixas limpas. E como cada ponto tem tempo, o botão ▶ reproduz a página traço a traço, encurtando as pausas longas.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Reconhecer formas com geometria, não com IA</h2>
+
+<p>O reconhecimento é um conjunto de regras geométricas, escrito em Kotlin puro e testado numa JVM. Não há redes neuronais nem modelos para descarregar, e cada decisão pode ser explicada. Todos os limiares são relativos à diagonal da caixa envolvente do traço, por isso o resultado é o mesmo com a página ampliada ou reduzida.</p>
+
+<h3>Ramer-Douglas-Peucker</h3>
+
+<p>A peça central é o algoritmo de Ramer-Douglas-Peucker (RDP), de 1972-1973. Dada uma linha com centenas de pontos, liga o primeiro ao último, procura o ponto mais afastado dessa corda e, se a distância passar de um limiar ε, divide o traço nesse ponto e repete em cada metade. O que sobra são os vértices que importam: um retângulo desenhado à mão, com 300 amostras tremidas, fica reduzido a quatro ou cinco cantos. No VectorPad, ε é uma percentagem da diagonal do traço.</p>
+
+<h3>Fechado ou aberto</h3>
+
+<p>Um traço é <strong>fechado</strong> se o início e o fim estiverem a menos de 22 % da diagonal (com um mínimo de 10 unidades). Os traços fechados são reamostrados para 72 pontos equidistantes e testados por ordem:</p>
+<ul>
+<li><strong>Elipse:</strong> normaliza-se o traço para o círculo unitário e mede-se a dispersão dos raios. Com coeficiente de variação até 0,11, é uma elipse.</li>
+<li><strong>Retângulo:</strong> pelo menos 78 % dos pontos junto à caixa envolvente e uma área de pelo menos 72 % da caixa.</li>
+<li><strong>Losango:</strong> quatro vértices RDP perto dos pontos médios dos lados da caixa e uma razão de áreas entre 0,3 e 0,68 (um losango perfeito ocupa metade da caixa).</li>
+<li>Qualquer outro fechado vale como caixa genérica.</li>
+</ul>
+
+<p>Uma caixa desenhada em vários traços, como quase toda a gente faz, também é reconhecida: traços abertos encadeados ponta a ponta que fecham sobre si mesmos contam como uma forma.</p>
+
+<h3>Linhas e setas</h3>
+
+<p>Um traço aberto é uma <strong>linha</strong> se nenhum ponto se afastar da corda mais de 7 % da diagonal e se a corda tiver pelo menos 90 % do comprimento total. Uma <strong>seta num só traço</strong> procura, no polígono RDP, uma viragem de mais de 110° depois de pelo menos 55 % do comprimento, com uma haste quase reta e os pontos da ponta atrás do vértice. O traço também é testado ao contrário, para quem desenha a seta a começar pela ponta. Um «V» separado, desenhado depois da linha, é aceite como ponta se o vértice estiver junto a uma extremidade e a bissetriz alinhada com a linha.</p>
+
+<h3>Montar o diagrama</h3>
+
+<p>Formas fechadas passam a nós; linhas, setas e curvas passam a ligações. Cada ponta de ligação agarra-se ao nó cuja caixa, alargada 20 unidades, a contém, preferindo a fronteira mais próxima e, em empate, a caixa menor. A tinta que sobra dentro de uma caixa torna-se a etiqueta dessa caixa; a que fica a menos de 28 unidades de uma ligação torna-se a etiqueta da ligação. As ligações redesenham-se de fronteira a fronteira, com recorte exato no retângulo, na elipse e no losango, e acompanham as caixas quando estas são arrastadas.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Gestos: laço, menu radial e ziguezague</h2>
+
+<p>Com o botão lateral premido, circunda-se o que se quer converter. Ao levantar a caneta aparece um <strong>menu radial</strong> à volta da seleção, com seis opções: Diagrama, Tabela, Texto, Tarefas, Só tinta e Apagar. Com a seleção ativa, arrastar com a caneta move-a. A varinha da barra converte de uma vez toda a tinta ainda não convertida da página, e uma opção em Mais converte cada forma no momento em que se levanta a caneta.</p>
+
+<p>Para apagar sem mudar de ferramenta, risca-se em <strong>ziguezague</strong> por cima do que se quer eliminar. O difícil é não confundir um ziguezague com uma palavra manuscrita, que também tem muitas viragens. A regra exige tudo ao mesmo tempo: pelo menos quatro inversões de mais de 125°, quatro pernas longas (cada uma com pelo menos 35 % do lado maior da caixa), comprimento total de pelo menos três vezes a diagonal e 60 % dos vértices RDP a serem inversões. A escrita raramente cumpre as quatro condições; um ziguezague sobre espaço vazio fica como desenho. Há testes específicos para «ziguezague contra escrita».</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Tabelas e listas de tarefas</h2>
+
+<p>Uma <strong>tabela</strong> desenhada à mão é um conjunto de linhas quase horizontais e quase verticais. De cada traço extraem-se os segmentos RDP com inclinação até 12° e pelo menos 30 unidades (um retângulo dá quatro). Os traços com pelo menos 75 % do comprimento nesses segmentos são «grelha»; os segmentos colineares fundem-se e exigem-se pelo menos duas linhas horizontais, duas verticais e 60 % dos cruzamentos possíveis. Grelhas em forma de «#», sem moldura, também funcionam: uma linha que passa mais de 25 unidades além da última perpendicular implica uma borda. A tinta restante vai para a célula que contém o seu centro, e no editor cada célula mostra a sua escrita à mão por cima do campo de texto.</p>
+
+<p>Uma <strong>lista de tarefas</strong> agrupa a tinta em linhas por sobreposição vertical (o ponto de um «!» junta-se à linha certa) e procura um marcador no início de cada uma: uma caixa pequena ou <code>[ ]</code> é uma tarefa, com um visto dentro fica feita; um ponto, <code>*</code> ou <code>-</code> é um marcador simples; um <code>!</code> é prioridade. O recuo cria subitens.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Exportações que outras ferramentas leem</h2>
+
+<p>Os exportadores são determinísticos: os nós ordenam-se por faixas de 40 unidades de cima para baixo e depois da esquerda para a direita, e recebem nomes curtos <code>n1</code>, <code>n2</code>… Um rascunho com um pedido, uma decisão e dois resultados dá, em Mermaid, algo assim:</p>
+
+<pre><code>flowchart TD
+    n1["Pedido recebido"]
+    n2{"Há stock?"}
+    n3["Enviar"]
+    n4["Encomendar"]
+    n1 --&gt; n2
+    n2 --&gt;|"sim"| n3
+    n2 --&gt;|"não"| n4</code></pre>
+
+<p>A direção (<code>TD</code> ou <code>LR</code>) é escolhida pela disposição das caixas. Ligações que não unem duas caixas ficam de fora, com um comentário <code>%%</code> a dizer quantas. O mesmo diagrama sai também como <code>stateDiagram-v2</code> do Mermaid (os losangos passam a <code>&lt;&lt;choice&gt;&gt;</code>), em PlantUML, ou dentro de um bloco <code>```mermaid</code> num ficheiro Markdown, onde o GitHub e o GitLab o desenham.</p>
+
+<p>Uma tabela desenhada com cabeçalho «Peça | Qtd | Preço» exporta como SQL com nomes normalizados (sem acentos, minúsculas) e tipos inferidos das células, aceitando vírgula decimal:</p>
+
+<pre><code>CREATE TABLE "material" ("peca" TEXT, "qtd" INTEGER, "preco" REAL)</code></pre>
+
+<table class="fc-cn-table">
+<thead><tr><th>Formato</th><th>O que sai</th></tr></thead>
+<tbody>
+<tr><td>SVG</td><td>Só vetor, vetor e tinta por converter, tudo, ou só tinta</td></tr>
+<tr><td>Mermaid</td><td>Fluxograma ou diagrama de estados</td></tr>
+<tr><td>PlantUML</td><td>Caixas e ligações, ou diagrama de estados</td></tr>
+<tr><td>Markdown</td><td>Tabelas, lista <code>- [ ]</code>, diagrama Mermaid e textos</td></tr>
+<tr><td>CSV</td><td>Uma tabela por ficheiro, RFC 4180, separador <code>;</code> para o Excel em português</td></tr>
+<tr><td>SQLite / SQL</td><td>Uma tabela por grelha desenhada, mais <code>vp_nodes</code>, <code>vp_edges</code> e <code>vp_texts</code></td></tr>
+<tr><td>JSON</td><td>A tinta original completa, para reprocessar ou levar para outro aparelho</td></tr>
+</tbody>
+</table>
+
+<p>O ficheiro SQLite é criado com o SQLite do próprio Android a partir das mesmas instruções SQL, numa pasta temporária que é apagada depois de copiado para onde o utilizador escolheu.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>O texto manuscrito: porque não há OCR automático</h2>
+
+<p>Esta é a decisão mais visível da versão 1.0.0. O reconhecimento de escrita à mão que funciona bem no Android (o ML Kit Digital Ink Recognition da Google) corre no aparelho, mas descarrega o modelo de cada idioma pela rede. Isso obrigaria à permissão de internet e a bibliotecas da Google numa app que, de resto, não tem nenhuma permissão. A escolha foi ficar sem rede.</p>
+
+<p>Na prática, quando se converte tinta em texto (ou se edita a etiqueta de uma caixa, ou uma célula), o VectorPad mostra a imagem do que foi escrito ao lado de um campo de texto normal. Num Samsung, escreve-se por cima desse campo com a S Pen e a <strong>escrita à mão do teclado Samsung</strong> converte em texto no próprio aparelho, sem rede. Também serve o teclado normal. É um passo a mais do que um OCR automático, e é dito assim mesmo. Se houver procura, uma versão 1.1 pode trazer o ML Kit como opção, com a permissão de internet declarada.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Captura rápida a partir das Definições Rápidas</h2>
+
+<p>Uma ideia rápida não espera por três toques. O VectorPad tem um <strong>mosaico nas Definições Rápidas</strong> (<code>TileService</code>) que abre uma página em branco. Com o telemóvel bloqueado, o mosaico usa <code>unlockAndRun</code>: o Android pede primeiro para desbloquear o aparelho e só depois abre a app. No Android 14 e seguintes a atividade abre-se com <code>startActivityAndCollapse(PendingIntent)</code>, como o sistema agora exige.</p>
+
+<p>Para a tela aparecer depressa, a atividade é <code>singleTask</code>, o fundo da janela já tem a cor do papel e o armazenamento aceita páginas novas antes de acabar de decifrar o ficheiro de dados (ficam em fila e juntam-se depois). Num arranque a quente a tela aparece em bem menos de 300 ms; num arranque a frio depende do aparelho e não foi medido.</p>
+
+<p>O VectorPad <strong>não abre por cima do ecrã de bloqueio</strong>. A opção <code>showWhenLocked</code> permitiria escrever sem desbloquear o telemóvel, mas também contornaria o bloqueio da própria app. Em vez disso, há uma opção desligada por omissão, «Captura rápida sem desbloquear o VectorPad», que faz o mosaico abrir apenas uma página só de escrita, sem mostrar mais nada, enquanto as outras páginas continuam protegidas.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Privacidade e armazenamento</h2>
+
+<ul>
+<li><strong>Nenhuma permissão.</strong> O manifesto remove explicitamente <code>INTERNET</code> e <code>ACCESS_NETWORK_STATE</code>, que algumas bibliotecas acrescentam sozinhas.</li>
+<li><strong>Dados cifrados.</strong> Tudo vive num único ficheiro JSON cifrado com AES-256-GCM. A chave do ficheiro é derivada por HKDF-SHA256 de um segredo de 32 bytes, que por sua vez está embrulhado numa chave não exportável do Android Keystore. Cada traço é guardado como uma lista plana de inteiros, o que mantém o ficheiro pequeno. A gravação é atómica (ficheiro temporário e mudança de nome), meio segundo depois de cada alteração e sempre que a app vai para segundo plano.</li>
+<li><strong>Desvio assumido:</strong> não se usa Room nem SQLite para os dados da app; o SQLite só aparece como formato de exportação.</li>
+<li><strong>Bloqueio.</strong> No telemóvel, biometria ou código do aparelho ao abrir e depois de 30 segundos em segundo plano. No tablet, que costuma ficar na secretária, sem bloqueio próprio.</li>
+<li><strong>Sem fugas.</strong> Capturas de ecrã bloqueadas (<code>FLAG_SECURE</code>) e sem cópia de segurança na nuvem.</li>
+<li><strong>Mudar de aparelho.</strong> Mais → Exportar tudo gera um ficheiro <code>.slb</code> cifrado com palavra-passe (PBKDF2 com 200 000 iterações, AES-256-GCM em blocos de 64 KiB).</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Como foi testado</h2>
+
+<p>O motor (geometria, reconhecimento, conversões, operações de edição, exportadores, formato de dados e criptografia) está em Kotlin puro, sem dependências do Android, e tem <strong>28 testes automáticos</strong> numa JVM normal:</p>
+<ul>
+<li>RDP, retângulos, elipses, losangos, setas de um traço e setas com ponta separada.</li>
+<li>Ziguezague contra escrita manuscrita, e apagar por ziguezague.</li>
+<li>Um fluxograma com ligações, uma caixa desenhada em quatro traços, tabelas com moldura e em «#», marcadores de tarefas.</li>
+<li>Laço, mover, recortes de ligações na fronteira, reprodução e pincel.</li>
+<li>Mermaid, PlantUML, CSV, Markdown e SVG; o SQL gerado é executado num SQLite real.</li>
+<li>Codec JSON, cifra do ficheiro de dados e ficheiro <code>.slb</code>.</li>
+</ul>
+
+<p>O resto da app foi compilado sem erros contra bibliotecas equivalentes, mas <strong>não foi compilado com o Android Gradle Plugin nem experimentado num aparelho</strong>. A latência real da tinta, o comportamento do botão lateral em cada modelo Galaxy, a rejeição da palma e o mosaico com o aparelho bloqueado só se confirmam com uma S Pen na mão. É a próxima etapa.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Limites, ditos às claras</h2>
+
+<blockquote class="fc-cn-pullquote">
+<p>O VectorPad reconhece formas por geometria. Não lê a sua letra nem adivinha intenções: o que não for uma caixa, uma linha, uma grelha ou um marcador fica como tinta.</p>
+</blockquote>
+
+<ul>
+<li><strong>Sem OCR automático.</strong> O texto escreve-se no campo ao lado da tinta, com a escrita à mão do teclado Samsung ou com o teclado normal.</li>
+<li><strong>Sem Air Actions.</strong> Gestos no ar e botão à distância exigem um SDK proprietário da Samsung que não foi usado.</li>
+<li><strong>Não abre no ecrã de bloqueio.</strong> O mosaico pede sempre para desbloquear o telemóvel primeiro.</li>
+<li><strong>Formas limitadas.</strong> Retângulos, elipses, losangos, linhas e setas. Cilindros de bases de dados, nuvens ou ícones UML ficam como caixas genéricas.</li>
+<li><strong>Os limiares são regras fixas.</strong> Um traço muito tremido ou uma caixa muito aberta pode não ser reconhecido; nesse caso refaz-se ou usa-se o editor para mudar a forma.</li>
+<li><strong>Ainda não testada no aparelho.</strong> Esta versão 1.0.0 tem o motor testado na JVM, mas a interface e a S Pen ainda vão ser experimentadas num Galaxy real.</li>
+<li>Funciona com outras canetas ativas, mas foi pensada para a S Pen; em aparelhos sem caneta, desenhar com o dedo tem de ser ligado em Mais.</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Para terminar</h2>
+
+<p>O que mais me interessou neste projeto foi perceber quanto se consegue sem inteligência artificial. Um algoritmo de simplificação de linhas dos anos 70, algumas razões de áreas e meia dúzia de ângulos chegam para transformar a maior parte dos rascunhos técnicos em diagramas limpos, sempre da mesma maneira e sem mandar nada para lado nenhum. A outra decisão que fez diferença foi nunca deitar a tinta fora: a conversão é uma opinião sobre o desenho, e pode ser desfeita.</p>
+
+<p>Se o experimentar com uma S Pen, diga-me como correu: que formas falharam, que exportação faltou, se a latência se nota. É assim que a próxima versão melhora.</p>
+</section>
+
+<aside class="fc-cn-cta fc-cn-cta--bottom" aria-label="Descarregar">
+<p class="fc-cn-cta-title"><strong>⬇ Obter a app VectorPad</strong></p>
+<p><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/index-en.html#catalogo" rel="noopener">[LINK DA LOJA DE APPS]</a></p>
+</aside>
+
+<p class="fc-cn-note"><small>VectorPad é um projeto da SofteLabs. Sem anúncios, contas na nuvem nem recolha de dados. S Pen, Galaxy e Air Actions são marcas da Samsung Electronics; o VectorPad não é um produto da Samsung.</small></p>
+
+</div>
+</article>
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
