@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOS Guardian — Quando a tecnologia pode ajudar a salvar uma vida</title>
+<meta name="description" content="SOS Guardian — Quando a tecnologia pode ajudar a salvar uma vida">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">SOS Guardian — Quando a tecnologia pode ajudar a salvar uma vida</h1>
+      <p class="meta">Publicado em 2026-12-06 21:45:00</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/file_00000000f97481f48d32a99b70e57c07_e0aa663f.jpg" alt=""></figure>
+      <div class="post-content">
+        <div style="background:#0b0b0b; color:#e8eef4; font-family:Georgia, 'Times New Roman', serif; line-height:2.2; padding:10px; text-align:left;">
+<div style="display:none;">
+<span itemscope itemtype="https://schema.org/NewsArticle">
+<meta itemprop="headline" content="SOS Guardian — Quando a tecnologia pode ajudar a salvar uma vida">
+<meta itemprop="description" content="Conheça a SOS Guardian, aplicação Android gratuita com detecção de quedas, alertas SMS, GPS, baliza Morse, radar Bluetooth e cartão médico QR Code.">
+<meta itemprop="datePublished" content="2026-12-06">
+<meta itemprop="dateModified" content="2026-12-06">
+<meta itemprop="author" content="Francisco Gonçalves">
+<meta itemprop="publisher" content="Fragmentos do Caos">
+<meta itemprop="image" content="https://www.softelabs.pt/apps/publicados/icon-ed948a8d74e60bb25c5921f40759ac1a28529c2e55c856652a3dad5a49f2fadc.png">
+</span>
+</div>
+<div style="max-width:900px; margin:auto; padding:10px;">
+<h1 style="color:#d6a542; text-align:center; font-size:2.2em; line-height:1.4; margin-bottom:20px;">SOS Guardian — Quando a tecnologia pode ajudar a salvar uma vida</h1>
+<p style="text-align:center; color:#cfcfcf; font-size:1.1em; font-style:italic; margin-bottom:35px;">Uma aplicação SofteLabs de segurança pessoal, emergência e sobrevivência.</p>
+<p style="text-align:center;"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/icon-ed948a8d74e60bb25c5921f40759ac1a28529c2e55c85_faecae96.jpg" alt="Ícone SOS Guardian" width="96" height="96" style="width:96px; height:96px; object-fit:contain; border-radius:12px;"></p>
+<div style="border-left:4px solid #d6a542; background:#151515; padding:18px 22px; margin:30px 0; color:#f2f2f2;"><p style="margin:0; text-align:left;"><strong style="color:#d6a542;">Nota de abertura:</strong><br>Uma emergência não anuncia previamente a sua chegada. A tecnologia pode ajudar a reduzir a vulnerabilidade humana, mesmo quando a ligação à Internet deixa de estar disponível.</p></div>
+<p>Vivemos numa sociedade tecnologicamente avançada, transportando diariamente no bolso dispositivos com capacidades computacionais extraordinárias. Contudo, raramente exploramos todo o seu potencial para proteger aquilo que temos de mais precioso: a vida humana.</p>
+<p>Foi desta reflexão que nasceu a <strong>SOS Guardian</strong>, uma aplicação Android desenvolvida pela SofteLabs, concebida para transformar o telemóvel num instrumento autónomo de segurança pessoal, sinalização de emergência e sobrevivência.</p>
+<p>A tecnologia encontra aqui uma das suas mais nobres finalidades: ajudar o ser humano quando este se encontra particularmente vulnerável.</p>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">1. Uma arquitectura tecnológica orientada para a sobrevivência</h2>
+<p>A SOS Guardian reúne, numa única aplicação, diferentes mecanismos de protecção, comunicação, localização e sinalização, procurando reduzir a dependência de infra-estruturas externas e de serviços na Internet.</p>
+<p>A sua filosofia assenta em quatro princípios fundamentais:</p>
+<ul style="padding-left:22px;"><li>Autonomia operacional.</li><li>Prevenção e resposta a emergências.</li><li>Utilização dos recursos físicos do dispositivo.</li><li>Redução da dependência de serviços remotos.</li></ul>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">2. Detecção automática de quedas</h2>
+<p>Através dos sensores de movimento do telemóvel, a aplicação procura identificar padrões compatíveis com uma queda.</p>
+<p>Esta funcionalidade assume particular importância para pessoas idosas, cidadãos que vivem sozinhos, caminhantes, trabalhadores isolados e pessoas com mobilidade reduzida.</p>
+<p>Uma queda pode deixar uma pessoa incapacitada de pedir auxílio. A detecção automática constitui, por isso, uma camada adicional de protecção, embora nenhum algoritmo consiga garantir a identificação de todas as quedas.</p>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">3. Alertas SOS por SMS</h2>
+<p>A aplicação integra mecanismos de alerta de emergência através de mensagens SMS.</p>
+<p>Esta opção tecnológica é particularmente relevante porque permite comunicar sem depender de uma ligação de dados móveis à Internet, desde que exista cobertura de rede suficiente para o envio de mensagens.</p>
+<p>Em situações de emergência, a simplicidade de uma tecnologia consolidada pode revelar-se mais importante do que a sofisticação de uma plataforma dependente da cloud.</p>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">4. Localização geográfica por GPS</h2>
+<p>A SOS Guardian utiliza os recursos de localização do dispositivo para determinar a posição geográfica do utilizador.</p>
+<p>Esta capacidade pode ser especialmente útil em situações como:</p>
+<ul style="padding-left:22px;"><li>Acidentes em locais isolados.</li><li>Desorientação geográfica.</li><li>Caminhadas em zonas montanhosas.</li><li>Acidentes rodoviários.</li><li>Emergências em regiões desconhecidas.</li></ul>
+<p>O GPS pode determinar coordenadas sem acesso à Internet, embora a precisão e a disponibilidade do posicionamento dependam das condições ambientais e do equipamento.</p>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">5. Baliza luminosa e sonora em código Morse</h2>
+<p>Uma das funcionalidades mais interessantes da SOS Guardian consiste na transformação do telemóvel numa baliza de emergência.</p>
+<p>A aplicação permite emitir o sinal internacional SOS:</p>
+<div style="border-left:4px solid #d6a542; background:#151515; padding:20px 24px; margin:35px 0; color:#f2f2f2;"><p style="font-size:1.15em; font-style:italic; margin:0; text-align:left;"><strong style="color:#d6a542;">··· ——— ···</strong> — SOS</p></div>
+<p>Através de sinalização luminosa e sonora, o dispositivo pode ajudar a chamar a atenção de pessoas nas proximidades.</p>
+<p>Esta funcionalidade é particularmente relevante em ambientes nocturnos, locais isolados, situações de confinamento ou ausência de cobertura móvel.</p>
+<p>Uma tecnologia de comunicação com mais de um século encontra, assim, uma nova expressão num dispositivo do século XXI.</p>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">6. Radar de proximidade Bluetooth</h2>
+<p>A utilização da tecnologia Bluetooth permite explorar a detecção de dispositivos nas proximidades.</p>
+<p>Este recurso pode complementar os mecanismos de orientação e reconhecimento do ambiente tecnológico envolvente.</p>
+<p>O seu alcance depende das características dos equipamentos, dos obstáculos físicos e das condições de propagação do sinal, não constituindo um radar convencional de localização de pessoas.</p>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">7. Cartão médico digital com QR Code</h2>
+<p>Em determinadas emergências, a vítima pode encontrar-se inconsciente ou impossibilitada de comunicar.</p>
+<p>A SOS Guardian integra um cartão médico digital baseado em QR Code, concebido para facilitar a consulta de informação médica relevante.</p>
+<p>A disponibilização rápida de informação adequada pode ajudar quem presta assistência a compreender melhor as circunstâncias da emergência.</p>
+<p>Naturalmente, a informação médica incluída deve ser mantida actualizada e partilhada com consciência da sua natureza sensível.</p>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">8. Protecção residente em segundo plano</h2>
+<p>Uma emergência não anuncia previamente a sua chegada.</p>
+<p>A SOS Guardian dispõe de mecanismos de funcionamento residente em segundo plano, destinados a manter as funcionalidades de protecção disponíveis durante a utilização quotidiana do dispositivo.</p>
+<p>O funcionamento destes mecanismos depende das permissões concedidas, das políticas de gestão de energia do Android e do estado da bateria.</p>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">9. A importância da autonomia digital</h2>
+<p>Num mundo em que um número crescente de aplicações depende de servidores remotos, subscrições e ligações permanentes à Internet, a SOS Guardian segue uma filosofia de autonomia operacional.</p>
+<p>As funcionalidades locais podem continuar disponíveis mesmo quando não existe acesso à Internet.</p>
+<p>Esta abordagem é particularmente importante em situações de catástrofe natural, falhas de infra-estrutura, incêndios, isolamento geográfico ou interrupções das comunicações.</p>
+<p>A resiliência tecnológica começa precisamente na capacidade de continuar a funcionar quando parte da infra-estrutura que nos rodeia deixa de estar disponível.</p>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">10. A quem se destina?</h2>
+<p>A SOS Guardian foi concebida como uma ferramenta complementar de segurança para diferentes contextos humanos:</p>
+<ul style="padding-left:22px;"><li>Pessoas idosas ou que vivem sozinhas.</li><li>Caminhantes, montanhistas e exploradores.</li><li>Trabalhadores em ambientes isolados.</li><li>Ciclistas e praticantes de actividades ao ar livre.</li><li>Viajantes e aventureiros.</li><li>Cidadãos que pretendam reforçar a sua segurança pessoal.</li></ul>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">11. Características técnicas</h2>
+<div style="border:1px solid #333; background:#111; padding:20px; margin:35px 0;"><h3 style="color:#d6a542; margin-top:0; text-align:left;">DADOS ESSENCIAIS</h3><div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; color:#e8eef4; line-height:1.6;"><thead><tr><th scope="col" style="padding:10px; text-align:left; color:#d6a542; border-bottom:1px solid #333;">Característica</th><th scope="col" style="padding:10px; text-align:left; color:#d6a542; border-bottom:1px solid #333;">Especificação</th></tr></thead><tbody>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Aplicação</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">SOS Guardian</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Desenvolvimento</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">SofteLabs</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Plataforma</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">Android</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Versão</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">1.0.2</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">SDK mínimo</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">26 — Android 8.0</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Target SDK</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">36 — Android 16</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Pacote</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">pt.softelabs.sos</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Dimensão indicada</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">0,3 MB</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Operação offline</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">Sim, nas funcionalidades locais</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Localização GPS</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">Sim</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Alertas SMS</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">Sim</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Sinalização Morse</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">Luminosa e sonora</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Detecção de quedas</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">Sim</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Radar Bluetooth</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">Sim</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Cartão médico QR Code</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">Sim</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Protecção em segundo plano</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">Sim</td></tr>
+<tr><th scope="row" style="padding:9px; text-align:left; border-bottom:1px solid #333; font-weight:normal;">Distribuição</th><td style="padding:9px; border-bottom:1px solid #333; overflow-wrap:anywhere;">Gratuita</td></tr>
+</tbody></table></div></div>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">12. Tecnologia com propósito humano</h2>
+<p>O verdadeiro progresso tecnológico não se mede exclusivamente pela capacidade de processamento, pela complexidade dos algoritmos ou pelo número de funcionalidades de uma aplicação.</p>
+<p>Mede-se também pela sua capacidade de melhorar a condição humana, reduzir vulnerabilidades, promover a autonomia e proteger a vida.</p>
+<p>A SOS Guardian representa essa visão da engenharia informática: utilizar inteligentemente os recursos tecnológicos existentes para responder a necessidades humanas concretas.</p>
+<p>Uma pequena aplicação pode assumir uma enorme importância no momento em que alguém necessita desesperadamente de auxílio.</p>
+<div style="border-left:4px solid #d6a542; background:#151515; padding:20px 24px; margin:35px 0; color:#f2f2f2;"><p style="font-size:1.15em; font-style:italic; margin:0; text-align:left;">Porque, por vezes, a distância entre o desespero e a esperança pode ser apenas um sinal de luz, uma mensagem ou uma coordenada geográfica.</p></div>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">Disponibilidade</h2>
+<p>A SOS Guardian é disponibilizada gratuitamente através da <a href="https://www.softelabs.pt/apps/" target="_blank" rel="noopener" style="color:#ffcc66;">loja de aplicações Android SofteLabs</a>.</p>
+<h2 style="color:#d6a542; text-align:left; margin-top:50px;">Nota Editorial</h2>
+<div style="background:#151515; border-left:4px solid #d6a542; padding:24px 28px; margin:25px 0 40px 0; color:#f2f2f2;"><p style="text-align:left;">A SOS Guardian constitui uma ferramenta complementar de segurança pessoal e não substitui equipamentos profissionais de emergência, dispositivos de teleassistência certificados ou os serviços oficiais de socorro. A detecção de quedas não é infalível; o envio de SMS depende da rede móvel e as funções residentes podem ser condicionadas pelo sistema operativo.</p><p style="text-align:left; margin-bottom:0;">Recomenda-se testar previamente as suas funcionalidades e verificar regularmente as permissões e configurações do dispositivo. Em Portugal, perante uma emergência, deve contactar-se o <strong>112</strong> sempre que possível. Os dados técnicos aqui apresentados provêm do catálogo SofteLabs de Dezembro de 2026; não constituem resultados de ensaios independentes.</p></div>
+<h2 style="color:#d6a542; text-align:left; margin-top:40px;">Referências credíveis</h2>
+<ul style="padding-left:22px;"><li><a href="https://www.softelabs.pt/apps/" target="_blank" rel="noopener" style="color:#ffcc66;">SofteLabs — Catálogo de aplicações Android e fonte primária das especificações</a></li><li><a href="https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview" target="_blank" rel="noopener" style="color:#ffcc66;">Android Developers — Sensores de movimento e ambiente</a></li><li><a href="https://developer.android.com/develop/background-work/services/fgs" target="_blank" rel="noopener" style="color:#ffcc66;">Android Developers — Serviços em primeiro plano</a></li><li><a href="https://developer.android.com/develop/connectivity/bluetooth" target="_blank" rel="noopener" style="color:#ffcc66;">Android Developers — Bluetooth</a></li><li><a href="https://www.gps.gov/" target="_blank" rel="noopener" style="color:#ffcc66;">GPS.gov — Sistema de posicionamento global</a></li><li><a href="https://digital-strategy.ec.europa.eu/en/policies/112" target="_blank" rel="noopener" style="color:#ffcc66;">Comissão Europeia — Número europeu de emergência 112</a></li></ul>
+<div style="margin-top:45px; padding-top:25px; border-top:1px solid #333;"><p style="color:#cfcfcf; text-align:left;"><strong style="color:#d6a542;">Francisco Gonçalves</strong><br>Fragmentos do Caos<br>FC-Chronic-News</p></div>
+</div>
+</div>
+
+[lojaapps]
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
