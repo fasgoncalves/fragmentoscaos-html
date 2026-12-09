@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SofteLabs: engenharia de software remota com OpenAI Codex, Linux e Android</title>
+<meta name="description" content="SofteLabs: engenharia de software remota com OpenAI Codex, Linux e Android">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">SofteLabs: engenharia de software remota com OpenAI Codex, Linux e Android</h1>
+      <p class="meta">Publicado em 2026-12-08 11:09:00</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/file_0000000059ac81f5a36302454e480fa8_cb4d647c.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news fc-chronic-news-canonical" lang="pt-PT" itemscope itemtype="https://schema.org/TechArticle" style="box-sizing:border-box;max-width:1060px;margin:0 auto;padding:clamp(16px,4vw,40px);background:#101d2a;color:#e6edf2;font:17px/1.78 Georgia,serif;border:1px solid #304554;border-radius:14px;overflow-wrap:anywhere">
+<header style="border-bottom:2px solid #278c94;padding-bottom:1.2em;margin-bottom:1.5em"><p style="font:700 .78em/1.5 Arial,sans-serif;letter-spacing:.13em;color:#75dbe0;margin:0 0 1em">FRAGMENTOS DO CAOS · SOFTELABS · ENGENHARIA DE SOFTWARE</p><h1 itemprop="headline" style="font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.18;color:#e8bc66;margin:0 0 .7em">SofteLabs: engenharia de software remota com OpenAI Codex, Linux e Android</h1><p itemprop="description" style="font-size:1.12em;color:#c5dbe4;margin:0 0 1em">Uma arquitectura de desenvolvimento assistido por IA, com supervisão móvel, execução centralizada em Linux, compilação Android e assinatura controlada de APK.</p><p style="font: .84em/1.5 Arial,sans-serif;color:#b9c9d2;margin:0"><time itemprop="datePublished" datetime="2026-12-08">8 de Dezembro de 2026</time> · Artigo técnico · SofteLabs</p></header>
+<div itemprop="articleBody"><p style="margin:0 0 1.05em;">A estação de trabalho deixou de ter de coincidir com o lugar onde o programador se encontra. A evolução dos agentes de programação permite distribuir a supervisão, a execução e a validação do software por equipamentos diferentes. É neste contexto que a SofteLabs desenvolveu um ambiente Linux centralizado para a construção de aplicações Android e desenhou a sua integração com o acesso remoto do ChatGPT e do OpenAI Codex.</p><p style="margin:0 0 1.05em;">A ideia não consiste em transformar um telemóvel num servidor de compilação. Consiste em utilizá-lo como uma consola de engenharia, mantendo o código, a cadeia de ferramentas e os artefactos num sistema dedicado. O programador conserva a responsabilidade pela especificação, revisão e publicação do software.</p><h2 style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em;">01 · Uma arquitectura em três níveis</h2><p style="margin:0 0 1.05em;">O primeiro nível é a interface móvel, representada pelo Samsung S22 Ultra. O segundo é o computador Windows ou macOS associado à aplicação ChatGPT Desktop. O terceiro é o servidor Linux <strong>elabs-sdk-apps</strong>, onde reside o ambiente de desenvolvimento e compilação. A documentação da OpenAI descreve separadamente o controlo móvel de computadores associados e a abertura de projectos remotos via SSH. A utilização conjunta deve ser confirmada na instalação concreta. <span style="font-size:.85em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-1">[1]</a>, <a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-2">[2]</a></span></p><figure style="margin:1.6em 0;text-align:center"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/01-arquitetura-original_b75cc86b.jpg" alt="Arquitectura de acesso remoto: telemóvel, computador desktop e servidor Linux." width="1395" height="1536" loading="lazy" decoding="async" style="display:block;width:100%;max-width:540px;height:auto;margin:0 auto;border-radius:10px;border:1px solid #385764;box-sizing:border-box"><figcaption style="font-size:.84em;color:#bed0d8;margin-top:.7em">Figura 1 — Diagrama original da solução SofteLabs.</figcaption></figure><p style="margin:0 0 1.05em;"><strong>Princípio fundamental:</strong> separar o plano de controlo do plano de execução. Os comandos de um projecto SSH devem executar-se no servidor remoto. A localização do código e da toolchain não significa, porém, que a inferência do modelo seja local ou que o Codex funcione offline: a solução continua dependente dos serviços de IA da OpenAI.</p><h2 style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em;">02 · Topologia de comunicações e alternativas</h2><figure style="margin:1.6em 0;text-align:center"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/04-cadeia-confianca_b05e762d.jpg" alt="Topologia lógica com relay OpenAI, desktop, SSH e via alternativa NiceGUI." width="1500" height="580" loading="lazy" decoding="async" style="display:block;width:100%;max-width:1100px;height:auto;margin:0 auto;border-radius:10px;border:1px solid #385764;box-sizing:border-box"><figcaption style="font-size:.84em;color:#bed0d8;margin-top:.7em">Figura 2 — Topologia lógica ampliada: duas vias de acesso independentes.</figcaption></figure><p style="margin:0 0 1.05em;">O canal móvel passa pela ligação autenticada da OpenAI ao computador associado. A partir do desktop, a comunicação com Linux pode utilizar OpenSSH sobre a rede privada Tailscale. Não é necessário expor uma porta SSH de administração à Internet para este desenho. MagicDNS pode simplificar a identificação do host; o serviço Tailscale SSH, quando utilizado, tem regras próprias de autorização. <span style="font-size:.85em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-1">[1]</a>, <a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-8">[8]</a>, <a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-9">[9]</a></span></p><p style="margin:0 0 1.05em;">Existe ainda uma segunda via: a interface <strong>Voltaire-Codex</strong>, baseada em NiceGUI e alojada no servidor. Através de uma ligação LAN ou Tailscale devidamente autorizada, o browser pode aceder a essa interface sem utilizar o computador desktop como intermediário. As duas vias não devem ser confundidas.</p><div style="overflow-x:auto;margin:1em 0"><table style="width:100%;border-collapse:collapse;font-size:.92em"><thead><tr><th scope="col" style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;background:#22394a;color:#e8bc66">Componente</th><th scope="col" style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;background:#22394a;color:#e8bc66">Responsabilidade</th></tr></thead><tbody><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Samsung S22 Ultra</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Instruções, acompanhamento, revisão e aprovações.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Serviço OpenAI</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Canal autenticado de controlo remoto e acesso à IA.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">ChatGPT Desktop</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Host associado e gestão de projectos SSH.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">SSH / Tailscale</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Transporte privado e controlo de acessos.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Linux elabs-sdk-apps</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Código, Codex, compilação, testes e artefactos.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Voltaire-Codex</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Interface web independente para o ambiente local.</td></tr></tbody></table></div><h2 style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em;">03 · O laboratório de desenvolvimento SofteLabs</h2><p style="margin:0 0 1.05em;">O ambiente anteriormente configurado integra Ubuntu 24.04, JDK 17, Gradle 8.9, Android SDK 35/36 e Build Tools 36.0.0. São as versões documentadas para esta instalação, não uma recomendação universal nem uma indicação de que sejam as versões mais recentes. A compatibilidade deve ser confirmada com o Android Gradle Plugin (AGP) de cada projecto.</p><div style="overflow-x:auto;margin:1em 0"><table style="width:100%;border-collapse:collapse;font-size:.92em"><thead><tr><th scope="col" style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;background:#22394a;color:#e8bc66">Camada</th><th scope="col" style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;background:#22394a;color:#e8bc66">Configuração documentada</th></tr></thead><tbody><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Sistema operativo</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Ubuntu 24.04</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Java / Gradle</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">JDK 17 / Gradle 8.9</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Android</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">SDK 35/36 · Build Tools 36.0.0</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">SDK</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;"><code>/opt/softelabs/android-sdk</code></td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Automação</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Codex CLI · Gradle Wrapper</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Interface alternativa</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">NiceGUI · serviço de utilizador systemd</td></tr></tbody></table></div><p style="margin:0 0 1.05em;">Antes de ligar um projecto, importa confirmar a shell, o executável, a autenticação e os recursos do servidor. Os comandos abaixo são exemplos de diagnóstico, não uma configuração executada para este artigo.</p><pre style="background:#0b1521;color:#d9eef0;border:1px solid #354b5a;border-radius:8px;padding:1em;overflow-x:auto;font:0.87em/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;"><code>whoami
+command -v codex &amp;&amp; codex --version
+codex login status
+java -version
+ls /opt/softelabs/android-sdk/build-tools/
+df -h</code></pre><h2 style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em;">04 · Configurar o acesso remoto</h2><p style="margin:0 0 1.05em;">O computador desktop deve dispor de acesso SSH ao host Linux, com uma conta de desenvolvimento sem privilégios administrativos por defeito. Um alias OpenSSH simplifica a configuração; os valores abaixo são ilustrativos e devem ser substituídos pelos valores reais.</p><pre style="background:#0b1521;color:#d9eef0;border:1px solid #354b5a;border-radius:8px;padding:1em;overflow-x:auto;font:0.87em/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;"><code>Host elabs-sdk-apps
+    HostName &lt;IP-privado-ou-MagicDNS&gt;
+    User &lt;utilizador-de-desenvolvimento&gt;
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes</code></pre><pre style="background:#0b1521;color:#d9eef0;border:1px solid #354b5a;border-radius:8px;padding:1em;overflow-x:auto;font:0.87em/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;"><code>ssh elabs-sdk-apps
+# Na shell remota:
+command -v codex &amp;&amp; codex --version</code></pre><p style="margin:0 0 1.05em;">No ChatGPT Desktop, a configuração de ligações permite adicionar projectos de um host SSH e associar o computador ao controlo remoto. Na aplicação móvel, a área Remote permite seleccionar um computador associado e acompanhar o trabalho. A designação dos menus, a disponibilidade e as políticas da conta podem variar. Deve validar-se primeiro uma operação de leitura e confirmar o host e o directório de trabalho. <span style="font-size:.85em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-1">[1]</a>, <a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-2">[2]</a></span></p><h2 style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em;">05 · Da especificação ao APK</h2><figure style="margin:1.6em 0;text-align:center"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/03-pipeline-android_b65a9b21.jpg" alt="Fluxo de desenvolvimento Android, da especificação à entrega do APK." width="1500" height="555" loading="lazy" decoding="async" style="display:block;width:100%;max-width:1100px;height:auto;margin:0 auto;border-radius:10px;border:1px solid #385764;box-sizing:border-box"><figcaption style="font-size:.84em;color:#bed0d8;margin-top:.7em">Figura 3 — Pipeline proposto de desenvolvimento, validação e entrega.</figcaption></figure><p style="margin:0 0 1.05em;">Uma tarefa de desenvolvimento começa por uma especificação inequívoca: requisitos funcionais, restrições, critérios de aceitação e artefactos pretendidos. As regras permanentes do projecto podem ser registadas num ficheiro <code>AGENTS.md</code>. A execução do agente deve ocorrer sobre uma área de trabalho versionada, com revisão das alterações antes de qualquer release.</p><p style="margin:0 0 1.05em;">O Gradle Wrapper permite utilizar a versão definida pelo projecto. O exemplo seguinte pressupõe que o projecto disponibiliza as tarefas indicadas; a execução de cada tarefa e a interpretação dos seus relatórios fazem parte do controlo de qualidade. <span style="font-size:.85em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-5">[5]</a></span></p><pre style="background:#0b1521;color:#d9eef0;border:1px solid #354b5a;border-radius:8px;padding:1em;overflow-x:auto;font:0.87em/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;"><code>./gradlew --version
+./gradlew test lintRelease assembleRelease</code></pre><p style="margin:0 0 1.05em;">O APK de produção deve manter a identidade da aplicação e utilizar a chave de assinatura correcta. Se o Gradle já produzir um APK assinado, não o voltar a assinar: verificar a assinatura e o alinhamento. Caso o ficheiro ainda não esteja assinado, um processo dedicado pode executar o alinhamento antes da assinatura, como no exemplo seguinte. <span style="font-size:.85em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-6">[6]</a>, <a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-7">[7]</a></span></p><pre style="background:#0b1521;color:#d9eef0;border:1px solid #354b5a;border-radius:8px;padding:1em;overflow-x:auto;font:0.87em/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;"><code>BT=/opt/softelabs/android-sdk/build-tools/36.0.0
+&quot;$BT/zipalign&quot; -P 16 -f -v 4 unsigned.apk aligned.apk
+&quot;$BT/apksigner&quot; sign --ks &quot;$KEYSTORE&quot; \
+  --ks-key-alias &quot;$KEY_ALIAS&quot; --out release.apk aligned.apk
+&quot;$BT/apksigner&quot; verify --verbose --print-certs release.apk
+&quot;$BT/zipalign&quot; -c -P 16 -v 4 release.apk
+sha256sum release.apk &gt; release.apk.sha256</code></pre><p style="margin:0 0 1.05em;">As variáveis <code>KEYSTORE</code> e <code>KEY_ALIAS</code> devem ser definidas no ambiente autorizado. As passwords não devem aparecer nos argumentos, nos repositórios ou nos logs. O hash SHA-256 ajuda a confirmar a integridade de uma cópia quando comparado com um valor de referência obtido por um canal de confiança; não substitui a assinatura digital.</p><h2 style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em;">06 · A segurança como parte da arquitectura</h2><figure style="margin:1.6em 0;text-align:center"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/04-cadeia-confianca_b05e762d.jpg" alt="Cadeia de confiança com isolamento, autorização e assinatura." width="1500" height="550" loading="lazy" decoding="async" style="display:block;width:100%;max-width:1100px;height:auto;margin:0 auto;border-radius:10px;border:1px solid #385764;box-sizing:border-box"><figcaption style="font-size:.84em;color:#bed0d8;margin-top:.7em">Figura 4 — Separação entre execução, aprovação e assinatura de release.</figcaption></figure><p style="margin:0 0 1.05em;">O aumento da autonomia dos agentes torna a definição de fronteiras de confiança ainda mais importante. Não basta proteger a rede: é necessário controlar o que pode ser executado, os ficheiros a que o agente tem acesso e o momento em que um artefacto pode ser assinado e publicado. Esta abordagem é coerente com as práticas de desenvolvimento seguro do NIST SSDF. <span style="font-size:.85em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-10">[10]</a></span></p><div style="overflow-x:auto;margin:1em 0"><table style="width:100%;border-collapse:collapse;font-size:.92em"><thead><tr><th scope="col" style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;background:#22394a;color:#e8bc66">Risco</th><th scope="col" style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;background:#22394a;color:#e8bc66">Controlo recomendado</th></tr></thead><tbody><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Acesso indevido</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">MFA, chaves SSH individuais, verificação do host e políticas Tailscale.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Execução excessivamente privilegiada</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Conta não root, sandbox activa, âmbito de trabalho restrito e aprovações críticas.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Exposição de segredos</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Excluir credenciais, tokens e keystores do contexto do agente e dos repositórios.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Compromisso da chave de release</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Assinatura isolada, permissões restritas e backup cifrado.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Artefactos não fiáveis</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Revisão do diff, testes, certificado, versão e SHA-256.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Perda de disponibilidade</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Backups testados, monitorização do disco, conectividade e recuperação.</td></tr></tbody></table></div><p style="margin:0 0 1.05em;">A automatização deve concentrar-se nas operações previsíveis e previamente autorizadas. Alterações fora do workspace, elevação de privilégios, acesso a segredos, assinatura e publicação devem permanecer sujeitos a controlo explícito. Uma falha de sandbox não justifica desactivar globalmente as protecções do sistema.</p><h2 style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em;">07 · Manutenção e observabilidade</h2><p style="margin:0 0 1.05em;">Para a instalação autónoma do Codex CLI efectuada através do instalador oficial, deve utilizar-se o mesmo utilizador, terminar as sessões activas e registar a versão anterior. A documentação e o histórico de releases são os pontos de referência para acompanhar alterações. <span style="font-size:.85em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-3">[3]</a>, <a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="/#sl-ref-4">[4]</a></span></p><pre style="background:#0b1521;color:#d9eef0;border:1px solid #354b5a;border-radius:8px;padding:1em;overflow-x:auto;font:0.87em/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;"><code>codex --version
+command -v codex
+# Descarregar e rever o instalador oficial antes de executar:
+curl -fsSL https://chatgpt.com/codex/install.sh -o /tmp/codex-install.sh
+sh /tmp/codex-install.sh
+hash -r
+codex --version</code></pre><p style="margin:0 0 1.05em;">Evitar misturar instalações NPM e standalone; confirmar o PATH da shell SSH e repetir um teste de compilação após a actualização. Para a interface NiceGUI, os seguintes comandos permitem consultar o estado do serviço e diagnosticar problemas de recursos e conectividade.</p><pre style="background:#0b1521;color:#d9eef0;border:1px solid #354b5a;border-radius:8px;padding:1em;overflow-x:auto;font:0.87em/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;"><code>systemctl --user status voltaire-codex.service
+journalctl --user -u voltaire-codex.service -n 100
+tailscale status
+df -h</code></pre><div style="overflow-x:auto;margin:1em 0"><table style="width:100%;border-collapse:collapse;font-size:.92em"><thead><tr><th scope="col" style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;background:#22394a;color:#e8bc66">Sintoma</th><th scope="col" style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;background:#22394a;color:#e8bc66">Verificação prioritária</th></tr></thead><tbody><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Remote indisponível</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Computador online, conta, emparelhamento e suspensão.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">SSH falha</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Rede privada, autorização, chave e identidade do host.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Codex não encontrado</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">PATH e utilizador da instalação.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">401 / Forbidden</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Distinguir autenticação Codex de política de acesso NiceGUI.</td></tr><tr><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Build / assinatura falha</td><td style="padding:.7em;border-bottom:1px solid #354b5a;text-align:left;vertical-align:top;">Disco, SDK, Gradle/JDK, permissões e certificado.</td></tr></tbody></table></div><h2 style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em;">08 · Validar antes de considerar a arquitectura concluída</h2><ul style="padding-left:1.4em;margin:0 0 1.2em"><li style="margin-bottom:.55em">Confirmar a ligação SSH do desktop com uma conta sem privilégios administrativos.</li><li style="margin-bottom:.55em">Abrir um projecto de teste e confirmar hostname, utilizador e directório.</li><li style="margin-bottom:.55em">Aceder a partir do telemóvel, solicitar uma alteração simples e rever o diff.</li><li style="margin-bottom:.55em">Executar a compilação e os testes; verificar que o APK é produzido no servidor Linux.</li><li style="margin-bottom:.55em">Confirmar alinhamento, assinatura, certificado e hash; testar a instalação num equipamento dedicado.</li><li style="margin-bottom:.55em">Testar interrupções de rede, revogação de acessos e recuperação dos artefactos.</li></ul><p style="margin:0 0 1.05em;">Estes são critérios de aceitação propostos, não resultados medidos. O ambiente local de compilação e assinatura já foi reportado como funcional; o percurso completo Remote → Desktop → SSH não foi testado de ponta a ponta durante a preparação do documento.</p><h2 style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em;">09 · Uma nova relação entre mobilidade e engenharia</h2><p style="margin:0 0 1.05em;">A arquitectura aponta para um modelo em que o programador pode supervisionar trabalho a partir de qualquer lugar autorizado, sem deslocar o ambiente de execução para cada dispositivo. A uniformização da toolchain reduz a necessidade de reproduzir configurações em múltiplas máquinas; a separação da assinatura e do acesso ao código permite introduzir controlos mais claros. São vantagens potenciais, dependentes da configuração e da disciplina de engenharia.</p><p style="margin:0 0 1.05em;">O passo seguinte será consolidar um pipeline de release reproduzível: manifesto de versões, logs estruturados, artefactos verificáveis e um serviço de assinatura explicitamente segregado. A inteligência artificial amplia a capacidade de execução; a arquitectura e a supervisão humana determinam a confiança que podemos depositar no resultado.</p><aside class="fc-chronic-news-editorial" style="margin:2em 0;padding:1.2em;background:#1a2c3b;border-left:4px solid #e8bc66;border-radius:6px"><h2 style="font-size:1.25em;color:#e8bc66;margin:0 0 .6em">Nota editorial</h2><p style="margin:0 0 1.05em;">Este artigo adapta o documento técnico SofteLabs SL-ARQ-2026-01, versão 1.0, de 8 de Dezembro de 2026. A figura 1 reproduz o desenho original; as figuras 2–4 são esquemas técnicos da arquitectura e dos fluxos propostos, não capturas de uma instalação auditada. As versões do ambiente provêm da configuração comunicada. Não foram efectuadas medições de desempenho, auditorias ao servidor ou testes reais do encadeamento Remote/SSH para esta publicação. Os endereços privados, utilizadores reais e credenciais foram omitidos. As fontes internacionais complementam a documentação técnica e não certificam a solução SofteLabs.</p></aside><h2 style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em;">Referências técnicas e publicações internacionais</h2><ol style="padding-left:1.5em"><li id="sl-ref-1" style="margin-bottom:.75em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="https://learn.chatgpt.com/docs/remote-connections" target="_blank" rel="noopener noreferrer">OpenAI — Remote connections</a> — Configuração do acesso móvel e dos projectos SSH.</li><li id="sl-ref-2" style="margin-bottom:.75em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="https://developers.openai.com/blog/mastering-codex-remote-for-engineering" target="_blank" rel="noopener noreferrer">OpenAI Developers — Mastering remote engineering work from your phone</a> — Práticas de supervisão, revisão e gestão de trabalho remoto.</li><li id="sl-ref-3" style="margin-bottom:.75em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="https://github.com/openai/codex" target="_blank" rel="noopener noreferrer">OpenAI — Codex CLI (repositório oficial)</a> — Instalação e documentação do cliente.</li><li id="sl-ref-4" style="margin-bottom:.75em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="https://github.com/openai/codex/releases" target="_blank" rel="noopener noreferrer">OpenAI — Codex releases</a> — Histórico das versões e correcções.</li><li id="sl-ref-5" style="margin-bottom:.75em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="https://developer.android.com/build/building-cmdline" target="_blank" rel="noopener noreferrer">Android Developers — Build your app from the command line</a> — Compilação Android pela linha de comandos.</li><li id="sl-ref-6" style="margin-bottom:.75em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="https://developer.android.com/tools/zipalign" target="_blank" rel="noopener noreferrer">Android Developers — zipalign</a> — Alinhamento do APK antes da assinatura.</li><li id="sl-ref-7" style="margin-bottom:.75em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="https://developer.android.com/tools/apksigner" target="_blank" rel="noopener noreferrer">Android Developers — apksigner</a> — Assinatura e verificação de APK.</li><li id="sl-ref-8" style="margin-bottom:.75em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="https://tailscale.com/docs/features/magicdns" target="_blank" rel="noopener noreferrer">Tailscale — MagicDNS</a> — Identificação de dispositivos numa rede privada.</li><li id="sl-ref-9" style="margin-bottom:.75em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="https://tailscale.com/docs/features/tailscale-ssh" target="_blank" rel="noopener noreferrer">Tailscale — Tailscale SSH</a> — Políticas de acesso quando se utiliza o serviço Tailscale SSH.</li><li id="sl-ref-10" style="margin-bottom:.75em"><a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="https://csrc.nist.gov/pubs/sp/800/218/final" target="_blank" rel="noopener noreferrer">NIST — SP 800-218, Secure Software Development Framework (SSDF) v1.1</a> — Práticas de desenvolvimento seguro e protecção da cadeia de fornecimento.</li></ol><p style="margin:0 0 1.05em;"><small>Referências consultadas em 8 de Dezembro de 2026. Verificar sempre a documentação correspondente à versão instalada.</small></p><footer style="margin-top:2em;padding-top:1em;border-top:1px solid #385764"><p style="color:#e8bc66;font-weight:bold">SofteLabs · Fragmentos do Caos</p><p>Conheça as aplicações desenvolvidas pela SofteLabs: <a style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere;" href="https://www.softelabs.pt/apps/">Loja de aplicações</a>.</p></footer></div></article>
+
+[lojaapps]
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>

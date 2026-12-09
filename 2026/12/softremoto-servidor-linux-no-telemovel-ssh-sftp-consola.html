@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoftRemoto: as pastas, o editor e a consola de um servidor Linux no telemóvel</title>
+<meta name="description" content="SoftRemoto: as pastas, o editor e a consola de um servidor Linux no telemóvel">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">SoftRemoto: as pastas, o editor e a consola de um servidor Linux no telemóvel</h1>
+      <p class="meta">Publicado em 2026-12-08 16:07:08</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/softremoto-destaque_2199a7b3.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news" data-fc-format="canonical" lang="pt-PT">
+<p class="fc-cn-kicker">Servidores · Android</p>
+<p class="fc-cn-dek"><strong>Perfis com a palavra-passe guardada e cifrada, um explorador de ficheiros por SFTP que copia e cola no próprio servidor, um editor que respeita codificações e fins de linha, e uma consola com o comando em cima e a resposta em baixo, com sudo opcional e um botão Parar que para mesmo.</strong></p>
+<div class="fc-cn-body">
+<p class="fc-cn-lede"><em>Um alerta às onze da noite, um disco quase cheio, um serviço que caiu, um ficheiro de configuração com uma vírgula a mais. Quase sempre a correção é um comando ou duas linhas num ficheiro, e quase sempre o portátil está longe. O SoftRemoto é a app da SofteLabs para esses momentos: abre as pastas de um servidor Linux no telemóvel, deixa ver e editar ficheiros, e tem uma consola em que se escreve o comando em cima e se lê a resposta em baixo. Sem contas, sem nuvem e sem telemetria.</em></p>
+
+<p>Não é um terminal completo e não tenta ser. É uma ferramenta de manutenção rápida, pensada para o ecrã e o teclado de um telemóvel. Este artigo explica o que faz, como funciona por dentro (em especial a consola, que tem alguns truques interessantes) e, no fim, os limites, ditos às claras.</p>
+
+<!--more-->
+
+<aside class="fc-cn-cta fc-cn-cta--top" style="border:3px dashed #0b3f4c;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p style="margin:0 0 8px 0;"><strong>⬇ Obter a app SoftRemoto na loja de apps (Android 10 ou superior)</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/" rel="noopener"><strong>[LINK DA LOJA DE APPS]</strong></a></p>
+</aside>
+
+<section class="fc-cn-section">
+<h2>O problema: um servidor, um telemóvel e pouca paciência</h2>
+
+<p>Um cliente SSH clássico no telemóvel é um terminal de 80 colunas espremido num ecrã de seis polegadas, com um teclado que esconde metade da resposta e teclas como Ctrl, Tab e as setas escondidas numa barra extra. Para usar o <code>vim</code> ou o <code>htop</code> é o que é preciso, e a SofteLabs tem o <strong>SoftShell</strong> para isso. Mas a maior parte das intervenções rápidas não precisa de um terminal: precisa de ver uma pasta, abrir um ficheiro, mudar uma linha, reiniciar um serviço e ler o resultado.</p>
+
+<p>O SoftRemoto foi desenhado à volta desse uso, com quatro ideias:</p>
+<ul>
+<li><strong>Ligar com um toque.</strong> Cada servidor é um perfil com endereço, utilizador e palavra-passe (ou chave) guardados, cifrados no aparelho.</li>
+<li><strong>Pastas primeiro.</strong> O ecrã principal é um explorador de ficheiros remoto, com copiar, cortar e colar como num computador.</li>
+<li><strong>Comandos legíveis.</strong> A consola separa o que se escreve do que o servidor responde: o comando fica em cima, a resposta ocupa o fundo do ecrã, com os erros a outra cor e o código de saída à vista.</li>
+<li><strong>Nada sai do aparelho</strong> a não ser a própria ligação SSH ao seu servidor.</li>
+</ul>
+</section>
+
+<aside class="fc-cn-factbox" aria-label="Ficha técnica" style="border-left:4px solid #0b3f4c;background:#f3f5f6;padding:12px 18px;margin:24px 0;">
+<h2 class="fc-cn-factbox-title">Ficha técnica</h2>
+<dl>
+<dt>App</dt><dd>SoftRemoto 1.0.0 para Android 10 ou superior, telemóvel e tablet, em português e inglês</dd>
+<dt>Protocolo</dt><dd>SSH com JSch (fork mwiede 2.28.9) e Bouncy Castle 1.87: Ed25519, X25519, ChaCha20-Poly1305 e ML-KEM</dd>
+<dt>Autenticação</dt><dd>Palavra-passe guardada, chave privada (OpenSSH, PEM, PuTTY) com frase-passe, 2FA por keyboard-interactive</dd>
+<dt>Ficheiros</dt><dd>SFTP; copiar, mover, apagar e compactar no próprio servidor</dd>
+<dt>Consola</dt><dd>Um canal exec por comando, sem PTY; <code>cd</code> e <code>export</code> passam ao comando seguinte; <code>sudo</code> opcional</dd>
+<dt>Dados</dt><dd>Ficheiro JSON cifrado (AES-256-GCM + HKDF), chave protegida pelo Android Keystore</dd>
+<dt>Permissões</dt><dd>Internet; notificações e serviço em primeiro plano só enquanto corre um comando ou uma transferência</dd>
+<dt>Código</dt><dd>Kotlin e Jetpack Compose (Material 3), cerca de 4900 linhas; 44 testes automáticos</dd>
+</dl>
+</aside>
+<img src=" ">
+<section class="fc-cn-section">
+<h2>Servidores: perfis, palavra-passe guardada e a chave do servidor</h2>
+
+<p>Um servidor acrescenta-se com o endereço (IP ou nome), a porta, o utilizador e a palavra-passe. A palavra-passe fica guardada no perfil, cifrada, e a app liga sem perguntar. Se o campo ficar vazio, é pedida em cada ligação, com a opção de a guardar. Em alternativa, cola-se ou importa-se uma chave privada em formato OpenSSH, PEM ou PuTTY. Cada perfil pode ter uma pasta inicial (por exemplo <code>/var/www</code>), um grupo e notas. Servidores com segundo fator funcionam por keyboard-interactive.</p>
+
+<p>Na primeira ligação a app mostra a impressão digital da chave do servidor, para comparar com a que o próprio servidor indica:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code></pre>
+
+<p>Se um dia essa chave mudar, a app avisa a vermelho e não liga sem confirmação. Só aceita chaves de servidor modernas (Ed25519, ECDSA e RSA com SHA-2); o antigo <code>ssh-rsa</code> com SHA-1 e o DSA ficam de fora. O Bouncy Castle vai dentro da app para que os algoritmos atuais funcionem da mesma maneira em qualquer versão do Android, incluindo o ML-KEM pós-quântico que os OpenSSH mais recentes já negociam.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Pastas remotas: um explorador de ficheiros por SFTP</h2>
+
+<p>Depois de ligar, o separador Ficheiros mostra a pasta inicial. Toca-se numa pasta para entrar, a seta sobe, a casa volta à pasta pessoal e o botão Voltar do telemóvel também sobe. Ficheiros de texto abrem no editor, imagens abrem num visualizador com zoom, e ficheiros grandes ou arquivos <code>.tar.gz</code> e <code>.zip</code> abrem só para ver.</p>
+
+<p>Cada item tem um menu com tudo o que costuma ser preciso: editar, ver, copiar o conteúdo, descarregar para o telemóvel, partilhar com outra app, descompactar, copiar, cortar, mudar o nome, permissões (<code>chmod</code>), copiar o caminho ou inseri-lo na consola, e apagar. Um toque longo seleciona vários itens para os copiar, cortar, compactar ou apagar de uma vez. Da barra superior envia-se um ou vários ficheiros do telemóvel, criam-se pastas e ficheiros, e há uma opção para <strong>colar texto como ficheiro novo</strong>, útil para levar um bloco de configuração que chegou por email.</p>
+
+<p>O pormenor que faz diferença é onde acontecem as operações pesadas. Listar, ler e gravar é feito por SFTP. Mas <strong>copiar, mover, apagar, compactar e descompactar correm no próprio servidor</strong>, cada um num canal SSH próprio:</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;display:block;overflow-x:auto;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Ação na app</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">O que corre no servidor</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Copiar e colar</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;"><code>cp -a --</code> (mantém permissões e datas)</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Cortar e colar</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;"><code>mv --</code> (também entre sistemas de ficheiros)</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Apagar uma pasta</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;"><code>rm -rf --</code>, depois de confirmação</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Compactar</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;"><code>tar -czf</code></td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Descompactar</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;"><code>tar -xf</code> ou <code>unzip -o</code></td></tr>
+</tbody>
+</table>
+
+<p>Assim uma pasta de 2 GB copia-se à velocidade do disco do servidor e não da rede móvel, e nada passa pelo telemóvel. Todos os caminhos vão entre aspas simples (os testes incluem nomes com aspas e <code>$(…)</code>), caminhos perigosos como <code>/</code>, caminhos relativos ou com <code>..</code> são recusados, e colar uma pasta dentro de si própria é ignorado. Se já existir um item com o mesmo nome no destino, o novo fica «nome (2)».</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Um editor que não estraga ficheiros</h2>
+
+<p>Editar ficheiros de configuração num telemóvel tem uma armadilha: o editor muda discretamente a codificação, os fins de linha ou a última linha, e o serviço deixa de arrancar. O editor do SoftRemoto mantém a codificação (UTF-8 ou Latin-1), o fim de linha (LF ou CRLF) e a presença ou ausência da última quebra de linha. Grava no lugar, mantendo o dono e as permissões do ficheiro original.</p>
+
+<p>Tem anular e refazer, procurar, copiar tudo ou a seleção e colar no cursor. Ao gravar, se alguém tiver mudado o ficheiro no servidor depois de o abrir (a app compara o tamanho e a data), pergunta antes de substituir. Nas definições pode ligar-se uma cópia <code>nome~</code> antes de cada gravação. O editor aceita ficheiros até 2 MB e recusa binários; o visualizador, com números de linha e pesquisa, vai até 8 MB; as imagens até 25 MB.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Por dentro: como corre um comando na consola</h2>
+
+<figure class="fc-cn-figure">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/softremoto-ilustracao_4716b3ba.jpg" alt="Diagrama: no telemóvel o comando é escrito e a app monta um script; o script segue por um canal SSH exec para o servidor, que corre bash, imprime um marcador de início com o grupo de processos, faz opcionalmente sudo -S -v com a palavra-passe recebida pelo stdin, corre o comando com o stdin em /dev/null e imprime um marcador de fim com a pasta e o código de saída; a resposta volta ao telemóvel, e o botão Parar envia kill ao grupo por outro canal" width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption>Cada comando é um canal SSH «exec» sem terminal; marcadores invisíveis no stderr dizem à app o grupo de processos, a pasta final e o código de saída.</figcaption>
+</figure>
+
+<p>Na consola, escreve-se o comando em cima e toca-se em Executar. A resposta aparece por baixo, a mais recente no fim; o stderr aparece a vermelho claro e cada comando mostra o código de saída (✓ 0 ou ✗), a pasta e o tempo que levou. Há histórico por servidor com pesquisa, comandos guardados como botões (espaço em disco, memória, processos…) e um modo de script com várias linhas.</p>
+
+<p>A forma mais simples de fazer isto seria abrir uma shell com terminal (PTY) e escrever nela, como faz um cliente SSH normal. O problema é que, assim, a resposta chega misturada com o eco do que se escreveu, com o prompt e com códigos de controlo, e não há forma limpa de saber onde acaba um comando e começa o seguinte, nem qual foi o código de saída. O SoftRemoto faz o contrário: <strong>cada comando corre num canal SSH «exec» próprio, sem terminal</strong>.</p>
+
+<p>Isso traz um problema novo: cada canal é um processo novo, por isso um <code>cd</code> desapareceria no comando seguinte. A app resolve-o embrulhando cada comando num pequeno script:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>exec /bin/sh -c '…'        # corre bash se existir, senão sh,
+                           # seja qual for a shell de login
+→ marcador de início no stderr com o PID ($$)
+→ TERM=dumb PAGER=cat NO_COLOR=1, aliases ll/la/l
+→ variáveis lembradas (export X=… de comandos anteriores)
+→ cd para a pasta onde o comando anterior acabou
+→ o seu comando, com stdin = /dev/null
+→ marcador de fim no stderr com $PWD e o código de saída</code></pre>
+
+<p>Os marcadores são linhas que começam por um carácter de controlo invisível e levam um código aleatório por comando, para não se confundirem com a saída do programa. A app retira-os antes de mostrar a resposta e usa-os para três coisas: saber a pasta onde o comando acabou (é aí que o seguinte começa), saber o código de saída, e saber o PID do script. Como o <code>sshd</code> põe cada canal exec numa sessão nova, esse PID é também o identificador do <strong>grupo de processos</strong> do comando, o que vai ser útil para o botão Parar.</p>
+
+<p>Um <code>export NOME=valor</code> sozinho numa linha fica lembrado para os comandos seguintes, e <code>unset NOME</code> retira-o. A saída passa ainda por um descodificador que junta caracteres UTF-8 e sequências de escape partidos entre blocos de rede, retira as cores ANSI e trata o <code>\r</code>, para que uma barra de progresso de <code>apt</code> ou <code>wget</code> fique só com o último estado em vez de centenas de linhas. A consola guarda até 512 KB por comando: o início e o fim, com o meio contado e descartado.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>sudo sem expor a palavra-passe</h2>
+
+<p>Muitas tarefas de manutenção precisam de <code>sudo</code>, e escrever a palavra-passe no teclado do telemóvel cada vez é penoso. Cada perfil tem a opção «Usar a palavra-passe guardada no sudo». Com ela ligada, a app envia a palavra-passe pelo stdin do canal, e o script faz isto antes do comando:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>lê a primeira linha do stdin
+printf '%s\n' "$pw" | sudo -S -p '' -v   # valida e guarda a credencial
+apaga a variável
+corre o comando com stdin = /dev/null</code></pre>
+
+<p>O <code>printf</code> é um comando interno da shell, por isso a palavra-passe nunca aparece na lista de processos. O <code>sudo -v</code> só valida e deixa o «carimbo» que o próprio <code>sudo</code> usa durante alguns minutos; o comando seguinte, <code>sudo systemctl restart nginx</code> por exemplo, já não pergunta nada. E o comando em si nunca vê a palavra-passe: o stdin dele é <code>/dev/null</code>. Um dos testes usa um <code>sudo</code> falso que regista o que recebe, para confirmar exatamente isso.</p>
+
+<blockquote class="fc-cn-pullquote" style="border-left:4px solid #0b3f4c;margin:1em 0;padding:.2em 1em;font-style:italic;">
+<p>A palavra-passe vai uma vez para o <code>sudo</code>, pelo stdin, e o comando que corre a seguir não a recebe.</p>
+</blockquote>
+</section>
+
+<section class="fc-cn-section">
+<h2>Parar um comando a sério</h2>
+
+<p>Fechar o canal SSH nem sempre mata o que lá corre: um <code>find /</code> ou um <code>tar</code> lançado por um script pode continuar no servidor muito depois de a app desistir. Por isso o botão Parar abre <strong>outro</strong> canal e manda sinais ao grupo de processos inteiro, com escalada:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>kill -INT  -- -PGID    # como Ctrl+C; espera até 2 s
+kill -TERM -- -PGID    # espera
+kill -KILL -- -PGID    # e só depois fecha o canal</code></pre>
+
+<p>Assim terminam também os processos filhos. Há um pormenor de portabilidade que só apareceu nos testes: o <code>kill</code> interno do <code>dash</code> (a <code>/bin/sh</code> do Debian e do Ubuntu) não aceita o <code>--</code>, por isso, quando não há bash, a app usa <code>env kill</code>, que chama o <code>kill</code> do sistema.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Copiar e colar entre o telemóvel e o servidor</h2>
+
+<p>Uma das razões para a app existir é tornar fácil levar texto de um lado para o outro. Na consola, seleciona-se texto da resposta com um toque longo, o menu de cada comando copia a saída inteira ou o próprio comando, e um botão copia a consola toda. O botão Colar põe a área de transferência no campo do comando. No editor há Copiar tudo, Copiar seleção e Colar no cursor; nos ficheiros, «Copiar o conteúdo» leva um ficheiro inteiro para a área de transferência e «Colar texto como ficheiro novo» faz o contrário. Entre as duas partes da app, «Copiar caminho» e «Inserir caminho na consola» evitam escrever caminhos longos à mão.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Telemóvel, tablet e segundo plano</h2>
+
+<p>No telemóvel há uma barra inferior com Servidores, Ficheiros, Consola e Mais. No tablet, a navegação passa para uma barra lateral e o separador Ficheiros mostra as pastas à esquerda e a consola à direita, lado a lado; «Abrir a consola aqui» muda a pasta da consola sem sair dos ficheiros.</p>
+
+<p>Enquanto um comando ou uma transferência decorre, a app mantém um serviço em primeiro plano com a notificação «A trabalhar em…» e um botão Parar comando, para que o trabalho continue com o ecrã apagado ou noutra app. Sem trabalho em curso, não há serviço nenhum: a ligação pode cair em segundo plano e a app mostra «Ligar de novo» quando se volta a ela. Foi uma escolha deliberada, para não gastar bateria nem manter ligações abertas sem razão.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Segurança e dados no aparelho</h2>
+
+<p>Perfis, palavras-passe, chaves privadas e frases-passe, chaves de servidor aceites, histórico, comandos guardados e definições ficam todos num único ficheiro JSON cifrado com AES-256-GCM, com a chave do ficheiro derivada por HKDF-SHA256 de um segredo de 32 bytes que, por sua vez, está cifrado por uma chave não exportável do Android Keystore. A gravação é atómica (ficheiro temporário e mudança de nome). Este é um desvio assumido em relação ao que é habitual numa app Android, que seria usar SQLite ou Room: para a quantidade de dados em causa, um ficheiro cifrado inteiro é mais simples de proteger e de exportar.</p>
+
+<p>No telemóvel, a app pede a impressão digital (ou o PIN do aparelho) ao abrir; ao voltar do segundo plano não volta a pedir. No tablet não há bloqueio próprio. Capturas e gravações de ecrã estão sempre bloqueadas, as cópias de segurança automáticas do Android estão desligadas e o tráfego sem cifra está proibido. Não há contas, nuvem, anúncios nem telemetria.</p>
+
+<p>Para passar tudo para outro aparelho, Mais › Exportar tudo cria um ficheiro <code>.slb</code> cifrado com uma palavra-passe (PBKDF2-HMAC-SHA256 com 200 000 iterações e AES-256-GCM em blocos de 64 KiB, com deteção de ficheiros cortados). É o mesmo formato das outras apps SofteLabs. Mais › Apagar todos os dados apaga tudo, incluindo a chave de cifra.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Como foi testado</h2>
+
+<p>O motor da app (montagem dos scripts, descodificação da saída, operações de ficheiros, editor, cifra e cópias <code>.slb</code>) está em Kotlin puro e tem <strong>44 testes automáticos</strong> que correm numa JVM normal:</p>
+<ul>
+<li><strong>22 testes do motor</strong>: scripts com e sem <code>sudo</code>, variáveis lembradas, limpeza de cores e de <code>\r</code>, UTF-8 e marcadores partidos entre blocos, limite de saída, nomes «(2)», caminhos protegidos, permissões, histórico, EncFile, <code>.slb</code>, editor e chaves de servidor conhecidas.</li>
+<li><strong>22 testes contra um servidor SSH real</strong>: um Apache MINA SSHD a correr no mesmo processo, com processos <code>/bin/sh</code> verdadeiros e o sistema de ficheiros real. Cobrem chave de servidor nova, recusada e alterada, palavra-passe errada, chave privada, stdout, stderr e código de saída, <code>cd</code> entre comandos, stdin fechado, barras de progresso, aspas, scripts de várias linhas, Parar com processos filhos, limites de tempo e de saída, o <code>sudo</code> falso, SFTP com CRLF, cópia <code>~</code>, <code>chmod</code>, e copiar, mover, apagar, compactar e descompactar no servidor com nomes cheios de aspas e <code>$(…)</code>.</li>
+</ul>
+
+<p>A interface foi verificada por compilação, mas esta versão 1.0.0 ainda não foi experimentada num telemóvel real. Ecrãs, teclados e o comportamento da ligação com a gestão de bateria de cada fabricante só se confirmam no uso, e é aí que conto com a experiência de quem a experimentar.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Limites, ditos às claras</h2>
+
+<ul>
+<li><strong>A consola não é um terminal.</strong> Sem PTY, programas interativos não funcionam: <code>vim</code>, <code>nano</code>, <code>top</code>, <code>htop</code>, <code>less</code> ou perguntas «S/n» recebem fim de entrada e terminam. Usam-se as versões não interativas (<code>top -bn1</code>, <code>apt -y</code>) ou o editor da app. Para um terminal completo existe o SoftShell.</li>
+<li><strong>Só o <code>cd</code> e o <code>export</code> sozinho na linha passam</strong> ao comando seguinte. Aliases e funções definidos num comando perdem-se no próximo.</li>
+<li><strong>Um servidor aberto de cada vez.</strong></li>
+<li><strong>Sem salto (ProxyJump), túneis nem agente SSH.</strong> Um servidor que só se alcança através de outro precisa de VPN ou do SoftShell.</li>
+<li><strong>Em segundo plano, sem trabalho em curso, a ligação pode cair</strong>; volta-se a ligar com um toque.</li>
+<li><strong>Dados num ficheiro cifrado e não numa base de dados</strong> (EncFile em vez de SQLite/Room), um desvio deliberado.</li>
+<li><strong>Editor até 2 MB</strong>; logs maiores abrem no visualizador (até 8 MB) ou vê-se o fim com <code>tail</code> na consola.</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Para terminar</h2>
+
+<p>O SoftRemoto nasceu de uma constatação simples: a maior parte do que faço num servidor a partir do telemóvel são três ou quatro comandos e uma linha num ficheiro, e um terminal completo atrapalha mais do que ajuda nesse ecrã. A peça mais interessante acabou por ser a consola: um canal por comando, um script à volta, dois marcadores invisíveis, e de repente há pasta atual, código de saída, <code>sudo</code> sem repetir a palavra-passe e um botão Parar que para mesmo.</p>
+
+<p>Se o usar no dia a dia, diga-me que comandos guardou como botões e o que lhe fez falta. É assim que a próxima versão melhora.</p>
+</section>
+
+<aside class="fc-cn-cta fc-cn-cta--bottom" style="border:3px dashed #0b3f4c;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p style="margin:0 0 8px 0;"><strong>⬇ Obter a app SoftRemoto</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/" rel="noopener"><strong>[LINK DA LOJA DE APPS]</strong></a></p>
+</aside>
+
+<p class="fc-cn-note"><small>SoftRemoto é um projeto da SofteLabs. Sem anúncios, contas na nuvem nem recolha de dados. Os comandos e caminhos dos exemplos são genéricos.</small></p>
+
+</div>
+</article>
+[lojaapps]
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+[fc_footer-mini]
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
