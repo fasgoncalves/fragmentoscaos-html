@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SofteLabs DockerManager 1.7 — A administração Docker na palma da mão</title>
+<meta name="description" content="SofteLabs DockerManager 1.7 — A administração Docker na palma da mão">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">SofteLabs DockerManager 1.7 — A administração Docker na palma da mão</h1>
+      <p class="meta">Publicado em 2026-12-09 11:00:00</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/file_000000009f548210a5aecfb56d286db0_134a205e.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news fc-chronic-news-canonical" lang="pt-PT" itemscope itemtype="https://schema.org/TechArticle" style="box-sizing:border-box;max-width:920px;margin:0 auto;padding:clamp(16px,4vw,36px);background:#101c29;color:#e5edf3;border:1px solid #344b5b;border-radius:12px;font:1.08rem/1.75 Georgia,serif;overflow-wrap:anywhere;"><header style="border-bottom:2px solid #cda85f;padding-bottom:1.2em;margin-bottom:1.5em;"><p style="color:#77d9cd;font:700 .78em/1.5 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .8em;">Fragmentos do Caos · Engenharia de software · SofteLabs</p><h1 itemprop="headline" style="font:700 clamp(1.7rem,4.7vw,2.65rem)/1.16 Georgia,serif;color:#f0d18a;margin:.2em 0 .6em;">SofteLabs DockerManager 1.7 — A administração Docker na palma da mão</h1><p itemprop="description" style="font-size:1.12em;color:#d4e4ed;margin:0 0 .8em;">Uma consola Android para gerir contentores Docker, importar imagens públicas e administrar servidores Ubuntu por SSH, com credenciais cifradas e controlo da exposição de rede.</p><p style="font:.8em/1.4 system-ui,sans-serif;color:#aabfce;margin:0;"><time itemprop="datePublished" datetime="2026-12-08">8 de Dezembro de 2026</time> · SofteLabs · Versão 1.7</p></header><div itemprop="articleBody"><p style="margin:0 0 1em;">Há momentos em que a administração de um servidor não pode esperar pelo regresso ao escritório. Um serviço deixou de responder, um contentor precisa de ser reiniciado ou uma nova imagem tem de ser disponibilizada para testes. O terminal continua a ser uma ferramenta de eleição, mas nem todas as operações quotidianas exigem uma sessão interactiva de shell.</p><p style="margin:0 0 1em;">É desta necessidade que nasce o <strong style="color:#f0d18a;">SofteLabs DockerManager</strong>: uma aplicação Android que transforma o telemóvel ou o tablet numa consola de administração remota de contentores. A versão 1.7 acrescenta uma dimensão particularmente útil — pesquisar imagens públicas, descarregá-las para o servidor e criar novos contentores, sem abandonar a interface gráfica.</p><h2 style="color:#efd18c;font:700 1.42em/1.3 Georgia,serif;margin:1.75em 0 .65em;padding-top:.45em;border-top:1px solid #344b5b;">1. Uma consola portátil, não um Docker no telemóvel</h2><p style="margin:0 0 1em;">O DockerManager comunica com um servidor Ubuntu por SSH, usando a biblioteca JSch. O Android é o plano de controlo; o servidor Linux conserva o plano de execução, as imagens, os contentores e os respectivos dados. A aplicação abre uma sessão SSH por operação e executa comandos Docker predefinidos, fora da tarefa principal da interface.</p><p style="margin:0 0 1em;">Esta separação evita a necessidade de expor directamente a API do Docker à rede ou de instalar um agente proprietário adicional no servidor. A conta remota, contudo, tem de estar autorizada a executar Docker sem interacção adicional. O modelo não elimina os privilégios inerentes a essa administração. <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/engine/security/">[7]</a> <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/engine/install/linux-postinstall/">[8]</a></p><figure style="margin:1.5em 0;padding:1em;background:#0b1824;border:1px solid #3a5666;border-radius:10px;text-align:center;"><div style="padding:.8em;margin:.2em auto;max-width:480px;background:#152d40;border:1px solid #377f85;border-radius:8px;font-family:system-ui,sans-serif;"><strong style="color:#83e4d7;">ANDROID · DOCKERMANAGER</strong><div style="font-size:.85em;color:#d4e4ee;">Interface, perfil SSH e credenciais cifradas</div></div><div aria-hidden="true" style="color:#6ed4c7;font:700 1.3em system-ui;">↕</div><div style="padding:.8em;margin:.2em auto;max-width:480px;background:#152d40;border:1px solid #377f85;border-radius:8px;font-family:system-ui,sans-serif;"><strong style="color:#83e4d7;">REDE LAN / TAILSCALE</strong><div style="font-size:.85em;color:#d4e4ee;">Sessão SSH cifrada · autenticação por palavra-passe</div></div><div aria-hidden="true" style="color:#6ed4c7;font:700 1.3em system-ui;">↕</div><div style="padding:.8em;margin:.2em auto;max-width:480px;background:#152d40;border:1px solid #377f85;border-radius:8px;font-family:system-ui,sans-serif;"><strong style="color:#83e4d7;">SERVIDOR UBUNTU</strong><div style="font-size:.85em;color:#d4e4ee;">OpenSSH → comandos Docker validados → Docker Engine</div></div><div aria-hidden="true" style="color:#6ed4c7;font:700 1.3em system-ui;">↕</div><div style="padding:.8em;margin:.2em auto;max-width:480px;background:#152d40;border:1px solid #377f85;border-radius:8px;font-family:system-ui,sans-serif;"><strong style="color:#83e4d7;">REGISTOS PÚBLICOS</strong><div style="font-size:.85em;color:#d4e4ee;">Docker Hub e outros registos acessíveis ao servidor</div></div><figcaption style="font:italic .8em/1.5 Georgia,serif;color:#b9c9d4;margin-top:1em;">Figura 1 — Arquitectura lógica. O Docker é executado no servidor, não no Android; o registo público fornece as imagens ao servidor.</figcaption></figure><h2 style="color:#efd18c;font:700 1.42em/1.3 Georgia,serif;margin:1.75em 0 .65em;padding-top:.45em;border-top:1px solid #344b5b;">2. Da observação à intervenção</h2><p style="margin:0 0 1em;">A interface permite consultar os contentores existentes e actuar sobre cada um deles. Iniciar, parar e reiniciar são operações distintas: reiniciar um contentor pode interromper ligações e serviços, pelo que a acção deve ser ponderada em produção.</p><div style="overflow-x:auto;margin:1.2em 0;"><table style="width:100%;border-collapse:collapse;font: .9em/1.55 system-ui,sans-serif;color:#e4edf4;"><thead><tr><th scope="col" style="background:#233e51;color:#f5d894;text-align:left;padding:.75em;border:1px solid #3c5262;">Operação</th><th scope="col" style="background:#233e51;color:#f5d894;text-align:left;padding:.75em;border:1px solid #3c5262;">Função</th></tr></thead><tbody><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Listar</td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Consultar os contentores do servidor.</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;">Iniciar / parar / reiniciar</td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;">Controlar o ciclo de vida de um contentor.</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Consultar logs</td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Pedir os últimos 200 registos, com indicação de truncagem quando aplicável.</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;">Política de reinício</td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;">Escolher entre desactivada, em caso de falha (5 tentativas), excepto se parado manualmente e sempre.</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Importar imagem pública</td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Pesquisar, descarregar e, opcionalmente, criar e executar um contentor.</td></tr></tbody></table></div><p style="margin:0 0 1em;">As políticas de reinício são aplicadas pelo Docker no servidor. Continuam a funcionar mesmo que o Android esteja desligado; não são tarefas agendadas no telemóvel. <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/engine/containers/start-containers-automatically/">[6]</a></p><h2 style="color:#efd18c;font:700 1.42em/1.3 Georgia,serif;margin:1.75em 0 .65em;padding-top:.45em;border-top:1px solid #344b5b;">3. A novidade da versão 1.7: um catálogo de imagens públicas</h2><p style="margin:0 0 1em;">A pesquisa consulta o Docker Hub através de <code style="color:#a7e8df;overflow-wrap:anywhere;">docker search</code> no servidor, apresentando até 25 resultados, com descrição, estrelas e indicação de imagem oficial quando disponível. Também é possível introduzir directamente uma referência de imagem, incluindo tags e digests SHA-256, ou indicar outro registo público compatível. <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/reference/cli/docker/search/">[1]</a> <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/reference/cli/docker/image/pull/">[2]</a></p><p style="margin:0 0 1em;">A distinção entre imagem e contentor é essencial: a imagem é o artefacto a partir do qual se cria uma instância; o contentor é essa instância, em execução ou parada. A opção «Só descarregar» efectua o pull sem criar um contentor. A opção de criação exige um nome e permite escolher se deve arrancar imediatamente. <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/reference/cli/docker/container/create/">[3]</a></p><div style="overflow-x:auto;margin:1.2em 0;"><table style="width:100%;border-collapse:collapse;font: .9em/1.55 system-ui,sans-serif;color:#e4edf4;"><thead><tr><th scope="col" style="background:#233e51;color:#f5d894;text-align:left;padding:.75em;border:1px solid #3c5262;">Referência ilustrativa</th><th scope="col" style="background:#233e51;color:#f5d894;text-align:left;padding:.75em;border:1px solid #3c5262;">Utilização</th></tr></thead><tbody><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;"><code style="color:#a7e8df;overflow-wrap:anywhere;">nginx:latest</code></td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Servidor web e proxy inverso.</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;"><code style="color:#a7e8df;overflow-wrap:anywhere;">httpd:latest</code></td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;">Servidor HTTP Apache.</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;"><code style="color:#a7e8df;overflow-wrap:anywhere;">redis:7</code></td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Serviço de dados em memória.</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;"><code style="color:#a7e8df;overflow-wrap:anywhere;">ubuntu:24.04</code></td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;">Imagem base de Ubuntu; necessita de um processo adequado para permanecer em execução.</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;"><code style="color:#a7e8df;overflow-wrap:anywhere;">eclipse-mosquitto:2</code></td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Broker MQTT; a configuração do serviço pode exigir passos adicionais.</td></tr></tbody></table></div><p style="margin:0 0 1em;">Estas referências são exemplos, não uma lista de versões verificadas como actuais nem uma garantia de execução imediata. Para ambientes reproduzíveis, convém escolher versões específicas e, quando apropriado, fixar um digest. Uma tag como latest pode mudar; o digest identifica conteúdo concreto. <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/reference/cli/docker/image/pull/">[2]</a> <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/docker-hub/image-library/trusted-content/">[4]</a></p><h2 style="color:#efd18c;font:700 1.42em/1.3 Georgia,serif;margin:1.75em 0 .65em;padding-top:.45em;border-top:1px solid #344b5b;">4. Do catálogo ao servidor: um exemplo prático</h2><p style="margin:0 0 1em;">Imaginemos que pretendemos disponibilizar um servidor Nginx para testes. Na aplicação, seleccionamos «Importar imagem pública», procuramos nginx, escolhemos a referência e atribuímos o nome nginx-teste. Podemos indicar a porta 8080 do servidor e a porta 80 do contentor. Com a exposição externa desactivada e o arranque imediato seleccionado, o efeito corresponde conceptualmente aos seguintes comandos:</p><pre style="background:#081420;color:#b9f1e8;border:1px solid #335361;border-radius:8px;padding:1em;white-space:pre-wrap;overflow-wrap:anywhere;font:.85em/1.6 monospace;">docker pull nginx:latest
+docker run -d --pull=never --name nginx-teste \
+  -p 127.0.0.1:8080:80/tcp nginx:latest</pre><p style="margin:0 0 1em;">O endereço de loopback restringe normalmente o acesso à porta publicada no próprio servidor; não torna o serviço directamente acessível a partir do Android. A exposição em todas as interfaces IPv4 requer escolha explícita e deve respeitar as regras de firewall e a versão do Docker em uso. A aplicação não publica portas por defeito. <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/engine/network/port-publishing/">[5]</a></p><p style="margin:0 0 1em;">O download é efectuado no servidor, não no telemóvel. A operação tem um limite de 20 minutos e apresenta estado, não percentagem de progresso. Se o download falhar, a criação não avança; se falhar apenas a criação, a imagem já descarregada permanece disponível no servidor. Os limites de acesso do registo e a compatibilidade da arquitectura continuam a aplicar-se. <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/docker-hub/usage/pulls/">[13]</a></p><h2 style="color:#efd18c;font:700 1.42em/1.3 Georgia,serif;margin:1.75em 0 .65em;padding-top:.45em;border-top:1px solid #344b5b;">5. Segurança: simplicidade sem confundir identidade e autenticação</h2><p style="margin:0 0 1em;">A aplicação utiliza autenticação SSH por utilizador e palavra-passe. Deixa de ser necessário gerar e instalar chaves públicas do Android. Isto não significa que o protocolo SSH prescinda das suas chaves criptográficas: a identidade do servidor e a cifragem do transporte mantêm-se.</p><p style="margin:0 0 1em;">A opção de guardar a palavra-passe, activa por defeito e desactivável, utiliza AES-256-GCM. A chave simétrica é gerada no Android Keystore; as preferências locais conservam o IV e o texto cifrado, com dados autenticados associados ao servidor, porta e utilizador. A credencial pode ser alterada, visualizada ou eliminada. O Keystore protege a chave, mas não garante por si só que um dispositivo comprometido seja seguro. <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://developer.android.com/privacy-and-security/keystore">[9]</a> <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://developer.android.com/privacy-and-security/cryptography">[10]</a></p><p style="margin:0 0 1em;">O DockerManager adopta TOFU (Trust On First Use): memoriza a identidade apresentada na primeira ligação e recusa uma identidade diferente nas seguintes. A primeira ligação não é validada por um canal independente; por isso, deve ocorrer numa rede de confiança. Se a identidade mudar, é necessário confirmar a alteração junto do servidor antes de a repor na aplicação. <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://man.openbsd.org/ssh_config.5">[11]</a></p><aside style="background:#13293a;border-left:4px solid #58c8bc;padding:1em 1.15em;margin:1.2em 0;border-radius:6px;"><strong style="color:#efd18c;">Uma nota de responsabilidade.</strong> Uma conta com acesso ao Docker daemon pode possuir privilégios equivalentes aos de root. A autenticação por palavra-passe é conveniente, mas não é necessariamente mais robusta do que a autenticação por chave pública. Evite expor SSH directamente à Internet, use credenciais fortes e controle o acesso à rede e ao dispositivo.</aside><h2 style="color:#efd18c;font:700 1.42em/1.3 Georgia,serif;margin:1.75em 0 .65em;padding-top:.45em;border-top:1px solid #344b5b;">6. LAN e Tailscale: administrar sem abrir novas fronteiras</h2><p style="margin:0 0 1em;">O DockerManager pode comunicar com um servidor alcançável por rede local ou através de uma rede privada Tailscale. O cenário suportado é o de um serviço OpenSSH que aceite autenticação por palavra-passe. A funcionalidade específica Tailscale SSH é distinta: pode assumir o controlo das ligações à porta 22 através da tailnet e aplicar o seu próprio modelo de autenticação. Não se deve presumir que os dois modos sejam intercambiáveis. <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://tailscale.com/docs/features/tailscale-ssh">[12]</a></p><h2 style="color:#efd18c;font:700 1.42em/1.3 Georgia,serif;margin:1.75em 0 .65em;padding-top:.45em;border-top:1px solid #344b5b;">7. Ficha técnica e limites da versão</h2><div style="overflow-x:auto;margin:1.2em 0;"><table style="width:100%;border-collapse:collapse;font: .9em/1.55 system-ui,sans-serif;color:#e4edf4;"><thead><tr><th scope="col" style="background:#233e51;color:#f5d894;text-align:left;padding:.75em;border:1px solid #3c5262;">Componente</th><th scope="col" style="background:#233e51;color:#f5d894;text-align:left;padding:.75em;border:1px solid #3c5262;">Especificação</th></tr></thead><tbody><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Versão</td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">1.7 · versionCode 8</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;">Plataforma</td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;">Android 8.0 (API 26) ou posterior · SDK alvo 36</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Tecnologia</td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Java 17 · JSch 0.2.21</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;">Servidor</td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;">Ubuntu com OpenSSH e Docker Engine configurados</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Credenciais</td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">AES-256-GCM / Android Keystore · um perfil</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;">Idiomas</td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#101f2d;">Português de Portugal e inglês · manual offline</td></tr><tr><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Importação</td><td style="padding:.75em;vertical-align:top;border:1px solid #3c5262;background:#142b3c;">Pesquisa Docker Hub, pull por tag ou digest, criação e publicação TCP opcional</td></tr></tbody></table></div><p style="margin:0 0 1em;">A versão 1.7 não configura volumes persistentes, variáveis de ambiente, argumentos personalizados, redes Docker específicas ou Docker Compose. Também não oferece autenticação biométrica adicional nem gestão de múltiplos perfis. É particularmente indicada para tarefas operacionais correntes e para contentores cuja configuração seja compatível com as opções disponíveis; bases de dados e serviços mais complexos exigem configuração complementar.</p><p style="margin:0 0 1em;">O construtor de comandos valida nomes, referências e portas antes de montar os comandos remotos. Não atribui privilégios adicionais aos contentores nem monta o socket Docker. A proveniência das imagens, a actualização de dependências e o controlo das permissões continuam a ser responsabilidades do administrador. <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/docker-hub/image-library/trusted-content/">[4]</a> <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/engine/security/">[7]</a></p><h2 style="color:#efd18c;font:700 1.42em/1.3 Georgia,serif;margin:1.75em 0 .65em;padding-top:.45em;border-top:1px solid #344b5b;">8. Uma filosofia de engenharia: devolver o controlo ao utilizador</h2><p style="margin:0 0 1em;">Uma aplicação de administração não precisa de reproduzir cada opção de um terminal para ser útil. Deve tornar as operações frequentes acessíveis, explicitar os efeitos das decisões e preservar as fronteiras de segurança. É neste equilíbrio que o DockerManager procura encontrar o seu lugar.</p><p style="margin:0 0 1em;">A evolução natural poderá passar por perfis múltiplos, gestão de volumes, variáveis de ambiente, redes e Docker Compose. São possibilidades de desenvolvimento futuro, não funcionalidades anunciadas como já disponíveis. O objectivo não é substituir o administrador de sistemas, mas dar-lhe uma extensão portátil do seu ambiente de trabalho.</p><aside style="background:#13293a;border-left:4px solid #58c8bc;padding:1em 1.15em;margin:1.2em 0;border-radius:6px;"><strong style="color:#efd18c;">SofteLabs DockerManager</strong><br>Conheça o projecto e as restantes aplicações no <a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://www.softelabs.pt/">site oficial SofteLabs</a>.</aside><h2 style="color:#efd18c;font:700 1.42em/1.3 Georgia,serif;margin:1.75em 0 .65em;padding-top:.45em;border-top:1px solid #344b5b;">Nota editorial</h2><p style="margin:0 0 1em;">Este artigo apresenta o DockerManager 1.7, desenvolvido no âmbito da SofteLabs, e tem natureza técnico-informativa. A descrição foi confrontada com o código-fonte, o ficheiro README e o manual bilingue desta versão. Os 33 testes locais do construtor de comandos foram executados com sucesso durante a preparação do artigo; tal não equivale a uma auditoria independente, a uma certificação de segurança, nem a um teste integral do APK em produção. A bibliografia internacional contextualiza as tecnologias utilizadas, não constitui uma avaliação ou recomendação institucional da aplicação.</p><h2 style="color:#efd18c;font:700 1.42em/1.3 Georgia,serif;margin:1.75em 0 .65em;padding-top:.45em;border-top:1px solid #344b5b;">Referências técnicas internacionais</h2><ol style="padding-left:1.5em;font-size:.9em;"><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/reference/cli/docker/search/">Docker Docs — docker search</a></li><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/reference/cli/docker/image/pull/">Docker Docs — docker image pull</a></li><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/reference/cli/docker/container/create/">Docker Docs — docker container create</a></li><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/docker-hub/image-library/trusted-content/">Docker Docs — Docker Official Images e conteúdo de confiança</a></li><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/engine/network/port-publishing/">Docker Docs — Port publishing and mapping</a></li><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/engine/containers/start-containers-automatically/">Docker Docs — Start containers automatically</a></li><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/engine/security/">Docker Docs — Docker Engine security</a></li><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/engine/install/linux-postinstall/">Docker Docs — Linux post-installation steps</a></li><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://developer.android.com/privacy-and-security/keystore">Android Developers — Android Keystore system</a></li><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://developer.android.com/privacy-and-security/cryptography">Android Developers — Cryptography</a></li><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://man.openbsd.org/ssh_config.5">OpenBSD — ssh_config(5), verificação da identidade SSH</a></li><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://tailscale.com/docs/features/tailscale-ssh">Tailscale Docs — Tailscale SSH</a></li><li style="margin:.55em 0;"><a style="color:#80e0d4;text-decoration:underline;overflow-wrap:anywhere;" href="https://docs.docker.com/docker-hub/usage/pulls/">Docker Docs — Docker Hub pull usage and limits</a></li></ol><p style="font-size:.8em;color:#aabfce;">Documentação oficial consultada em 8 de Dezembro de 2026.</p></div><footer style="border-top:1px solid #bca164;margin-top:2em;padding-top:1em;text-align:center;color:#e6c982;"><strong>Fragmentos do Caos · SofteLabs</strong><p style="font-style:italic;color:#b9c9d4;margin:.4em 0;">Tecnologia, conhecimento e autonomia digital.</p></footer></article>
+
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;"><a href="<?php echo $url; ?>" target="_blank" rel="noopener noreferrer" style="display:inline-block;max-width:100%;box-sizing:border-box;padding:14px 24px;background:#5eead4;color:#101c32;font-weight:bold;text-decoration:none;border-radius:8px;">Explorar o catálogo de aplicações &#8599;</a></div>
+        <div style="border-top:1px solid #475569;padding-top:15px;text-align:center;font-size:.85em;color:#ffd166;font-style:italic;">SofteLabs — Independent software. Human purpose.</div>
+    </aside>
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>

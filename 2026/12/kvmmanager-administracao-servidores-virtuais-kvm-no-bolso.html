@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KvmManager — Um centro de administração de servidores virtuais KVM no bolso</title>
+<meta name="description" content="KvmManager — Um centro de administração de servidores virtuais KVM no bolso">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">KvmManager — Um centro de administração de servidores virtuais KVM no bolso</h1>
+      <p class="meta">Publicado em 2026-12-09 10:12:00</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/file_00000000e7c881f4ba0e5c561a80fa65_2b64fb35.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news fc-chronic-news-canonical" itemscope itemtype="https://schema.org/TechArticle" style="box-sizing:border-box;max-width:920px;margin:0 auto;background:#0b0b0b;color:#e5e7eb;padding:clamp(16px,4vw,36px);border-radius:14px;font:1.05rem/1.7 Georgia,serif;overflow-wrap:anywhere;">
+<meta itemprop="datePublished" content="2026-12-09">
+<meta itemprop="inLanguage" content="pt-PT">
+<meta itemprop="author" content="Francisco Gonçalves">
+<meta itemprop="publisher" content="Fragmentos do Caos">
+<meta itemprop="mainEntityOfPage" content="https://www.fragmentoscaos.eu/kvmmanager-administracao-servidores-virtuais-kvm-no-bolso/">
+<div style="font:700 .77em/1.5 Arial,sans-serif;letter-spacing:.13em;color:#67e8d5;text-transform:uppercase;">Fragmentos do Caos · Engenharia de sistemas · SofteLabs</div>
+<h2 itemprop="headline" style="font:700 clamp(1.9rem,5vw,2.7rem)/1.16 Georgia,serif;color:#ffcc66;margin:.55em 0;">KvmManager — Um centro de administração de servidores virtuais KVM no bolso</h2>
+<p style="color:#b6c3ce;font: .85em/1.6 Arial,sans-serif;">Francisco Gonçalves · 9 de dezembro de 2026 · Análise técnica · KvmManager 1.1.3</p>
+<p itemprop="description" style="color:#dbe8ed;font:italic 1.16em/1.65 Georgia,serif;border-left:3px solid #ffcc66;padding-left:1em;">A SofteLabs transforma o Android numa consola de administração KVM/libvirt: criar, monitorizar e controlar máquinas virtuais, gerir redes e armazenamento e aceder ao ecrã dos sistemas convidados por VNC sobre SSH, sem instalar um agente proprietário no servidor.</p>
+<div style="background:#111c26;border:1px solid #284353;border-left:4px solid #42d4c8;border-radius:10px;padding:1em;margin:1.25em 0;"><div style="color:#ffcc66;font-weight:bold;letter-spacing:.08em;">FICHA TÉCNICA</div><ul style="padding-left:1.4em;line-height:1.75;color:#e5e7eb;"><li style="margin:.45em 0;">Aplicação Android nativa: Kotlin, Jetpack Compose e Material 3.</li><li style="margin:.45em 0;">Versão analisada: 1.1.3 (versionCode 6); Android 10 ou superior (API 29), SDK alvo e compilação 36.</li><li style="margin:.45em 0;">Infraestrutura: KVM/QEMU, libvirt, SSH, virsh; virt-install para provisionamento.</li><li style="margin:.45em 0;">Cliente VNC/RFB integrado, com encaminhamento por SSH.</li><li style="margin:.45em 0;">Seis idiomas: português, inglês, espanhol, francês, alemão e italiano.</li><li style="margin:.45em 0;">Perfis de múltiplos servidores, guardados localmente e cifrados.</li></ul></div>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">1. Quando a sala de servidores cabe na palma da mão</h3>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">Uma falha de serviço não escolhe o momento em que estamos sentados diante de um terminal. Uma máquina virtual pode ficar bloqueada durante uma viagem, uma atualização pode exigir uma intervenção urgente, ou um servidor de testes pode precisar de ser iniciado antes de chegarmos ao escritório. A administração de sistemas é, cada vez mais, a arte de conseguir intervir com conhecimento e controlo, independentemente do lugar.</p>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">É neste contexto que surge a <strong>KvmManager, da SofteLabs</strong>: uma aplicação Android que reúne as principais operações de administração de uma infraestrutura de virtualização Linux numa interface móvel. Não procura virtualizar servidores no telefone. O telefone torna-se o ponto de comando; o processamento, os discos, as redes e as máquinas virtuais continuam nos servidores físicos.</p>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">KVM integra a virtualização no kernel Linux. Em conjunto com QEMU e libvirt, forma uma plataforma aberta de virtualização amplamente documentada. A aplicação utiliza as ferramentas de administração nativas desta plataforma, em vez de criar um protocolo proprietário. <a href="/#kvm-ref-1" style="color:#67e8d5;text-decoration:none;">[1]</a> <a href="/#kvm-ref-2" style="color:#67e8d5;text-decoration:none;">[2]</a></p>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">2. Uma arquitetura direta: Android, SSH e libvirt</h3>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">A KvmManager estabelece uma sessão SSH com o anfitrião escolhido e executa remotamente comandos <code style="color:#a7f3e8;overflow-wrap:anywhere;">virsh</code> através da biblioteca JSch. A URI de libvirt é configurável, sendo <code style="color:#a7f3e8;overflow-wrap:anywhere;">qemu:///system</code> o valor predefinido. A execução pode usar <code style="color:#a7f3e8;overflow-wrap:anywhere;">sudo -n</code> se o perfil e as permissões no servidor o permitirem. A sessão é reutilizada, com execução serializada e tentativa de reconexão em caso de falha SSH.</p>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">A solução não exige instalar um agente SofteLabs, disponibilizar uma API HTTP adicional ou alojar um painel web específico. Exige, naturalmente, um serviço SSH acessível, um ambiente libvirt funcional e as permissões necessárias; a criação de máquinas requer também virt-install.</p>
+<div style="background:#111c26;border:1px solid #284353;border-left:4px solid #42d4c8;border-radius:10px;padding:1em;margin:1.25em 0;"><div style="text-align:center;color:#ffcc66;font:bold .9em Arial,sans-serif;margin-bottom:1em;">ARQUITETURA LÓGICA</div>
+<div role="img" aria-label="Android comunica por SSH com o servidor Linux; virsh controla libvirt e QEMU KVM; VNC via túnel SSH chega à consola da VM." style="font:700 .95em/1.5 Arial,sans-serif;text-align:center;">
+<div style="background:#173344;border:1px solid #42d4c8;border-radius:8px;padding:.8em;">ANDROID · KvmManager<br><span style="font-weight:400;color:#b9dbe0;">Interface Kotlin / Compose · perfis · cliente RFB</span></div>
+<div style="color:#67e8d5;padding:.4em;">↓ SSH cifrado · comandos e túnel VNC ↓</div>
+<div style="background:#1b2832;border:1px solid #466273;border-radius:8px;padding:.8em;">SERVIDOR LINUX · sshd<br><span style="font-weight:400;">virsh / virt-install · libvirt · QEMU/KVM</span></div>
+<div style="color:#67e8d5;padding:.4em;">↓ controlo dos recursos virtuais ↓</div>
+<div style="display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;">
+<div style="flex:1 1 90px;background:#24313c;padding:.6em;border-radius:6px;">VMs</div><div style="flex:1 1 90px;background:#24313c;padding:.6em;border-radius:6px;">Redes</div><div style="flex:1 1 90px;background:#24313c;padding:.6em;border-radius:6px;">Pools / volumes</div>
+</div></div><p style="color:#a9bcc8;font:.8em/1.5 Arial,sans-serif;margin:.8em 0 0;">Figura 1 — Diagrama conceptual reconstruído a partir do código-fonte, não uma captura da aplicação.</p></div>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">3. O centro de operações das máquinas virtuais</h3>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">O inventário apresenta as máquinas virtuais e os respetivos estados, com informação de vCPU, memória e utilização de CPU quando as estatísticas estão disponíveis. A lista é atualizada em ciclos de aproximadamente oito segundos; a vista detalhada de uma VM em execução recolhe métricas em ciclos de cerca de cinco segundos, acrescidos do tempo de execução dos comandos remotos.</p>
+<ul style="padding-left:1.4em;line-height:1.75;color:#e5e7eb;"><li style="margin:.45em 0;">Iniciar, desligar de forma ordenada e reiniciar máquinas virtuais.</li><li style="margin:.45em 0;">Suspender e retomar a execução, forçar a paragem ou efetuar um reset, com confirmação nas ações críticas previstas na interface.</li><li style="margin:.45em 0;">Ativar ou desativar o arranque automático, útil para serviços que devem regressar após um reinício do anfitrião.</li><li style="margin:.45em 0;">Consultar UUID, estado, vCPU, memória, endereços IP disponíveis, discos, interfaces e endereços MAC.</li><li style="margin:.45em 0;">Consultar a definição XML de libvirt e ajustar memória e vCPU na configuração persistente.</li><li style="margin:.45em 0;">Remover a definição de uma VM, com opção de eliminar também o armazenamento associado.</li></ul>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">As operações são traduzidas em comandos conhecidos do ecossistema libvirt, como <code style="color:#a7f3e8;overflow-wrap:anywhere;">start</code>, <code style="color:#a7f3e8;overflow-wrap:anywhere;">shutdown</code>, <code style="color:#a7f3e8;overflow-wrap:anywhere;">suspend</code>, <code style="color:#a7f3e8;overflow-wrap:anywhere;">domstats</code> e <code style="color:#a7f3e8;overflow-wrap:anywhere;">dumpxml</code>. O desligamento ordenado depende da cooperação do sistema convidado; já a alteração persistente de recursos destina-se a produzir efeito num arranque posterior, não sendo uma promessa de hot-plug. <a href="/#kvm-ref-3" style="color:#67e8d5;text-decoration:none;">[3]</a></p>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">4. Criar uma máquina virtual a partir do telefone</h3>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">O assistente de criação permite indicar o nome, a memória em MiB, o número de vCPU, a capacidade do disco em GiB, a imagem ISO (caminho no anfitrião), a variante do sistema operativo e a rede virtual. Sem ISO, a aplicação solicita um arranque PXE. Os parâmetros são convertidos num comando virt-install remoto; o ecrã VNC da nova VM é configurado para escutar em 127.0.0.1.</p>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">Isto permite preparar um laboratório de desenvolvimento ou uma máquina de teste sem abrir um portátil. O aprovisionamento continua dependente de espaço disponível, imagens acessíveis, redes existentes, firmware e capacidade do servidor.</p>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">5. Snapshots: preservar um ponto de retorno</h3>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">A aplicação disponibiliza a listagem, criação, reposição e eliminação de snapshots. Antes de uma atualização delicada, o administrador pode criar um ponto de retorno e, se necessário, repor o estado registado.</p>
+<div style="background:#111c26;border:1px solid #284353;border-left:4px solid #42d4c8;border-radius:10px;padding:1em;margin:1.25em 0;"><strong style='color:#ffcc66;'>Um snapshot não é um backup independente.</strong> A consistência e disponibilidade do snapshot dependem do formato de disco, configuração libvirt, estado do convidado e tipo de armazenamento. A operação de reposição pode eliminar alterações posteriores. Devem existir cópias de segurança externas e testes de recuperação. <a href="/#kvm-ref-4" style="color:#67e8d5;text-decoration:none;">[4]</a></div>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">6. A consola gráfica VNC: a verdadeira extensão do posto de trabalho</h3>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">Uma das funcionalidades mais interessantes da versão 1.1.3 é o cliente VNC incorporado. Mesmo quando um sistema convidado não responde por SSH, a consola gráfica pode permitir observar o arranque, diagnosticar um bloqueio, interagir com um instalador ou recuperar o acesso, desde que a VM e o serviço gráfico estejam disponíveis.</p>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">O código implementa um cliente RFB com suporte para as versões 3.3, 3.7 e 3.8, autenticação VNC clássica ou sem autenticação RFB e codificações Raw, CopyRect e DesktopSize. A aplicação abre um encaminhamento de porta SSH no loopback do Android para alcançar o endpoint VNC do lado do servidor. <a href="/#kvm-ref-5" style="color:#67e8d5;text-decoration:none;">[5]</a> <a href="/#kvm-ref-6" style="color:#67e8d5;text-decoration:none;">[6]</a></p>
+<ul style="padding-left:1.4em;line-height:1.75;color:#e5e7eb;"><li style="margin:.45em 0;">Interação por toque com ponteiro e botões do rato, deslocamento e zoom.</li><li style="margin:.45em 0;">Envio de texto e teclas especiais, incluindo Ctrl+Alt+Del.</li><li style="margin:.45em 0;">Deteção de VMs configuradas com SPICE e possibilidade de alterar a definição persistente para VNC, mediante confirmação; a alteração exige que a configuração seja aplicada num arranque posterior.</li></ul>
+<div style="background:#111c26;border:1px solid #284353;border-left:4px solid #42d4c8;border-radius:10px;padding:1em;margin:1.25em 0;"><strong style='color:#ffcc66;'>VNC sem publicar a porta na Internet.</strong> O túnel SSH permite alcançar a consola sem tornar necessário expor diretamente uma porta VNC pública. Isto não dispensa a revisão da configuração de escuta das VMs existentes nem a proteção do serviço SSH. A conversão de SPICE remove elementos específicos deste protocolo e deve ser avaliada antes de ser aplicada.</div>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">7. Para além das VMs: o anfitrião, o armazenamento e as redes</h3>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">A KvmManager inclui um painel do servidor físico: sistema, tempo de atividade, carga, CPU, memória, swap e versões das ferramentas de virtualização. O painel atualiza-se em ciclos de cerca de quinze segundos, enquanto a vista está ativa.</p>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">Na área de armazenamento, o administrador consulta os pools, a utilização de capacidade e os volumes existentes, podendo iniciar, parar ou atualizar pools. Na área de redes virtuais, pode consultar o estado, iniciar e parar redes e controlar o respetivo arranque automático. Não se trata de um editor completo de volumes ou de topologias de rede.</p>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">Para operações avançadas, existe um terminal que executa argumentos livres de <code style="color:#a7f3e8;overflow-wrap:anywhere;">virsh</code> no anfitrião. Esta opção conserva a expressividade da ferramenta original, mas não equivale a uma shell SSH interativa. A responsabilidade e os privilégios do administrador continuam a ser determinantes. <a href="/#kvm-ref-3" style="color:#67e8d5;text-decoration:none;">[3]</a></p>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">8. Segurança: proteger o comando é proteger a infraestrutura</h3>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">O acesso a um hipervisor pode equivaler ao acesso a vários sistemas críticos. Por isso, a aplicação inclui medidas locais e de transporte que merecem destaque, sem confundir a existência de mecanismos com uma certificação de segurança.</p>
+<ul style="padding-left:1.4em;line-height:1.75;color:#e5e7eb;"><li style="margin:.45em 0;">Autenticação SSH por palavra-passe ou chave privada, com geração de par ECDSA de 256 bits na aplicação.</li><li style="margin:.45em 0;">Perfis e credenciais guardados em ficheiro cifrado com AndroidX EncryptedFile (AES-256-GCM/HKDF), com chave mestra gerida através do Android Keystore.</li><li style="margin:.45em 0;">Autenticação biométrica ou credencial do dispositivo; novo pedido ao regressar à aplicação após mais de 30 segundos fora dela.</li><li style="margin:.45em 0;">FLAG_SECURE para limitar capturas de ecrã e apresentação em ecrãs não seguros; cópias de segurança Android desativadas no manifesto.</li><li style="margin:.45em 0;">Confirmação da impressão digital SSH nova ou alterada e armazenamento da impressão digital aceite pelo utilizador.</li></ul>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">Estas medidas seguem conceitos documentados pelo Android e pelo protocolo SSH. <a href="/#kvm-ref-5" style="color:#67e8d5;text-decoration:none;">[5]</a> <a href="/#kvm-ref-7" style="color:#67e8d5;text-decoration:none;">[7]</a> <a href="/#kvm-ref-8" style="color:#67e8d5;text-decoration:none;">[8]</a> <a href="/#kvm-ref-9" style="color:#67e8d5;text-decoration:none;">[9]</a></p>
+<div style="background:#111c26;border:1px solid #284353;border-left:4px solid #42d4c8;border-radius:10px;padding:1em;margin:1.25em 0;"><strong style='color:#ffcc66;'>Nota de engenharia — um ponto prioritário a reforçar.</strong> Na versão analisada, o cliente JSch usa StrictHostKeyChecking=no e compara a impressão digital do servidor só depois de estabelecer a sessão SSH. A verificação ocorre antes dos comandos virsh, mas depois da autenticação SSH: numa ligação inicial ou perante uma chave alterada, isto pode permitir a entrega de credenciais a um servidor impostor. Uma evolução recomendada é validar a chave do servidor antes da autenticação, por exemplo através de um repositório de chaves confiáveis e verificação estrita. Até lá, devem privilegiar-se redes privadas de confiança e chaves SSH, verificar a identidade do anfitrião por um canal independente e evitar exposição desnecessária.</div>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">Em produção, recomenda-se ainda uma conta dedicada com o mínimo de privilégios necessário, acesso por VPN ou rede de administração privada, registos no anfitrião e controlo rigoroso sobre operações destrutivas. O bloqueio da interface não é, por si só, uma garantia de encerramento da sessão remota.</p>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">9. Quem beneficia desta aplicação?</h3>
+<ul style="padding-left:1.4em;line-height:1.75;color:#e5e7eb;"><li style="margin:.45em 0;"><strong>Administradores Linux e profissionais de sistemas:</strong> resposta a incidentes e verificações rápidas sem depender de um posto fixo.</li><li style="margin:.45em 0;"><strong>Equipas DevOps e desenvolvimento:</strong> provisionamento e gestão de ambientes de ensaio.</li><li style="margin:.45em 0;"><strong>Laboratórios, ensino e homelabs:</strong> gestão de múltiplos anfitriões e aprendizagem prática de virtualização.</li><li style="margin:.45em 0;"><strong>Infraestruturas autoalojadas e PME:</strong> intervenção remota em serviços próprios, respeitando o modelo de acesso definido pela organização.</li></ul>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">10. Autonomia tecnológica não é ausência de responsabilidade</h3>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">O interesse desta ferramenta reside na combinação de mecanismos abertos já existentes com uma interface adequada à mobilidade. O administrador mantém os seus servidores, as suas credenciais e as suas políticas de acesso; não necessita de introduzir uma plataforma proprietária de gestão entre o telefone e o hipervisor.</p>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">A versão analisada não demonstra orquestração de clusters, migração de VMs, backups completos, alta disponibilidade automática, notificações em segundo plano ou auditoria centralizada. Essas capacidades poderão constituir evoluções futuras, mas não fazem parte das funcionalidades verificadas nesta revisão.</p>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">Epílogo — o servidor permanece, a administração ganha mobilidade</h3>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">A história da informática tem sido também a história da redução da distância entre o ser humano e a máquina. Dos grandes terminais às estações de trabalho, dos portáteis aos telemóveis, mudou a dimensão da interface, mas não a necessidade de compreender o sistema que está do outro lado.</p>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">A KvmManager representa mais um passo nessa direção. Não substitui o conhecimento de um administrador de sistemas; coloca esse conhecimento ao alcance da mão. Um pequeno dispositivo capaz de comandar uma infraestrutura que pode ocupar uma sala inteira.</p>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;"><strong style='color:#ffcc66;'>O futuro da administração de sistemas não é apenas remoto. É móvel, consciente e responsável.</strong></p>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">Conhecer o ecossistema de aplicações: <a style="color:#67e8d5;" href="https://www.softelabs.pt/">SofteLabs</a>.</p>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">Nota editorial</h3>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">Artigo de divulgação técnica de Francisco Gonçalves, desenvolvido em colaboração editorial com inteligência artificial. A análise baseia-se no arquivo KvmManager-v1.1.3-sdk36.zip, incluindo README, configuração Gradle, manifesto Android e código Kotlin. As referências externas contextualizam as tecnologias utilizadas; não constituem avaliações independentes nem recomendações da KvmManager. Foi realizada inspeção estática do código, sem compilação, ensaios em servidores reais, testes de desempenho ou auditoria de segurança completa. A ligação canónica e o estado de rascunho foram definidos para esta publicação.</p>
+<h3 style="margin:1.55em 0 .45em;color:#ffcc66;font:700 1.4em/1.35 Georgia,serif;">Referências técnicas internacionais</h3>
+<ol style="padding-left:1.5em;color:#dce4e8;line-height:1.65;"><li id="kvm-ref-1" style="margin:.6em 0;overflow-wrap:anywhere;"><strong>Linux KVM Project</strong> — <a style="color:#67e8d5;" href="https://linux-kvm.org/page/Main_Page" rel="noopener noreferrer">KVM — Kernel-based Virtual Machine</a>. Fundamentos da virtualização KVM em Linux.</li><li id="kvm-ref-2" style="margin:.6em 0;overflow-wrap:anywhere;"><strong>Red Hat</strong> — <a style="color:#67e8d5;" href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/configuring_and_managing_virtualization/configuring_and_managing_virtualization" rel="noopener noreferrer">Configuring and managing virtualization — RHEL 9</a>. Arquitetura QEMU/KVM/libvirt e ferramentas virsh e virt-install.</li><li id="kvm-ref-3" style="margin:.6em 0;overflow-wrap:anywhere;"><strong>libvirt Project</strong> — <a style="color:#67e8d5;" href="https://www.libvirt.org/manpages/virsh.html" rel="noopener noreferrer">virsh — manual de referência</a>. Comandos de administração de domínios, redes, armazenamento e snapshots.</li><li id="kvm-ref-4" style="margin:.6em 0;overflow-wrap:anywhere;"><strong>libvirt Project</strong> — <a style="color:#67e8d5;" href="https://www.libvirt.org/kbase/snapshots.html" rel="noopener noreferrer">Snapshots</a>. Semântica e limitações dos snapshots, consoante o armazenamento.</li><li id="kvm-ref-5" style="margin:.6em 0;overflow-wrap:anywhere;"><strong>IETF / RFC Editor</strong> — <a style="color:#67e8d5;" href="https://www.rfc-editor.org/rfc/rfc4254.html" rel="noopener noreferrer">RFC 4254 — The Secure Shell (SSH) Connection Protocol</a>. Canais SSH e encaminhamento TCP; janeiro de 2006.</li><li id="kvm-ref-6" style="margin:.6em 0;overflow-wrap:anywhere;"><strong>IETF / RFC Editor</strong> — <a style="color:#67e8d5;" href="https://www.rfc-editor.org/rfc/rfc6143.html" rel="noopener noreferrer">RFC 6143 — The Remote Framebuffer Protocol</a>. Protocolo RFB utilizado pelo VNC; março de 2011.</li><li id="kvm-ref-7" style="margin:.6em 0;overflow-wrap:anywhere;"><strong>Android Developers</strong> — <a style="color:#67e8d5;" href="https://developer.android.com/privacy-and-security/keystore" rel="noopener noreferrer">Android Keystore system</a>. Proteção de material criptográfico no Android.</li><li id="kvm-ref-8" style="margin:.6em 0;overflow-wrap:anywhere;"><strong>Android Developers</strong> — <a style="color:#67e8d5;" href="https://developer.android.com/security/fraud-prevention/activities" rel="noopener noreferrer">Secure sensitive activities</a>. Proteção de janelas sensíveis com FLAG_SECURE.</li><li id="kvm-ref-9" style="margin:.6em 0;overflow-wrap:anywhere;"><strong>Android Developers</strong> — <a style="color:#67e8d5;" href="https://developer.android.com/privacy-and-security/cryptography" rel="noopener noreferrer">Cryptography</a>. Recomendações de criptografia para aplicações Android.</li></ol>
+<p style="margin:.75em 0;line-height:1.75;color:#e5e7eb;">— Francisco Gonçalves | Fragmentos do Caos · SofteLabs</p>
+<div style="border-top:1px solid #34424a;margin-top:1.5em;padding-top:1em;">
+<p><aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;"><a href="<?php echo $url; ?>" target="_blank" rel="noopener noreferrer" style="display:inline-block;max-width:100%;box-sizing:border-box;padding:14px 24px;background:#5eead4;color:#101c32;font-weight:bold;text-decoration:none;border-radius:8px;">Explorar o catálogo de aplicações &#8599;</a></div>
+        <div style="border-top:1px solid #475569;padding-top:15px;text-align:center;font-size:.85em;color:#ffd166;font-style:italic;">SofteLabs — Independent software. Human purpose.</div>
+    </aside>
+</p>
+<p>
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+</p>
+<p><!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div></p>
+</div>
+</article>
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>

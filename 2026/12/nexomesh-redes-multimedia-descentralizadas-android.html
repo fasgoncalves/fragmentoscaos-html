@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexoMesh: uma rede multimédia temporária, um token e muitas vozes</title>
+<meta name="description" content="NexoMesh: uma rede multimédia temporária, um token e muitas vozes">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">NexoMesh: uma rede multimédia temporária, um token e muitas vozes</h1>
+      <p class="meta">Publicado em 2026-12-08 22:55:00</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/file_0000000046a08210a75a160143324ba0_f85373d0.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news fc-chronic-news-canonical" lang="pt-PT" itemscope itemtype="https://schema.org/TechArticle" style="box-sizing:border-box;max-width:1060px;margin:0 auto;padding:clamp(16px,4vw,40px);background:#101d2a;color:#e6edf2;font:17px/1.78 Georgia,serif;border:1px solid #304554;border-radius:14px;overflow-wrap:anywhere">
+<header style="border-bottom:2px solid #278c94;padding-bottom:1.2em;margin-bottom:1.5em"><p style="font:700 .78em/1.5 Arial,sans-serif;letter-spacing:.13em;color:#75dbe0;margin:0 0 1em">FRAGMENTOS DO CAOS · SOFTELABS · SISTEMAS DISTRIBUÍDOS</p><h1 itemprop="headline" style="font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.18;color:#e8bc66;margin:0 0 .7em">NexoMesh: uma rede multimédia temporária, um token e muitas vozes</h1><p itemprop="description" style="font-size:1.12em;color:#c5dbe4;margin:0 0 1em">Arquitectura e implementação experimental de uma aplicação Android SofteLabs para partilha de áudio e vídeo em redes locais, com arbitragem por token, cifragem e reprodução sincronizada.</p><p style="font:.84em/1.5 Arial,sans-serif;color:#b9c9d2;margin:0"><time itemprop="datePublished" datetime="2026-12-08">8 de Dezembro de 2026</time> · Artigo técnico · NexoMesh 1.0.0 · SofteLabs</p></header><div itemprop="articleBody">
+<p style="margin:0 0 1.05em">Imagine-se um grupo de pessoas num encontro, numa sala de aula ou numa viagem, sem acesso à Internet, mas com os telemóveis capazes de constituir uma rede própria. Uma pessoa escolhe uma música; outra escolhe um vídeo. O direito de emissão circula entre os membros da rede. Os conteúdos chegam a todos os participantes, que os reproduzem de forma coordenada. A rede existe enquanto existir o encontro.</p>
+<p style="margin:0 0 1.05em">É esta a ideia que deu origem à <strong>NexoMesh</strong>, uma aplicação Android experimental da SofteLabs. Em vez de recorrer a um servidor remoto ou transformar todos os participantes em emissores concorrentes, a aplicação recupera uma ideia clássica dos sistemas distribuídos: a passagem de um token, uma autorização exclusiva para comunicar.</p>
+<aside style="background:#192d3e;border-left:4px solid #55c5bb;padding:14px 18px;margin:1.25em 0;border-radius:6px;color:#e6edf2"><strong style="color:#e8bc66">Estado do projecto:</strong> código-fonte de um MVP 1.0.0, com testes autónomos do núcleo Kotlin/JVM aprovados. Compilação Android integral, assinatura e ensaios em equipamentos reais ainda pendentes. Não se trata de um produto já certificado ou de uma rede mesh multi-hop operacional.</aside>
+<nav style="padding:14px;background:#172b3b;border:1px solid #344c5c;border-radius:8px;margin:1.5em 0;font: .88em/1.9 Arial,sans-serif"><strong style="color:#e8bc66">Índice</strong><br><a href="/#conceito" style="color:#75dbe0">01 Conceito</a> · <a href="/#arquitectura" style="color:#75dbe0">02 Arquitectura</a> · <a href="/#token" style="color:#75dbe0">03 Token</a> · <a href="/#media" style="color:#75dbe0">04 Multimédia</a> · <a href="/#sync" style="color:#75dbe0">05 Sincronização</a> · <a href="/#seguranca" style="color:#75dbe0">06 Segurança</a> · <a href="/#implementacao" style="color:#75dbe0">07 Implementação</a> · <a href="/#interface" style="color:#75dbe0">08 Interface</a> · <a href="/#validacao" style="color:#75dbe0">09 Validação</a> · <a href="/#futuro" style="color:#75dbe0">10 Evolução</a> · <a href="/#referencias" style="color:#75dbe0">Referências</a></nav>
+<h2 id="conceito" style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em">01 · Da proximidade à rede temporária</h2>
+<p style="margin:0 0 1.05em">O utilizador cria uma sessão ou adere a uma sessão existente através de uma palavra-chave partilhada. Os dispositivos descobrem o coordenador local, comparam o código de autenticação apresentado pela API Nearby e estabelecem a ligação. A sessão não exige conta própria, nem um serviço remoto SofteLabs. Requer, contudo, equipamentos compatíveis com Google Play Services e os rádios e permissões necessários.</p>
+<figure id="fig-1" style="margin:1.6em 0;padding:clamp(8px,2vw,20px);background:#0b1b2b;border:1px solid #37576a;border-radius:12px;color:#dcebf2"><div style="font:700 .77em/1.4 Arial,sans-serif;letter-spacing:.08em;color:#e8bc66;margin:0 0 10px">FIGURA 01 · VISÃO CONCEPTUAL DA REDE</div><table role="presentation" style="width:100%;border:0;border-collapse:separate;border-spacing:5px;table-layout:fixed;color:#dcebf2;font:14px/1.4 Arial,sans-serif"><tbody><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">A</strong><br><span style="color:#d2e3eb;font-size:.82em">Telemóvel</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↔</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">B</strong><br><span style="color:#d2e3eb;font-size:.82em">Telemóvel</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↕</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #edc476;border-radius:8px;background:#3b3326;text-align:center;line-height:1.35"><strong style="color:#edc476">NEXOMESH</strong><br><span style="color:#d2e3eb;font-size:.82em">Sessão por palavra-chave</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↕</span></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">D</strong><br><span style="color:#d2e3eb;font-size:.82em">Telemóvel</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↔</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">C</strong><br><span style="color:#d2e3eb;font-size:.82em">Telemóvel</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">E</strong><br><span style="color:#d2e3eb;font-size:.82em">Outro participante</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td></tr></tbody></table><figcaption style="font: .82em/1.55 Arial,sans-serif;color:#b9c9d2;margin:12px 0 0;border-top:1px solid #344c5c;padding-top:10px">Visão de proximidade e colaboração entre pares. As setas nesta figura representam a ideia de rede colaborativa; não demonstram ligações físicas multi-hop implementadas na versão 1.0.</figcaption></figure>
+<p style="margin:0 0 1.05em">A proposta é aplicável a encontros informais, ensino, visitas guiadas, demonstrações empresariais e actividades ao ar livre. Em qualquer destes cenários, deve existir consentimento dos participantes e direito de utilização dos conteúdos. A versão inicial não foi concebida para sonorização profissional ou comunicações críticas.</p>
+<h2 id="arquitectura" style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em">02 · Arquitectura: transporte em estrela, controlo por anel lógico</h2>
+<p style="margin:0 0 1.05em">A primeira implementação utiliza a estratégia <strong>P2P_STAR</strong> de Nearby Connections. Um telemóvel é o coordenador da sessão e os restantes ligam-se a esse dispositivo. Nearby abstrai os transportes Bluetooth e Wi-Fi; a aplicação não escolhe nem garante que cada transferência seja efectuada por Wi-Fi. O transporte pode funcionar sem Internet [1–3].</p>
+<figure id="fig-2" style="margin:1.6em 0;padding:clamp(8px,2vw,20px);background:#0b1b2b;border:1px solid #37576a;border-radius:12px;color:#dcebf2"><div style="font:700 .77em/1.4 Arial,sans-serif;letter-spacing:.08em;color:#e8bc66;margin:0 0 10px">FIGURA 02 · TOPOLOGIA IMPLEMENTADA</div><table role="presentation" style="width:100%;border:0;border-collapse:separate;border-spacing:5px;table-layout:fixed;color:#dcebf2;font:14px/1.4 Arial,sans-serif"><tbody><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Cliente A</strong><br><span style="color:#d2e3eb;font-size:.82em">Nearby</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Cliente B</strong><br><span style="color:#d2e3eb;font-size:.82em">Nearby</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↘</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↙</span></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #edc476;border-radius:8px;background:#3b3326;text-align:center;line-height:1.35"><strong style="color:#edc476">Coordenador</strong><br><span style="color:#d2e3eb;font-size:.82em">Room · TokenRing · MeshSync</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↗</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↖</span></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Cliente C</strong><br><span style="color:#d2e3eb;font-size:.82em">Nearby</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Cliente D</strong><br><span style="color:#d2e3eb;font-size:.82em">Nearby</span></div></td></tr></tbody></table><figcaption style="font: .82em/1.55 Arial,sans-serif;color:#b9c9d2;margin:12px 0 0;border-top:1px solid #344c5c;padding-top:10px">Estrela física/lógica de transporte, com até quatro clientes e um coordenador. As ligações são bidireccionais; as setas convergem para evidenciar a função de coordenação. Não existe servidor remoto dedicado.</figcaption></figure>
+<p style="margin:0 0 1.05em">A escolha é deliberada: um único coordenador é responsável pela lista de membros e pela concessão do direito de emissão. Esta decisão evita que dois membros legitimamente ligados obtenham tokens concorrentes, desde que o coordenador e o protocolo funcionem como previsto. Se o coordenador desaparecer, a sessão termina; não existe eleição automática na versão 1.0. A autonomia face à Internet não equivale à ausência de um ponto único de falha.</p>
+<figure id="fig-3" style="margin:1.6em 0;padding:clamp(8px,2vw,20px);background:#0b1b2b;border:1px solid #37576a;border-radius:12px;color:#dcebf2"><div style="font:700 .77em/1.4 Arial,sans-serif;letter-spacing:.08em;color:#e8bc66;margin:0 0 10px">FIGURA 03 · CAMADAS DE SOFTWARE</div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #edc476;border-radius:8px;background:#3b3326;text-align:center;line-height:1.35"><strong style="color:#edc476">MainActivity</strong><br><span style="color:#d2e3eb;font-size:.82em">Interface, permissões, biometria, selecção SAF</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Room</strong><br><span style="color:#d2e3eb;font-size:.82em">Estado da sessão, ligações, transferências e Media3</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">TokenRing + Protocol</strong><br><span style="color:#d2e3eb;font-size:.82em">Arbitragem, épocas, cifragem e relógios</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Nearby Connections</strong><br><span style="color:#d2e3eb;font-size:.82em">Descoberta, autenticação do enlace e payloads</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Android / Bluetooth / Wi-Fi</strong><br><span style="color:#d2e3eb;font-size:.82em">Transporte seleccionado pelo SDK</span></div></div><figcaption style="font: .82em/1.55 Arial,sans-serif;color:#b9c9d2;margin:12px 0 0;border-top:1px solid #344c5c;padding-top:10px">Esquema funcional dos módulos. A camada Room utiliza o motor Media3/ExoPlayer para a reprodução local; o diagrama não implica que todos os módulos sejam estritamente lineares.</figcaption></figure>
+<h2 id="token" style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em">03 · O token: uma autorização, não um pacote físico</h2>
+<p style="margin:0 0 1.05em">O token é definido por um identificador de sessão, o identificador do detentor e uma época monotónica. O coordenador mantém o estado autoritativo e valida a origem da mensagem e a época. Um participante pede a vez, passa o token voluntariamente ou aguarda a rotação por inactividade. A primeira versão prevê 30 segundos de inactividade e um máximo de cinco minutos por turno de reprodução.</p>
+<figure id="fig-4" style="margin:1.6em 0;padding:clamp(8px,2vw,20px);background:#0b1b2b;border:1px solid #37576a;border-radius:12px;color:#dcebf2"><div style="font:700 .77em/1.4 Arial,sans-serif;letter-spacing:.08em;color:#e8bc66;margin:0 0 10px">FIGURA 04 · CIRCULAÇÃO LÓGICA DO TOKEN</div><table role="presentation" style="width:100%;border:0;border-collapse:separate;border-spacing:5px;table-layout:fixed;color:#dcebf2;font:14px/1.4 Arial,sans-serif"><tbody><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #edc476;border-radius:8px;background:#3b3326;text-align:center;line-height:1.35"><strong style="color:#edc476">A · T</strong><br><span style="color:#d2e3eb;font-size:.82em">Detentor actual · época 17</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">→</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">B</strong><br><span style="color:#d2e3eb;font-size:.82em">Próximo participante</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↑</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">TokenRing</strong><br><span style="color:#d2e3eb;font-size:.82em">Autoridade: coordenador</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">E</strong><br><span style="color:#d2e3eb;font-size:.82em">Participante</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">C</strong><br><span style="color:#d2e3eb;font-size:.82em">Participante</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↖</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">D</strong><br><span style="color:#d2e3eb;font-size:.82em">Participante</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↙</span></td></tr></tbody></table><figcaption style="font: .82em/1.55 Arial,sans-serif;color:#b9c9d2;margin:12px 0 0;border-top:1px solid #344c5c;padding-top:10px">Exemplo ilustrativo de um anel A → B → C → D → E → A. A passagem é registada pelo coordenador; não é uma transmissão física directa entre vizinhos. Pedidos em fila podem alterar a ordem.</figcaption></figure>
+<figure id="fig-5" style="margin:1.6em 0;padding:clamp(8px,2vw,20px);background:#0b1b2b;border:1px solid #37576a;border-radius:12px;color:#dcebf2"><div style="font:700 .77em/1.4 Arial,sans-serif;letter-spacing:.08em;color:#e8bc66;margin:0 0 10px">FIGURA 05 · MÁQUINA DE ESTADOS DA SESSÃO</div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #edc476;border-radius:8px;background:#3b3326;text-align:center;line-height:1.35"><strong style="color:#edc476">INACTIVO</strong><br><span style="color:#d2e3eb;font-size:.82em">Token disponível; pedido, passagem ou rotação</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">PREPARAÇÃO</strong><br><span style="color:#d2e3eb;font-size:.82em">Emissor autorizado; OFFER / FILE</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">PRONTO</strong><br><span style="color:#d2e3eb;font-size:.82em">Todos os participantes preparados; READY</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">REPRODUÇÃO</strong><br><span style="color:#d2e3eb;font-size:.82em">START / SYNC; detentor conserva o token</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">FIM / ABORT</strong><br><span style="color:#d2e3eb;font-size:.82em">STOP; libertação e STATE com nova época</span></div></div><figcaption style="font: .82em/1.55 Arial,sans-serif;color:#b9c9d2;margin:12px 0 0;border-top:1px solid #344c5c;padding-top:10px">Fluxo normal e de encerramento. Falhas de transferência, timeouts e saídas durante a reprodução provocam aborto da actividade; a perda do coordenador encerra a sessão.</figcaption></figure>
+<p style="margin:0 0 1.05em">As mensagens REQUEST, PASS e OFFER são interpretadas à luz do estado corrente. Uma época antiga não deve conceder novamente o direito de emissão. A recuperação perante a saída de um cliente é tratada pelo coordenador; não foi implementado consenso distribuído entre coordenadores nem um mecanismo de tolerância a partições de rede.</p>
+<h2 id="media" style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em">04 · Distribuir primeiro, reproduzir depois</h2>
+<p style="margin:0 0 1.05em">A versão inicial adopta uma abordagem store-and-play: o ficheiro de áudio ou vídeo é seleccionado pelo utilizador, cifrado, transmitido ao coordenador e redistribuído aos participantes. Cada dispositivo descifra e prepara a sua cópia local antes de sinalizar disponibilidade. Se o emissor for um cliente, o coordenador volta a enviar-lhe o conteúdo para uniformizar o fluxo; se for o coordenador, a primeira transferência é dispensada. O tamanho máximo configurado é 100 MiB.</p>
+<figure id="fig-6" style="margin:1.6em 0;padding:clamp(8px,2vw,20px);background:#0b1b2b;border:1px solid #37576a;border-radius:12px;color:#dcebf2"><div style="font:700 .77em/1.4 Arial,sans-serif;letter-spacing:.08em;color:#e8bc66;margin:0 0 10px">FIGURA 06 · SEQUÊNCIA DE DISTRIBUIÇÃO E REPRODUÇÃO</div><table role="presentation" style="width:100%;border:0;border-collapse:separate;border-spacing:5px;table-layout:fixed;color:#dcebf2;font:14px/1.4 Arial,sans-serif"><tbody><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #edc476;border-radius:8px;background:#3b3326;text-align:center;line-height:1.35"><strong style="color:#edc476">Emissor</strong><br><span style="color:#d2e3eb;font-size:.82em">Com token</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Coordenador</strong><br><span style="color:#d2e3eb;font-size:.82em">Autoridade</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Recetores</strong><br><span style="color:#d2e3eb;font-size:.82em">Clientes</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">OFFER + FILE</strong><br><span style="color:#d2e3eb;font-size:.82em">Época, UUID, tamanho</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">→</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Validação</strong><br><span style="color:#d2e3eb;font-size:.82em">Origem, integridade e limites</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">→</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">MEDIA + FILE</strong><br><span style="color:#d2e3eb;font-size:.82em">Cópia cifrada</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">READY</strong><br><span style="color:#d2e3eb;font-size:.82em">Preparado</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">READY</strong><br><span style="color:#d2e3eb;font-size:.82em">Preparação local</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">READY</strong><br><span style="color:#d2e3eb;font-size:.82em">Preparados</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">←</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #edc476;border-radius:8px;background:#3b3326;text-align:center;line-height:1.35"><strong style="color:#edc476">START</strong><br><span style="color:#d2e3eb;font-size:.82em">Instante comum + 2,5 s</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">→</span></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">ExoPlayer</strong><br><span style="color:#d2e3eb;font-size:.82em">Reprodução</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">SYNC</strong><br><span style="color:#d2e3eb;font-size:.82em">Posição e relógio</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">ExoPlayer</strong><br><span style="color:#d2e3eb;font-size:.82em">Reprodução</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">←</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">STOP + STATE</strong><br><span style="color:#d2e3eb;font-size:.82em">Nova época</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">→</span></td></tr></tbody></table><figcaption style="font: .82em/1.55 Arial,sans-serif;color:#b9c9d2;margin:12px 0 0;border-top:1px solid #344c5c;padding-top:10px">Sequência simplificada para o caso em que o emissor é um cliente. O coordenador retransmite também para esse cliente. A barreira READY antecede o arranque agendado. Não é streaming em tempo real.</figcaption></figure>
+<p style="margin:0 0 1.05em">Este desenho reduz a dependência da largura de banda durante a reprodução, mas aumenta o tempo de espera inicial, o consumo de armazenamento temporário e o trabalho do coordenador. A transferência de um ficheiro grande para quatro clientes pode ser significativamente mais dispendiosa do que para apenas um. Durante uma actividade não são admitidos novos participantes. A preparação tem um limite de 180 segundos.</p>
+<h2 id="sync" style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em">05 · MeshSync: estimar relógios e coordenar o arranque</h2>
+<p style="margin:0 0 1.05em">A dificuldade central não reside apenas na transmissão de bytes: dois telemóveis podem possuir o mesmo ficheiro e começar a reproduzi-lo em momentos diferentes. O protocolo utiliza relógios monotónicos, evitando depender da hora civil ou de alterações manuais ao relógio do sistema. O cliente mede quatro instantes numa troca PING/PONG, à semelhança do princípio de estimação do desfasamento utilizado no NTP [5].</p>
+<figure id="fig-7" style="margin:1.6em 0;padding:clamp(8px,2vw,20px);background:#0b1b2b;border:1px solid #37576a;border-radius:12px;color:#dcebf2"><div style="font:700 .77em/1.4 Arial,sans-serif;letter-spacing:.08em;color:#e8bc66;margin:0 0 10px">FIGURA 07 · TROCA DE TIMESTAMPS</div><table role="presentation" style="width:100%;border:0;border-collapse:separate;border-spacing:5px;table-layout:fixed;color:#dcebf2;font:14px/1.4 Arial,sans-serif"><tbody><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Cliente</strong><br><span style="color:#d2e3eb;font-size:.82em">Relógio local</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Coordenador</strong><br><span style="color:#d2e3eb;font-size:.82em">Relógio de referência</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">t0</strong><br><span style="color:#d2e3eb;font-size:.82em">Envia PING</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">→</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">h1</strong><br><span style="color:#d2e3eb;font-size:.82em">Recebe PING</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">t3</strong><br><span style="color:#d2e3eb;font-size:.82em">Recebe PONG</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">←</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">h2</strong><br><span style="color:#d2e3eb;font-size:.82em">Envia PONG</span></div></td></tr></tbody></table><div style="background:#172b3b;padding:12px;margin-top:12px;border-radius:6px;text-align:center;font: .9em/1.7 monospace;color:#9be2da">offset = ((h1 − t0) + (h2 − t3)) / 2<br>RTT = (t3 − t0) − (h2 − h1)</div><figcaption style="font: .82em/1.55 Arial,sans-serif;color:#b9c9d2;margin:12px 0 0;border-top:1px solid #344c5c;padding-top:10px">O offset representa uma aproximação à diferença coordenador menos cliente; o RTT é o tempo de ida e volta descontando o processamento remoto. O menor RTT observado é utilizado como aproximação, sem corrigir assimetria de rede.</figcaption></figure>
+<p style="margin:0 0 1.05em">Após todos os leitores estarem prontos, o coordenador anuncia um instante de arranque futuro, com margem de 2 500 ms. Cada cliente converte esse instante para o seu relógio. Durante a reprodução, mensagens SYNC comunicam a posição de referência; o código prevê correcções quando o desvio ultrapassa 180 ms. As trocas PING/PONG ocorrem aproximadamente de três em três segundos.</p>
+<figure id="fig-8" style="margin:1.6em 0;padding:clamp(8px,2vw,20px);background:#0b1b2b;border:1px solid #37576a;border-radius:12px;color:#dcebf2"><div style="font:700 .77em/1.4 Arial,sans-serif;letter-spacing:.08em;color:#e8bc66;margin:0 0 10px">FIGURA 08 · LINHA TEMPORAL DE REPRODUÇÃO</div><table role="presentation" style="width:100%;border:0;border-collapse:separate;border-spacing:5px;table-layout:fixed;color:#dcebf2;font:14px/1.4 Arial,sans-serif"><tbody><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Fase</strong><br><span style="color:#d2e3eb;font-size:.82em">Preparação</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #edc476;border-radius:8px;background:#3b3326;text-align:center;line-height:1.35"><strong style="color:#edc476">T − 2,5 s</strong><br><span style="color:#d2e3eb;font-size:.82em">START agendado</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">T</strong><br><span style="color:#d2e3eb;font-size:.82em">Arranque</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">T + Δ</strong><br><span style="color:#d2e3eb;font-size:.82em">SYNC</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Coordenador</strong><br><span style="color:#d2e3eb;font-size:.82em">READY</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">→</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">PLAY</strong><br><span style="color:#d2e3eb;font-size:.82em">Relógio H</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Posição</strong><br><span style="color:#d2e3eb;font-size:.82em">Referência</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Cliente A</strong><br><span style="color:#d2e3eb;font-size:.82em">READY</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">→</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">PLAY</strong><br><span style="color:#d2e3eb;font-size:.82em">Relógio A</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Ajuste</strong><br><span style="color:#d2e3eb;font-size:.82em">Se necessário</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Cliente B</strong><br><span style="color:#d2e3eb;font-size:.82em">READY</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">→</span></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">PLAY</strong><br><span style="color:#d2e3eb;font-size:.82em">Relógio B</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Ajuste</strong><br><span style="color:#d2e3eb;font-size:.82em">Se necessário</span></div></td></tr></tbody></table><figcaption style="font: .82em/1.55 Arial,sans-serif;color:#b9c9d2;margin:12px 0 0;border-top:1px solid #344c5c;padding-top:10px">Linha temporal conceptual, não uma medição. O limiar de 180 ms é um parâmetro de correcção do software, não uma garantia de desfasamento máximo observado. A latência acústica e dos descodificadores exige avaliação independente.</figcaption></figure>
+<p style="margin:0 0 1.05em">A meta futura é medir o desfasamento de arranque, o drift e os percentis P50/P95 em aparelhos reais. Um vídeo com timecode e uma captação externa de áudio permitirão distinguir o instante pedido ao leitor da saída efectivamente observada. Não existem ainda resultados quantitativos multidispositivo.</p>
+<h2 id="seguranca" style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em">06 · Segurança e fronteiras da confiança</h2>
+<p style="margin:0 0 1.05em">A palavra-chave é normalizada em NFKC e é sensível a maiúsculas. O identificador de descoberta deriva de SHA-256 truncado e a chave de sala é obtida por PBKDF2-HMAC-SHA256 com 160 000 iterações. Os conteúdos e mensagens de controlo são protegidos por AES-256-GCM, que proporciona confidencialidade e autenticação dos dados com a chave utilizada [6].</p>
+<figure id="fig-9" style="margin:1.6em 0;padding:clamp(8px,2vw,20px);background:#0b1b2b;border:1px solid #37576a;border-radius:12px;color:#dcebf2"><div style="font:700 .77em/1.4 Arial,sans-serif;letter-spacing:.08em;color:#e8bc66;margin:0 0 10px">FIGURA 09 · PROTECÇÃO DOS DADOS</div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #edc476;border-radius:8px;background:#3b3326;text-align:center;line-height:1.35"><strong style="color:#edc476">Palavra-chave</strong><br><span style="color:#d2e3eb;font-size:.82em">NFKC · 8–80 caracteres; usar elevada entropia</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Derivação</strong><br><span style="color:#d2e3eb;font-size:.82em">SHA-256 para descoberta · PBKDF2 para a chave</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Controlo</strong><br><span style="color:#d2e3eb;font-size:.82em">JSON · sequência · sessão · AES-GCM</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Ficheiro</strong><br><span style="color:#d2e3eb;font-size:.82em">Blocos autenticados · UUID + índice como AAD</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Recetor</strong><br><span style="color:#d2e3eb;font-size:.82em">Validação, descifragem, cache e reprodução</span></div></div><figcaption style="font: .82em/1.55 Arial,sans-serif;color:#b9c9d2;margin:12px 0 0;border-top:1px solid #344c5c;padding-top:10px">A chave é partilhada por todos os membros autenticados. O desenho não fornece identidade criptográfica individual nem protege contra um coordenador malicioso.</figcaption></figure>
+<p style="margin:0 0 1.05em">A comparação dos códigos Nearby nos dois dispositivos é obrigatória no fluxo de ligação. As mensagens de controlo incluem números de sequência; os blocos de ficheiro têm nonces aleatórios, dados associados e um terminador autenticado. O tamanho e o identificador do conteúdo são verificados. A biometria é opcional e local; não substitui a autenticação dos pares.</p>
+<aside style="background:#192d3e;border-left:4px solid #55c5bb;padding:14px 18px;margin:1.25em 0;border-radius:6px;color:#e6edf2"><strong>Limites de segurança:</strong> o identificador de descoberta e o salt fixo da derivação permitem testar palavras-chave fracas offline. Usar palavras-chave aleatórias e de elevada entropia, verificar os códigos de ligação e não tratar esta versão como protocolo auditado. Os participantes autorizados recebem uma cópia descifrada; não existe DRM nem garantia de que não a possam copiar. A API Nearby da Google também tem as suas próprias condições de tratamento de dados e telemetria [1].</aside>
+<h2 id="implementacao" style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em">07 · Implementação Android</h2>
+<div style="overflow-x:auto;margin:1.3em 0"><table style="border-collapse:collapse;width:100%;font: .87em/1.55 Arial,sans-serif;color:#e6edf2"><thead><tr><th scope="col" style="text-align:left;background:#214052;color:#9ae3db;padding:10px;border:1px solid #365364">Componente</th><th scope="col" style="text-align:left;background:#214052;color:#9ae3db;padding:10px;border:1px solid #365364">Versão / função</th></tr></thead><tbody><tr><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">Identificador</td><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364"><code style="font: .85em/1.5 monospace;color:#9be2da;background:#192d3e;padding:2px 4px">pt.softelabs.nexomesh</code></td></tr><tr><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">Release</td><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">1.0.0 · versionCode 1</td></tr><tr><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">Android</td><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">compileSdk / targetSdk 36 · minSdk 28 (Android 9)</td></tr><tr><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">Linguagem e JDK</td><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">Kotlin 2.1.20 · JDK 17</td></tr><tr><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">Build</td><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">AGP 8.10.1 · Gradle Wrapper 8.11.1</td></tr><tr><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">Transporte</td><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">Nearby Connections 19.5.1 · P2P_STAR</td></tr><tr><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">Multimédia</td><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">AndroidX Media3 1.8.0 / ExoPlayer [4]</td></tr><tr><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">Protocolo</td><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">JSON de controlo · FILE payload · AES-GCM</td></tr><tr><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">Limites</td><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">5 membros no total · 100 MiB por ficheiro · 180 s preparação</td></tr><tr><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">Documentação</td><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">Manual PT/EN e arquitectura incluídos no projecto</td></tr></tbody></table></div>
+<p style="margin:0 0 1.05em">O núcleo foi dividido em três ficheiros Kotlin principais: MainActivity.kt, Room.kt e Protocol.kt. TokenRing constitui a abstração de arbitragem do token. A interface utiliza o Storage Access Framework para selecção de conteúdos, mantendo cópias de trabalho temporárias sob controlo da aplicação. O projecto inclui o Gradle Wrapper e os recursos gráficos da marca SofteLabs.</p>
+<pre style="overflow-x:auto;white-space:pre-wrap;background:#0b1b2b;border:1px solid #344c5c;border-radius:8px;padding:14px;color:#9be2da;font: .82em/1.6 monospace">NexoMesh/
+├── app/src/main/java/pt/softelabs/nexomesh/
+│   ├── MainActivity.kt
+│   ├── Room.kt
+│   └── Protocol.kt
+├── app/src/test/
+├── tests/ProtocolSelfTest.kt
+├── docs/
+├── gradlew
+└── settings.gradle.kts</pre>
+<p style="margin:0 0 1.05em">A integração com a cadeia de compilação SofteLabs permite construir e validar o projecto com o SDK 36. A primeira compilação poderá exigir acesso à Internet para obter dependências. A release tem de ser assinada com a chave oficial, mantida fora do código-fonte.</p>
+<pre style="overflow-x:auto;white-space:pre-wrap;background:#0b1b2b;border:1px solid #344c5c;border-radius:8px;padding:14px;color:#9be2da;font: .82em/1.6 monospace">export ANDROID_HOME=/opt/softelabs/android-sdk
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+chmod +x gradlew
+./gradlew --no-daemon :app:assembleDebug :app:lintDebug
+./gradlew --no-daemon :app:assembleRelease</pre>
+<h2 id="interface" style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em">08 · Interface: simplicidade e soberania local</h2>
+<p style="margin:0 0 1.05em">A identidade visual mantém o padrão SofteLabs: azul profundo, turquesa e dourado, com o logótipo original na barra superior, botões arredondados e documentação bilingue. O utilizador pode criar ou aderir a uma sala, visualizar os participantes e o detentor do token, seleccionar um ficheiro, passar o token e controlar a reprodução local.</p>
+<figure id="fig-10" style="margin:1.6em 0;padding:clamp(8px,2vw,20px);background:#0b1b2b;border:1px solid #37576a;border-radius:12px;color:#dcebf2"><div style="font:700 .77em/1.4 Arial,sans-serif;letter-spacing:.08em;color:#e8bc66;margin:0 0 10px">FIGURA 10 · PROTÓTIPOS VISUAIS DA INTERFACE</div><table role="presentation" style="width:100%;border:0;border-collapse:separate;border-spacing:5px;table-layout:fixed;color:#dcebf2;font:14px/1.4 Arial,sans-serif"><tbody><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;width:50%;"><div style="background:#081c30;border:2px solid #3c6174;border-radius:18px;padding:10px;max-width:320px;margin:0 auto;text-align:left;color:#e8f4fa;font: .88em/1.5 Arial,sans-serif"><strong style="color:#75dbe0;font-size:1.2em">NexoMesh</strong><br><span style="font-size:.75em;color:#a7bfce">SOFTELABS · 1.0.0</span><p style="color:#e8bc66">A tua rede.</p><div style="background:#172f43;padding:9px;border-radius:6px">Nome: Francisco<br>Palavra-chave: ••••••••</div><div style="margin:8px 0;padding:8px;text-align:center;border-radius:8px;border:1px solid #45bdb0;background:#0e6f69;color:#ffffff;font-weight:bold">Criar rede</div><div style="margin:8px 0;padding:8px;text-align:center;border-radius:8px;border:1px solid #45bdb0;background:#0e6f69;color:#ffffff;font-weight:bold">Aderir à rede</div><p style="font-size:.8em;color:#a7bfce">Bluetooth · Wi-Fi · Segurança local</p></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;width:50%;"><div style="background:#081c30;border:2px solid #3c6174;border-radius:18px;padding:10px;max-width:320px;margin:0 auto;text-align:left;color:#e8f4fa;font: .88em/1.5 Arial,sans-serif"><strong style="color:#75dbe0;font-size:1.2em">Sessão local</strong><br><span style="color:#a7bfce">5 dispositivos · exemplo</span><div style="background:#17394a;margin:8px 0;padding:25px 6px;text-align:center;border-radius:8px;font-size:1.3em;color:#75dbe0">▶<br><span style="font-size:.65em">Multimédia partilhada</span></div><div style="margin:8px 0;padding:8px;text-align:center;border-radius:8px;border:1px solid #e8bc66;background:#3c3421;color:#e8bc66;font-weight:bold">Tens o token</div><div style="line-height:1.8">Francisco · T<br>Ana · ligado<br>Pedro · ligado<br>Maria · ligado<br>André · ligado</div><div style="margin:8px 0;padding:8px;text-align:center;border-radius:8px;border:1px solid #45bdb0;background:#0e6f69;color:#ffffff;font-weight:bold">Escolher ficheiro</div><div style="margin:8px 0;padding:8px;text-align:center;border-radius:8px;border:1px solid #45bdb0;background:#0e6f69;color:#ffffff;font-weight:bold">Passar token</div></div></td></tr></tbody></table><figcaption style="font: .82em/1.55 Arial,sans-serif;color:#b9c9d2;margin:12px 0 0;border-top:1px solid #344c5c;padding-top:10px">Wireframes editoriais, baseados no conceito e nas funcionalidades do código. Não são capturas reais de ecrã nem demonstram que o layout tenha sido validado em telemóveis e tablets.</figcaption></figure>
+<h2 id="validacao" style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em">09 · Validação: o que sabemos e o que falta medir</h2>
+<p style="margin:0 0 1.05em">A engenharia exige separar a intenção, a implementação e a evidência. No ambiente de geração foi executado o teste autónomo do protocolo Kotlin/JVM. O relatório do projecto regista quatro grupos de testes aprovados. A compilação Android e o lint foram tentados, mas o ambiente não dispunha do SDK Android nem de acesso à distribuição Gradle. Não existe um APK verificado associado a esta publicação.</p>
+<div style="overflow-x:auto;margin:1.3em 0"><table style="border-collapse:collapse;width:100%;font: .87em/1.55 Arial,sans-serif;color:#e6edf2"><thead><tr><th scope="col" style="text-align:left;background:#214052;color:#9ae3db;padding:10px;border:1px solid #365364">Teste</th><th scope="col" style="text-align:left;background:#214052;color:#9ae3db;padding:10px;border:1px solid #365364">Resultado documentado</th></tr></thead><tbody><tr><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">Rotação, pedidos, desconexão e época antiga</td><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">APROVADO · JVM</td></tr><tr><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">Cifragem e descifragem de ficheiros</td><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">APROVADO · JVM</td></tr><tr><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">Adulteração, truncagem, chave e ID incorrectos</td><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">APROVADO · JVM</td></tr><tr><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">Offset de relógio e normalização de sala</td><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">APROVADO · JVM</td></tr><tr><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">Compilação Android e lint</td><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">PENDENTE</td></tr><tr><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">Ligação real de 2–5 dispositivos e reprodução offline</td><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">PENDENTE</td></tr><tr><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">Medições de desfasamento, drift e throughput</td><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">PENDENTE</td></tr><tr><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">Permissões, biometria e UI PT/EN em equipamentos reais</td><td style="vertical-align:top;background:#122332;padding:10px;border:1px solid #365364">PENDENTE</td></tr><tr><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">APK release assinado e verificação apksigner</td><td style="vertical-align:top;background:#172b3b;padding:10px;border:1px solid #365364">PENDENTE</td></tr></tbody></table></div>
+<figure id="fig-11" style="margin:1.6em 0;padding:clamp(8px,2vw,20px);background:#0b1b2b;border:1px solid #37576a;border-radius:12px;color:#dcebf2"><div style="font:700 .77em/1.4 Arial,sans-serif;letter-spacing:.08em;color:#e8bc66;margin:0 0 10px">FIGURA 11 · ESTADO DOS QUATRO GRUPOS JVM E VALIDAÇÕES DE INTEGRAÇÃO</div><table role="presentation" style="width:100%;border:0;border-collapse:separate;border-spacing:5px;table-layout:fixed;color:#dcebf2;font:14px/1.4 Arial,sans-serif"><tbody><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">4 / 4</strong><br><span style="color:#d2e3eb;font-size:.82em">Grupos de testes JVM aprovados</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #edc476;border-radius:8px;background:#3b3326;text-align:center;line-height:1.35"><strong style="color:#edc476">0 / 5</strong><br><span style="color:#d2e3eb;font-size:.82em">Grupos de integração acima concluídos</span></div></td></tr><tr><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Código</strong><br><span style="color:#d2e3eb;font-size:.82em">Testado autonomamente</span></div></td><td style="border:0;background:transparent;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">Equipamentos</strong><br><span style="color:#d2e3eb;font-size:.82em">Ensaios ainda por realizar</span></div></td></tr></tbody></table><figcaption style="font: .82em/1.55 Arial,sans-serif;color:#b9c9d2;margin:12px 0 0;border-top:1px solid #344c5c;padding-top:10px">Contagem dos grupos da tabela anterior, não percentagem de cobertura nem indicador de qualidade global. O estado pendente não significa que os testes tenham falhado em dispositivos.</figcaption></figure>
+<p style="margin:0 0 1.05em">O plano de aceitação começa com dois telemóveis, sem ligação à Internet mas com os rádios activos, usando ficheiros curtos. Depois acrescentam-se novos participantes, ficheiros maiores, desconexões, recusa de permissões e ensaios de tempo. O objectivo de cinco membros é um limite configurado, ainda não um resultado experimental.</p>
+<h2 id="futuro" style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em">10 · Do anel lógico à verdadeira malha</h2>
+<figure id="fig-12" style="margin:1.6em 0;padding:clamp(8px,2vw,20px);background:#0b1b2b;border:1px solid #37576a;border-radius:12px;color:#dcebf2"><div style="font:700 .77em/1.4 Arial,sans-serif;letter-spacing:.08em;color:#e8bc66;margin:0 0 10px">FIGURA 12 · ROTEIRO DE EVOLUÇÃO</div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #edc476;border-radius:8px;background:#3b3326;text-align:center;line-height:1.35"><strong style="color:#edc476">1.0 · MVP</strong><br><span style="color:#d2e3eb;font-size:.82em">Estrela, token, ficheiros e arranque coordenado</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">1.1 · Medir e robustecer</strong><br><span style="color:#d2e3eb;font-size:.82em">P50/P95, reconexão, relógios e testes de stress</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">1.2 · True Mesh</strong><br><span style="color:#d2e3eb;font-size:.82em">Encaminhamento multi-hop, TTL, deduplicação, congestionamento e autoridade perante partições</span></div></div><div style="text-align:center;line-height:1"><span style="color:#75dbe0;font-size:1.35em;font-weight:bold">↓</span></div><div style="margin:5px auto;max-width:560px"><div style="padding:12px 8px;border:1px solid #74ded0;border-radius:8px;background:#17394a;text-align:center;line-height:1.35"><strong style="color:#74ded0">2.0 · Multimédia em directo</strong><br><span style="color:#d2e3eb;font-size:.82em">Streaming, codecs adaptativos e captura autorizada</span></div></div><figcaption style="font: .82em/1.55 Arial,sans-serif;color:#b9c9d2;margin:12px 0 0;border-top:1px solid #344c5c;padding-top:10px">Roteiro proposto, não compromisso de entrega nem declaração de funcionalidades já existentes. A versão 1.0 é a única implementada neste projecto.</figcaption></figure>
+<p style="margin:0 0 1.05em">A transição para uma malha real implica muito mais do que substituir P2P_STAR por P2P_CLUSTER. Exige descoberta de rotas, prevenção de ciclos, deduplicação, retransmissão autenticada, controlo de congestionamento e um modelo de concessão de autoridade que não crie dois tokens quando a rede se divide. Uma estratégia conservadora poderá sacrificar disponibilidade durante uma partição para preservar a exclusividade do direito de emissão.</p>
+<p style="margin:0 0 1.05em">O streaming em directo representa outro salto: deve lidar com fragmentação dos fluxos, capacidade variável, buffers, codecs, latência e permissões de captura. Não está implementado na versão 1.0. A retransmissão de conteúdos protegidos por DRM não é uma funcionalidade prevista.</p>
+<p style="margin:0 0 1.05em">A NexoMesh nasce de uma ideia simples: permitir que a tecnologia aproxime pessoas sem lhes exigir uma infraestrutura permanente. O token recorda que a comunicação pode ser um direito temporariamente partilhado, e não uma posição de domínio. O desafio seguinte é transformar esta arquitectura num sistema robusto, medido e verificável.</p>
+<aside class="fc-chronic-news-editorial" style="margin:2em 0;padding:1.2em;background:#1a2c3b;border-left:4px solid #e8bc66;border-radius:6px"><h2 style="font-size:1.25em;color:#e8bc66;margin:0 0 .6em">Nota editorial</h2><p style="margin:0 0 1.05em">O artigo foi elaborado a partir do projecto NexoMesh 1.0.0, dos ficheiros Arquitetura.md, Validacao.md, README.md, código Room.kt e relatório de testes Kotlin/JVM, de 8 de Dezembro de 2026. As figuras são reconstruções editoriais, estáticas e auto-contidas, não capturas reais nem gráficos de medições. Os valores de tempo e capacidade são parâmetros do código. A versão em estrela não implementa uma malha multi-hop; a compilação, a assinatura e a validação em Android permanecem por concluir. As referências externas explicam as tecnologias utilizadas e não constituem auditoria ou certificação do projecto.</p></aside>
+<h2 id="referencias" style="color:#e8bc66;font-family:Georgia,serif;font-size:1.55em;line-height:1.25;margin:1.8em 0 .7em;border-bottom:1px solid #334956;padding-bottom:.35em">Referências técnicas e publicações internacionais</h2>
+<ol style="padding-left:1.5em"><li style="margin-bottom:.75em"><a href="https://developers.google.com/nearby/connections/overview" style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere" target="_blank" rel="noopener noreferrer">Google for Developers — Nearby Connections: Overview</a> — Descoberta, ligações locais e abstracção dos transportes.</li><li style="margin-bottom:.75em"><a href="https://developers.google.com/android/reference/com/google/android/gms/nearby/connection/Strategy" style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere" target="_blank" rel="noopener noreferrer">Google Play services — Strategy</a> — Definição da topologia P2P_STAR.</li><li style="margin-bottom:.75em"><a href="https://developers.google.com/nearby/connections/android/manage-connections" style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere" target="_blank" rel="noopener noreferrer">Google for Developers — Manage connections</a> — Autenticação e aceitação de ligações.</li><li style="margin-bottom:.75em"><a href="https://developer.android.com/media/media3/exoplayer" style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere" target="_blank" rel="noopener noreferrer">Android Developers — Media3 ExoPlayer</a> — Motor de reprodução e gestão de buffers.</li><li style="margin-bottom:.75em"><a href="https://www.rfc-editor.org/rfc/rfc5905.html" style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere" target="_blank" rel="noopener noreferrer">IETF / RFC 5905 — Network Time Protocol Version 4</a> — Modelo de estimação de offset e atraso por quatro timestamps; referência conceptual, não implementação NTP completa.</li><li style="margin-bottom:.75em"><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final" style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere" target="_blank" rel="noopener noreferrer">NIST SP 800-38D — Galois/Counter Mode (GCM) and GMAC</a> — Especificação da cifragem autenticada GCM.</li><li style="margin-bottom:.75em"><a href="https://developers.google.com/nearby/connections/android/exchange-data" style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere" target="_blank" rel="noopener noreferrer">Google for Developers — Exchange data</a> — Transferência de payloads de bytes e ficheiros.</li><li style="margin-bottom:.75em"><a href="https://developer.android.com/build/releases/agp-8-10-0-release-notes" style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere" target="_blank" rel="noopener noreferrer">Android Developers — Android Gradle Plugin 8.10</a> — Referência da cadeia de compilação.</li></ol>
+<footer style="margin-top:2em;border-top:1px solid #344c5c;padding-top:1em;font:.85em/1.6 Arial,sans-serif;color:#b9c9d2"><p><a href="https://www.softelabs.pt/" style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere" target="_blank" rel="noopener noreferrer">SofteLabs</a> · <a href="https://www.fragmentoscaos.eu/" style="color:#75dbe0;text-decoration:underline;overflow-wrap:anywhere" target="_blank" rel="noopener noreferrer">Fragmentos do Caos</a><br><em>Uma rede. Muitas vozes. Um momento partilhado.</em></p></footer></div></article>
+
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;"><a href="<?php echo $url; ?>" target="_blank" rel="noopener noreferrer" style="display:inline-block;max-width:100%;box-sizing:border-box;padding:14px 24px;background:#5eead4;color:#101c32;font-weight:bold;text-decoration:none;border-radius:8px;">Explorar o catálogo de aplicações &#8599;</a></div>
+        <div style="border-top:1px solid #475569;padding-top:15px;text-align:center;font-size:.85em;color:#ffd166;font-style:italic;">SofteLabs — Independent software. Human purpose.</div>
+    </aside>
+
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
