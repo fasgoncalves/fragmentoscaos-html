@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ladrilho: IA local no telemóvel, sem internet, com saúde e azulejos para aprender</title>
+<meta name="description" content="Ladrilho: IA local no telemóvel, sem internet, com saúde e azulejos para aprender">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">Ladrilho: IA local no telemóvel, sem internet, com saúde e azulejos para aprender</h1>
+      <p class="meta">Publicado em 2026-12-10 22:00:00</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/ladrilho-cena_9d1f1535.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news" data-fc-format="canonical" lang="pt-PT">
+<p class="fc-cn-kicker">IA local · Android</p>
+<p class="fc-cn-dek"><strong>Um modelo de linguagem a correr no próprio Android com o LiteRT-LM, respostas apoiadas em fontes oficiais de saúde, avisos de emergência que nunca passam pela IA, memória sem treino e repetição espaçada num painel de azulejos.</strong></p>
+<div class="fc-cn-body">
+<p class="fc-cn-lede"><em>Um assistente de IA que responde sem rede, num telemóvel sem permissão de internet. É possível em 2026, e o Ladrilho mostra como: um modelo de linguagem a correr no próprio aparelho com o LiteRT-LM da Google, uma pequena biblioteca de saúde com fontes oficiais portuguesas, um painel de azulejos que se pinta à medida que se aprende e, por cima de tudo, avisos de segurança que nunca dependem da IA.</em></p>
+
+<p>Este artigo explica o que a app faz, como funciona por dentro (o motor, a ponte entre a interface e o Kotlin, a pesquisa que alimenta as respostas, a repetição espaçada) e, no fim, os limites, ditos às claras. As referências técnicas estão numeradas entre parênteses retos e reunidas no fim.</p>
+
+<!--more-->
+
+<aside class="fc-cn-cta fc-cn-cta--top" style="border:3px dashed #1A2F73;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p style="margin:0 0 8px 0;"><strong>⬇ Obter a app Ladrilho (Android 12 ou superior, processador de 64 bits)</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/" rel="noopener"><strong>[LINK DA LOJA DE APPS]</strong></a></p>
+</aside>
+
+<section class="fc-cn-section">
+<h2>A ideia: IA útil que não sai do bolso</h2>
+
+<p>Os assistentes de IA que toda a gente usa vivem em centros de dados. Cada pergunta viaja pela rede, é processada num servidor de outra pessoa e fica, pelo menos durante algum tempo, fora do nosso controlo. Para perguntas sobre saúde, ou simplesmente para quem está num sítio sem rede, isso é um problema.</p>
+
+<p>O Ladrilho faz o contrário. O modelo de linguagem é um ficheiro guardado no telemóvel e corre no processador ou na placa gráfica do próprio aparelho. A app tem três áreas:</p>
+<ul>
+<li><strong>Conversa</strong>, com três modos: Geral, Saúde e Tutor. O modo Tutor ensina um passo de cada vez e termina sempre com uma pergunta.</li>
+<li><strong>Saúde</strong>, uma biblioteca de 12 temas (112 ou SNS 24, AVC, enfarte, queimaduras, febre, gripe, tensão arterial, diabetes, atividade física, alimentação, calor, saúde mental), resumidos de fontes como o SNS 24, o INEM, a DGS e a OMS, cada um com as suas ligações. A pesquisa funciona mesmo sem modelo instalado.</li>
+<li><strong>Aprender</strong>, com 36 perguntas (três por tema) em repetição espaçada. Cada tema é um azulejo de um painel, que vai ganhando cor à medida que se acerta. A IA também cria perguntas sobre qualquer outro tema que se escreva.</li>
+</ul>
+<p>O nome vem daí: um ladrilho é um azulejo, e o painel completo é o retrato do que já se sabe.</p>
+</section>
+
+<aside class="fc-cn-factbox" style="border-left:4px solid #b5862a;background:#f3f5f6;padding:12px 18px;margin:24px 0;">
+<h2 class="fc-cn-factbox-title">Ficha técnica</h2>
+<dl style="margin:0;">
+<dt style="font-weight:700;margin-top:6px;">App</dt><dd style="margin:0 0 0 0;">Ladrilho 1.0, Android 12 (API 31) ou superior, só arm64-v8a</dd>
+<dt style="font-weight:700;margin-top:6px;">Motor de IA</dt><dd style="margin:0 0 0 0;">LiteRT-LM 0.15.0 (<code>com.google.ai.edge.litertlm:litertlm-android</code>), modelos <code>.litertlm</code>, GPU com recurso automático à CPU</dd>
+<dt style="font-weight:700;margin-top:6px;">Modelos sugeridos</dt><dd style="margin:0 0 0 0;">Qwen3 0.6B (614 MB) e Gemma 4 E2B (2,6 GB), ambos Apache 2.0</dd>
+<dt style="font-weight:700;margin-top:6px;">Interface</dt><dd style="margin:0 0 0 0;">HTML, CSS e JavaScript numa WebView, ligada ao Kotlin por uma ponte <code>@JavascriptInterface</code></dd>
+<dt style="font-weight:700;margin-top:6px;">Permissões</dt><dd style="margin:0 0 0 0;">Nenhuma. A permissão de internet é retirada à força no manifesto</dd>
+<dt style="font-weight:700;margin-top:6px;">Dados</dt><dd style="margin:0 0 0 0;">Conversas, notas e progresso no armazenamento privado da app; cópias de segurança desligadas</dd>
+<dt style="font-weight:700;margin-top:6px;">Código</dt><dd style="margin:0 0 0 0;">Kotlin 2.3 e AGP 8.13 (cerca de 340 linhas) + JavaScript (cerca de 460 linhas); testes em Node.js</dd>
+<dt style="font-weight:700;margin-top:6px;">Letra</dt><dd style="margin:0 0 0 0;">Atkinson Hyperlegible (licença OFL)</dd>
+</dl>
+</aside>
+
+<section class="fc-cn-section">
+<h2>Porque é que um modelo de linguagem cabe num telemóvel</h2>
+
+<p>Gerar texto com um modelo de linguagem tem duas fases. Na primeira (<em>prefill</em>), o modelo lê a pergunta e o contexto de uma vez; é trabalho de cálculo, que paraleliza bem e a placa gráfica faz depressa. Na segunda (<em>decode</em>), produz a resposta uma palavra (um <em>token</em>) de cada vez, e para cada token tem de ler praticamente todos os pesos da rede. Aqui o limite deixa de ser o cálculo e passa a ser a memória: quantos gigabytes por segundo o telemóvel consegue tirar da RAM [5].</p>
+
+<p>Daí a importância da <strong>quantização</strong>: guardar os pesos com 8, 4 ou até 2 bits em vez de 16. O modelo fica várias vezes mais pequeno, lê-se mais depressa e, a partir de certo tamanho, perde pouca qualidade; o estudo de Dettmers e Zettlemoyer mostrou que, para o mesmo espaço em memória, 4 bits é quase sempre a melhor escolha [6]. O ficheiro do Gemma 4 E2B usado pelo LiteRT-LM mistura pesos de 2, 4 e 8 bits, e a sua ficha indica que os pesos podem ocupar apenas 0,8 GB em memória [3].</p>
+
+<p>O «E» de E2B quer dizer parâmetros <em>efetivos</em>. A família Gemma 3n introduziu as <em>Per-Layer Embeddings</em>: uma parte grande dos parâmetros são tabelas de consulta que não precisam de estar na memória do acelerador e podem ser lidas a pedido do armazenamento [7]. No Gemma 4 E2B, 1,12 GB desses parâmetros ficam num ficheiro mapeado em memória (<em>mmap</em>), em vez de ocuparem RAM permanentemente [3]. É por isso que um modelo com muito mais de dois mil milhões de parâmetros se comporta, em memória, como um de dois mil milhões.</p>
+
+<p>Os números publicados pelos autores dos modelos dão uma ideia do que esperar (não são medições do Ladrilho):</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;display:block;overflow-x:auto;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Modelo (ficheiro)</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Aparelho e motor</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Leitura (tok/s)</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Geração (tok/s)</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Memória</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Gemma 4 E2B (2,58 GB)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Galaxy S26 Ultra, GPU</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">3808</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">52,1</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">676 MB</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Gemma 4 E2B (2,58 GB)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Galaxy S26 Ultra, CPU</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">557</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">46,9</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">1733 MB</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Qwen3 0.6B, INT8 (586 MiB)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Galaxy S25 Edge*, GPU</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">646</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">25,3</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">2940 MB</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Qwen3 0.6B, INT8 (586 MiB)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Galaxy S25 Edge*, CPU</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">212</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">13,0</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">2697 MB</td></tr>
+</tbody>
+</table>
+<p class="fc-cn-note"><small>Fontes: fichas dos modelos no Hugging Face [3][4]. *Modelo SM-S937U1, com LiteRT-LM 0.13.1. A memória é a indicada em cada ficha, medida de formas diferentes, por isso não se deve comparar entre linhas de modelos diferentes.</small></p>
+
+<p>Cinquenta tokens por segundo é mais depressa do que se lê. Treze ainda é confortável. Por isso a app sugere o Qwen3 0.6B para telemóveis modestos (com a ressalva de que o português dele é fraco em temas difíceis) e o Gemma 4 E2B para telemóveis recentes, de preferência com 8 GB de memória.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>O motor: LiteRT-LM em Kotlin</h2>
+
+<p>O LiteRT-LM é a camada da Google para correr modelos de linguagem com o LiteRT (o antigo TensorFlow Lite), em Android, iOS, computador e até num Raspberry Pi, com CPU, GPU e, em alguns aparelhos, NPU [1][2]. A API Kotlin tem duas peças: um <code>Engine</code>, que carrega o ficheiro <code>.litertlm</code>, e <code>Conversation</code>s criadas a partir dele, cada uma com instruções de sistema, histórico e parâmetros de amostragem.</p>
+
+<p>No Ladrilho, tudo o que é pesado (copiar o modelo, carregá-lo e gerar respostas) passa por uma única thread, por ordem, num <code>Executors.newSingleThreadExecutor()</code>. Assim nunca há dois carregamentos ao mesmo tempo, nem uma resposta a ser gerada enquanto o modelo é trocado. O carregamento tenta a GPU e, se falhar, cai para a CPU sem perguntar nada:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>val tentativas = if (gpu) listOf("GPU", "CPU") else listOf("CPU")
+for (nome in tentativas) {
+    val backend = if (nome == "GPU") Backend.GPU() else Backend.CPU()
+    val novo = Engine(EngineConfig(modelPath = ficheiro.absolutePath,
+                                   backend = backend,
+                                   cacheDir = ctx.cacheDir.absolutePath))
+    novo.initialize()   // se falhar, tenta o seguinte
+    ...
+}</code></pre>
+
+<p>Para a GPU funcionar, o manifesto declara as bibliotecas nativas do fabricante (<code>libOpenCL.so</code> e <code>libvndksupport.so</code>) com <code>&lt;uses-native-library android:required="false"&gt;</code>. Desde o Android 12, uma app só pode carregar bibliotecas públicas do fabricante que declare desta forma [9]; o <code>required="false"</code> deixa a app instalar-se em aparelhos que não as têm, que ficam simplesmente pela CPU.</p>
+
+<p>Cada resposta é uma conversa nova, criada com o histórico recente e uma amostragem moderada (<code>topK = 40</code>, <code>topP = 0,95</code>, <code>temperature = 0,6</code>). O texto chega aos bocados por um <code>MessageCallback</code> e segue para a interface à medida que é gerado. O botão Parar chama <code>cancelProcess()</code>, e há um limite de cinco minutos por resposta para que um modelo «encravado» não prenda a thread para sempre.</p>
+
+<h3>Duas defesas pequenas que fazem diferença</h3>
+
+<p><strong>Não entrar em ciclo.</strong> Um modelo grande demais para a memória do telemóvel não dá um erro simpático: o sistema mata a app. Se a app voltasse a carregar o mesmo modelo ao abrir, morreria outra vez, e outra. Por isso, antes de carregar, grava-se <code>a_carregar = true</code> com <code>commit()</code> (síncrono); se a app abrir e encontrar essa marca, sabe que morreu da última vez, desliga a GPU e diz em português que o modelo pode ser grande demais para este telemóvel, em vez de tentar de novo.</p>
+
+<p><strong>O Qwen3 a pensar em voz alta.</strong> Os modelos Qwen3 têm um modo de raciocínio que escreve o pensamento entre etiquetas <code>&lt;think&gt;</code> antes da resposta; a própria equipa do Qwen documenta o interruptor <code>/no_think</code> para o desligar [8]. O Ladrilho acrescenta-o quando o nome do ficheiro tem «qwen3», e a interface retira na mesma qualquer bloco <code>&lt;think&gt;</code> que escape, mesmo que venha a meio, sem fechar.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Sem internet, mesmo que uma biblioteca a peça</h2>
+
+<p>O LiteRT-LM não precisa de rede, mas as bibliotecas podem trazer permissões nos seus próprios manifestos, que o Android junta ao da app. O Ladrilho corta isso pela raiz:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>&lt;uses-permission android:name="android.permission.INTERNET"
+                 tools:node="remove" /&gt;</code></pre>
+
+<p>A regra <code>tools:node="remove"</code> diz ao processo de fusão de manifestos que retire esta permissão, venha de onde vier [10]. O resultado é verificável por qualquer pessoa nas definições do telemóvel: a app não tem acesso à internet.</p>
+
+<p>Então como chega o modelo, que tem centenas de megabytes? Pelo caminho mais simples: descarrega-se no navegador (a app indica as ligações das fichas oficiais no Hugging Face) e escolhe-se o ficheiro com o seletor do sistema (<code>ACTION_OPEN_DOCUMENT</code>). A app copia-o para a sua pasta privada em blocos de 1 MiB, com barra de progresso, e só depois de a cópia acabar troca o modelo antigo pelo novo, com um <code>renameTo</code>. Antes de começar confirma que há espaço para o ficheiro mais 200 MB de folga. Se algo falhar a meio, o ficheiro parcial é apagado e o modelo que já estava a funcionar continua a ser usado.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Uma interface web dentro de uma app nativa</h2>
+
+<p>A interface é HTML, CSS e JavaScript simples, sem bibliotecas, carregada de <code>file:///android_asset/www/</code> numa WebView. As vantagens são práticas: os mesmos ficheiros abrem num navegador para pré-visualizar, o desenho dos azulejos é SVG gerado no momento, e a lógica que interessa testar está num ficheiro JavaScript sem interface (<code>nucleo.js</code>) que corre também em Node.js.</p>
+
+<p>A ligação ao Kotlin faz-se com <code>addJavascriptInterface</code>, que expõe à página um objeto <code>Nativo</code> com uns poucos métodos: estado, importar, gerar, parar, ligar, abrir e copiar. Esta técnica tem má fama, com razão: qualquer página carregada na WebView pode chamar esses métodos [11]. Por isso a WebView do Ladrilho está fechada:</p>
+<ul>
+<li>só carrega os ficheiros da própria app; <code>shouldOverrideUrlLoading</code> devolve sempre <code>true</code>, por isso nenhuma ligação navega para fora;</li>
+<li><code>allowFileAccess</code> e <code>allowContentAccess</code> estão desligados;</li>
+<li><code>ligar()</code> só aceita números de 3 a 9 algarismos e abre o marcador (<code>ACTION_DIAL</code>), nunca liga sozinho: quem carrega em «ligar» é sempre a pessoa;</li>
+<li><code>abrir()</code> só aceita endereços <code>https://</code> e entrega-os ao navegador do sistema;</li>
+<li>se o processo de desenho da WebView morrer (<code>onRenderProcessGone</code>), a atividade recria-se em vez de fechar a app.</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Respostas apoiadas em fontes: um RAG feito à mão</h2>
+
+<figure class="fc-cn-figure">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/ladrilho-ilustracao_fd056cfc.jpg" alt="Diagrama: a pergunta escrita na WebView passa primeiro pelos avisos fixos (expressões regulares); crise e doses recebem resposta fixa sem IA; o resto segue para a pesquisa nos 12 temas, junta-se a memória e monta-se o contexto até 5000 caracteres; o LiteRT-LM, com o modelo copiado para a app, gera a resposta aos bocados, que volta ao ecrã pela ponte Nativo." width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption>O caminho de uma pergunta: avisos fixos primeiro, depois pesquisa nas fontes, contexto e modelo local.</figcaption>
+</figure>
+
+<p>Um modelo pequeno sabe pouco e inventa com convicção. A técnica habitual para o pôr a responder com base em textos de confiança chama-se <em>retrieval-augmented generation</em> (RAG): procura-se primeiro a informação relevante e dá-se ao modelo junto com a pergunta [12]. O Ladrilho faz uma versão deliberadamente simples, sem modelo de <em>embeddings</em> nem base de dados vetorial.</p>
+
+<p>A pergunta é normalizada (minúsculas, sem acentos), perde as palavras vazias («para», «como», «tenho»…) e cada palavra é reduzida a um radical grosseiro (tira «ção», «mente», «ados», plurais…). Depois cada tema ganha pontos: 3 por cada palavra que coincide com as palavras-chave do tema, 3 se coincide com o título e 1 se aparece no texto. Só contam temas com pelo menos 3 pontos, e só os dois melhores. É pouco sofisticado, mas é previsível, instantâneo, funciona sem modelo e é testável: os testes confirmam que «o meu filho tem febre» dá o tema Febre e que «capital de França» não dá tema nenhum.</p>
+
+<p>No modo Saúde, os temas encontrados entram nas instruções do modelo como «notas de fontes oficiais», com a indicação de dizer quando não chegam. Nos outros modos só entram se a coincidência for forte (6 pontos ou mais), e nesse caso juntam-se também as regras do modo Saúde. Tudo cabe num orçamento de 5000 caracteres: instruções, notas, memória e as últimas mensagens da conversa (no máximo oito), cortadas de trás para a frente, e sempre a começar numa mensagem do utilizador.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>O que a IA nunca decide</h2>
+
+<p>Há três situações em que o Ladrilho não deixa o modelo responder sozinho, porque um modelo de linguagem pode errar exatamente onde o erro é mais grave:</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;display:block;overflow-x:auto;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Situação</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Como é detetada</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">O que acontece</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Crise ou ideação suicida</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Expressões como «quero morrer», «não quero viver»</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Resposta fixa, sem IA, com botões para o 1411 e, em perigo imediato, o 112</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Sinais de emergência</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Dor ou aperto no peito, boca ao lado, falta de ar, desmaio, convulsões, hemorragia, intoxicação…</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">O 112 aparece antes da resposta</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Doses de medicamentos</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Nome de medicamento + «dose», «posso tomar», «misturar», «mg»…</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Resposta fixa, sem IA; e se uma resposta da IA mencionar doses, fica assinalada</td></tr>
+</tbody>
+</table>
+
+<p>O 1411 é a Linha de Prevenção do Suicídio e Apoio Psicológico do SNS 24, gratuita e disponível 24 horas por dia desde setembro de 2025 [13]. As regras para escolher entre 112 e SNS 24 vêm do guia do próprio SNS 24 [14].</p>
+
+<p>A deteção usa expressões regulares e não a IA, de propósito: é determinística, corre antes do modelo e não falha por o modelo estar ocupado, por não haver modelo instalado ou por ele «achar» outra coisa. O custo também é claro: palavras-chave podem falhar, e o README e a app dizem-no. A deteção de doses tem um pormenor que os testes verificam: «90 mg/dL» é um valor de glicemia e não uma dose, por isso não conta.</p>
+
+<blockquote class="fc-cn-pullquote" style="border-left:4px solid #1A2F73;margin:1em 0;padding:.2em 1em;font-style:italic;">
+<p>Onde um erro pode custar caro, a resposta é fixa, escrita por uma pessoa e igual todas as vezes.</p>
+</blockquote>
+</section>
+
+<section class="fc-cn-section">
+<h2>Memória sem treino</h2>
+
+<p>Dizer «lembra-te que sou vegetariano» ou tocar em «Corrigir» numa resposta guarda uma nota. É importante perceber o que isto <strong>não</strong> é: o modelo não é treinado nem ajustado, os pesos ficam iguais. As notas entram nas instruções de cada nova resposta, como contexto.</p>
+
+<p>Há dois tipos. Os factos («sou vegetariano») entram sempre, até aos doze mais recentes. As correções ficam ligadas à pergunta original («à pergunta "Qual é a capital da Austrália?" a resposta certa é: Camberra») e só entram quando pelo menos metade das palavras dessa pergunta aparece na pergunta nova, no máximo duas de cada vez. Assim a correção aparece quando é relevante e não gasta espaço quando não é. Tudo se vê e apaga em Ajustes.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Aprender: caixas de Leitner e um painel de azulejos</h2>
+
+<p>A repetição espaçada é das técnicas de estudo mais bem fundamentadas: rever a mesma matéria em intervalos crescentes fixa-a muito melhor do que estudar tudo de seguida, um efeito descrito desde Ebbinghaus e confirmado numa meta-análise de mais de 300 experiências [15]. O Ladrilho usa a versão clássica em caixas, proposta por Sebastian Leitner [16]:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;"><code>INTERVALOS = [0, 1, 3, 7, 16, 35]   // dias
+acertou (e já estava na hora) → sobe uma caixa, volta daqui a INTERVALOS[caixa]
+errou                         → volta à caixa 0, já para rever</code></pre>
+
+<p>Praticar antes do tempo não faz subir de caixa (os testes verificam-no), para que repetir dez vezes no mesmo dia não engane o sistema. Cada sessão tem seis perguntas: primeiro as que estão em atraso, as mais antigas à frente, depois as novas, baralhadas. As opções de resposta também são baralhadas, para não se decorar a posição.</p>
+
+<p>Cada tema é um azulejo SVG com quatro níveis de cor, calculados a partir das caixas das suas três perguntas. No fim da sessão, a app mostra os azulejos que ganharam cor. Para outros temas, a IA cria quatro perguntas de escolha múltipla num formato rígido (<code>P:</code>, <code>A)</code>, <code>B)</code>, <code>C)</code>, <code>R:</code>, <code>E:</code>). Como modelos pequenos nem sempre cumprem o formato, o leitor é tolerante (aceita «Pergunta 2.», «Resposta: B)», negrito, blocos <code>&lt;think&gt;</code>) mas rigoroso no essencial: descarta perguntas com menos de duas opções, com opções repetidas ou com a resposta certa fora da lista.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Pensado para ler bem</h2>
+
+<p>A letra é a Atkinson Hyperlegible, desenhada pelo Braille Institute para pessoas com baixa visão, com letras que não se confundem (como I, l e 1) [17]. Vai dentro da app em WOFF2, com a licença OFL. A interface usa etiquetas próprias para leitores de ecrã, uma área de avisos com <code>aria-live</code> e o painel de azulejos diz, a cada botão, o tema e o nível («AVC, 2 de 4»).</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Como foi testado e como se compila</h2>
+
+<p>A lógica sem interface está em <code>nucleo.js</code> e tem 8 grupos de testes com o executor nativo do Node.js (<code>node --test</code>): conteúdos bem formados (todas as fontes em <code>https</code>, três perguntas por tema, identificadores únicos), a pesquisa (12 perguntas que devem dar o tema certo e 3 que não devem dar nenhum), os avisos de segurança, a memória, o orçamento de contexto, a repetição espaçada, o leitor de questionários e a limpeza do raciocínio do modelo.</p>
+
+<p>O projeto traz um fluxo do GitHub Actions que corre esses testes e só depois compila o APK com o Gradle, publicando-o em <em>Releases</em>: dá para criar a app só com um telemóvel e uma conta no GitHub. O motor de IA e a interface dependem do aparelho e não têm testes automáticos: confirmam-se no uso, num telemóvel real.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Limites, ditos às claras</h2>
+
+<ul>
+<li><strong>Não é um dispositivo médico.</strong> A informação de saúde é geral, resumida de fontes oficiais, ainda sem revisão por um profissional. A app não faz diagnósticos e a IA pode errar. Antes de a distribuir a mais pessoas, é preciso ver se fica abrangida pelo regulamento europeu de dispositivos médicos [18] e pelas regras do Google Play para apps de saúde.</li>
+<li><strong>A deteção de crises, emergências e doses é por palavras-chave</strong> e pode falhar, tanto por omissão como por excesso.</li>
+<li><strong>Modelos pequenos sabem pouco.</strong> O Qwen3 0.6B escreve um português fraco em temas difíceis; o Gemma 4 E2B é muito melhor, mas precisa de um telemóvel recente e de 2,6 GB de espaço.</li>
+<li><strong>Só Android 12 ou superior e processadores de 64 bits</strong> (arm64-v8a).</li>
+<li><strong>Os dados ficam no armazenamento da WebView</strong>, protegido pelo isolamento das apps do Android e com cópias de segurança desligadas, mas sem cifra própria e sem bloqueio de capturas de ecrã.</li>
+<li><strong>Sem rede, não há atualizações de conteúdo</strong>: os temas de saúde mudam com uma nova versão da app.</li>
+<li><strong>A «memória» não ensina o modelo</strong>; são notas que entram no contexto, limitadas pelo orçamento de 5000 caracteres.</li>
+<li><strong>A versão atual é assinada com uma chave de uso pessoal</strong>, incluída no projeto para permitir atualizar sem perder dados; antes de publicar numa loja tem de ser trocada.</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Para terminar</h2>
+
+<p>O Ladrilho mostra que a IA local já passou de curiosidade a ferramenta: um ficheiro de 2,6 GB, uma biblioteca de Kotlin e um telemóvel recente chegam para conversar, explicar e fazer perguntas sem que uma única palavra saia do aparelho. A parte mais interessante, porém, não é o modelo. É tudo o que está à volta dele: a pesquisa que lhe dá fontes, as regras que lhe tiram as decisões perigosas, a memória que se vê e se apaga, e um painel de azulejos que transforma o estudo num pequeno prazer.</p>
+
+<p>Se o experimentar, diga-me em que telemóvel, que modelo usou e quantos azulejos já pintou.</p>
+</section>
+
+<section class="fc-cn-section fc-cn-refs">
+<h2>Referências</h2>
+<ol>
+<li>Google AI Edge. <a href="https://ai.google.dev/edge/litert-lm/overview">LiteRT-LM: visão geral</a> (plataformas, motores CPU/GPU/NPU, API Kotlin).</li>
+<li>Google for Developers Blog. <a href="https://developers.googleblog.com/en/blazing-fast-on-device-genai-with-litert-lm/">Blazing fast on-device GenAI with LiteRT-LM</a>.</li>
+<li>LiteRT Community. <a href="https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm">gemma-4-E2B-it-litert-lm</a>, ficha do modelo (quantização 2/4/8 bits, 0,8 GB de pesos, 1,12 GB de embeddings mapeados, contexto de 32k, desempenho). Ver também <a href="https://ai.google.dev/edge/litert-lm/models/gemma-4">Gemma 4 no LiteRT-LM</a>.</li>
+<li>LiteRT Community. <a href="https://huggingface.co/litert-community/Qwen3-0.6B">Qwen3-0.6B</a>, ficha do modelo (ficheiros INT8 e INT4, desempenho em Android).</li>
+<li>K. Alizadeh et al. «LLM in a flash: Efficient Large Language Model Inference with Limited Memory». <a href="https://arxiv.org/abs/2312.11514">arXiv:2312.11514</a>, 2023.</li>
+<li>T. Dettmers, L. Zettlemoyer. «The case for 4-bit precision: k-bit Inference Scaling Laws». <a href="https://arxiv.org/abs/2212.09720">arXiv:2212.09720</a>, ICML 2023.</li>
+<li>Google for Developers Blog. <a href="https://developers.googleblog.com/en/introducing-gemma-3n-developer-guide/">Introducing Gemma 3n: the developer guide</a> (MatFormer, Per-Layer Embeddings, parâmetros efetivos).</li>
+<li>Qwen Team. «Qwen3 Technical Report». <a href="https://arxiv.org/abs/2505.09388">arXiv:2505.09388</a>, 2025 (modos com e sem raciocínio).</li>
+<li>Android Developers. <a href="https://developer.android.com/guide/topics/manifest/uses-native-library-element">&lt;uses-native-library&gt;</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/build/manage-manifests">Manage manifest files</a> (fusão de manifestos e <code>tools:node="remove"</code>).</li>
+<li>Android Developers. <a href="https://developer.android.com/privacy-and-security/risks/insecure-webview-native-bridges">Insecure WebView native bridges</a>.</li>
+<li>P. Lewis et al. «Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks». <a href="https://arxiv.org/abs/2005.11401">arXiv:2005.11401</a>, NeurIPS 2020.</li>
+<li>República Portuguesa. <a href="https://portugal.gov.pt/pt/gc25/comunicacao/noticias/nova-linha-de-prevencao-do-suicidio-entra-em-funcionamento">Nova linha de prevenção do suicídio entra em funcionamento</a> (1411).</li>
+<li>SNS 24. <a href="https://www.sns24.gov.pt/guia/quando-ligar-sns-24-ou-inem/">Quando ligar SNS 24 ou INEM</a>.</li>
+<li>N. J. Cepeda et al. «Distributed practice in verbal recall tasks: A review and quantitative synthesis». <a href="https://doi.org/10.1037/0033-2909.132.3.354">Psychological Bulletin 132(3), 354–380</a>, 2006.</li>
+<li>S. Leitner. <em>So lernt man lernen</em>. Freiburg: Herder, 1972 (o sistema de caixas).</li>
+<li>Braille Institute. <a href="https://www.brailleinstitute.org/freefont/">Atkinson Hyperlegible</a>.</li>
+<li>Regulamento (UE) 2017/745 relativo aos dispositivos médicos, <a href="https://eur-lex.europa.eu/legal-content/PT/TXT/?uri=CELEX:32017R0745">EUR-Lex</a> (Anexo VIII, regra 11, sobre software).</li>
+</ol>
+</section>
+
+<aside class="fc-cn-cta fc-cn-cta--bottom" style="border:3px dashed #1A2F73;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p style="margin:0 0 8px 0;"><strong>⬇ Obter a app Ladrilho</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/" rel="noopener"><strong>[LINK DA LOJA DE APPS]</strong></a></p>
+</aside>
+
+<p class="fc-cn-note"><small>O Ladrilho funciona sem internet e não tem anúncios, contas nem recolha de dados. A informação de saúde da app e deste artigo é geral e não substitui um profissional. Em caso de emergência, ligue 112.</small></p>
+
+</div>
+</article>
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
