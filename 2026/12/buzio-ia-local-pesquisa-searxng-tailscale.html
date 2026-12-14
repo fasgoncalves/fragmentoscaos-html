@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Búzio: a IA do telemóvel que pesquisa a web através do nosso próprio SearXNG</title>
+<meta name="description" content="Búzio: a IA do telemóvel que pesquisa a web através do nosso próprio SearXNG">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">Búzio: a IA do telemóvel que pesquisa a web através do nosso próprio SearXNG</h1>
+      <p class="meta">Publicado em 2026-12-13 13:35:11</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/buzio-cena_d97b3478.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news" data-fc-format="canonical" lang="pt-PT">
+<p class="fc-cn-kicker">Crónica técnica · IA local · Self-hosting</p>
+<p class="fc-cn-dek"><strong>Um modelo de linguagem a correr no Android com o LiteRT-LM, que vai buscar o que não sabe a um SearXNG em Docker no servidor de casa, através do Tailscale, e responde com as fontes numeradas. Sem raspar motores comerciais, sem chaves de API, e sem que ficheiros e conversas saiam do telemóvel.</strong></p>
+<div class="fc-cn-body">
+<p class="fc-cn-lede"><em>Um modelo de linguagem que cabe no bolso sabe pouco e sabe coisas velhas. O Búzio, uma app Android de IA que corre inteira no telemóvel, ganhou na versão 1.4 a capacidade de ir buscar o que não sabe, sem entregar as conversas a ninguém. A peça central não é um serviço comercial nem uma chave de API: é um SearXNG instalado em Docker num servidor de casa, alcançado através do Tailscale. Esta crónica conta como se montou, porquê assim, e onde estão os limites.</em></p>
+
+<p>O texto segue o caminho de uma pergunta: do telemóvel ao servidor de casa, daí aos motores públicos, de volta ao telemóvel e, por fim, ao modelo que responde com as fontes numeradas. Os endereços que aparecem nos exemplos e nos diagramas são fictícios. As referências técnicas estão entre parênteses retos e reunidas no fim.</p>
+
+<!--more-->
+
+<aside class="fc-cn-cta fc-cn-cta--top" style="border:3px dashed #1A2F73;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p class="fc-cn-cta-title" style="margin:0 0 8px 0;"><strong>⬇ Obter a app Búzio (Android 12 ou superior, processador de 64 bits)</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/" rel="noopener">[LINK DA LOJA DE APPS]</a></p>
+</aside>
+
+<section class="fc-cn-section">
+<h2>Um búzio encostado ao ouvido</h2>
+
+<p>Quem encosta um búzio ao ouvido julga ouvir o mar. O que ouve, na verdade, é o ruído da própria sala, amplificado pela concha. O nome da app vem daí, e é uma boa metáfora para um modelo de linguagem pequeno: devolve, com eloquência, aquilo que já lá estava dentro.</p>
+
+<p>O Búzio é a app irmã do Ladrilho, de que já falámos aqui. Usa o LiteRT-LM da Google [1] para correr um modelo como o Gemma 4 E2B [2] diretamente no processador ou na placa gráfica do telemóvel. Conversa em português, lê ficheiros (PDF, Word, Excel, PowerPoint, OpenDocument, EPUB, RTF, HTML, email), escreve documentos Word, aceita voz e lembra-se do que lhe pedimos que lembre. Nada disso precisa de rede, e as conversas, os ficheiros e a memória ficam guardados só no aparelho.</p>
+
+<p>O preço desta independência é conhecido. Um modelo com cerca de dois mil milhões de parâmetros efetivos não guarda o mundo inteiro nos pesos, e o que guarda parou na data em que foi treinado. Pergunte-se-lhe pela lei que mudou no mês passado, pelo horário de um serviço ou pela versão mais recente de uma biblioteca, e o modelo ou confessa que não sabe ou, pior, inventa com convicção.</p>
+
+<p>A solução clássica tem nome: geração aumentada por recuperação, ou RAG [3]. Em vez de pedir ao modelo que se lembre, dá-se-lhe o texto relevante dentro da própria pergunta e pede-se-lhe que responda com base nele. O Búzio já fazia isto com os ficheiros que se anexam. A versão 1.4 estendeu a ideia à internet.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>A tentação de raspar o Google, e porque não</h2>
+
+<p>A forma mais rápida de dar «internet» a uma app destas seria descarregar a página de resultados de um motor comercial e extrair os links do HTML. Foi ponderada e posta de lado, por três razões.</p>
+
+<ul>
+<li><strong>Não é permitido.</strong> Os termos do Google proíbem o acesso automatizado contra as instruções que publicam para robôs [4], e os outros motores comerciais têm regras parecidas. Um projeto pessoal não deve começar por violar os termos de quem lhe dá os dados.</li>
+<li><strong>Não funciona de forma estável.</strong> Nos ensaios, o DuckDuckGo respondeu a pedidos automáticos com um desafio anti-robô em vez de resultados. Contornar esse desafio seria exatamente o tipo de jogo do gato e do rato que não se quer numa app de uso diário.</li>
+<li><strong>Parte-se sem aviso.</strong> O HTML das páginas de resultados muda quando o motor quer, e com ele o código que o lê.</li>
+</ul>
+
+<p>As APIs pagas resolvem os dois últimos problemas, mas trazem outro: uma conta, uma chave guardada na app e um fornecedor a ver todas as perguntas. Para uma app cujo argumento é a privacidade, era trocar um problema por outro.</p>
+
+<p>Ficaram duas fontes que não pedem chave nem conta. A primeira é a Wikipédia, através da API oficial do MediaWiki com a extensão TextExtracts [5], que devolve texto simples em vez de HTML. A segunda, opcional e mais poderosa, é um SearXNG que cada pessoa instala no seu próprio servidor.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>SearXNG: um metabuscador em casa</h2>
+
+<p>O SearXNG é um metabuscador livre (licença AGPL) [6]. Não tem índice próprio: recebe a pergunta, pergunta a dezenas de motores ao mesmo tempo, junta e ordena os resultados. Quem pesquisa através dele não envia cookies nem o seu endereço aos motores; estes veem apenas o servidor onde o SearXNG corre.</p>
+
+<p>Para o Búzio, o que interessa é que o SearXNG fala JSON. Um pedido a <code>/search?q=…&amp;format=json</code> devolve uma lista de resultados com título, endereço e excerto, num formato estável e documentado. Há só um pormenor: por omissão, só o formato HTML está ativo, e um pedido em JSON recebe um erro 403 [7]. É preciso acrescentá-lo no ficheiro de configuração.</p>
+
+<p>A instalação no servidor de casa (no nosso caso, uma máquina Linux chamada Voltaire) é um contentor Docker [8]:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;font-size:.88em;"><code>mkdir -p ~/searxng &amp;&amp; cd ~/searxng
+docker run -d --name searxng --restart unless-stopped \
+  -p 8888:8080 -v "$PWD:/etc/searxng" searxng/searxng
+
+# depois do primeiro arranque, editar ~/searxng/settings.yml:
+#   search:
+#     formats:
+#       - html
+#       - json
+#   server:
+#     limiter: false
+docker restart searxng</code></pre>
+
+<p>A segunda alteração, <code>limiter: false</code>, merece explicação. O limitador do SearXNG [9] serve para proteger instâncias públicas: deteta pedidos que parecem de robôs e responde com o erro 429, para que os motores não bloqueiem o servidor. Uma app que faz pedidos sem navegador parece, precisamente, um robô. Numa instância que só o dono alcança, o limitador não protege nada e atrapalha. Numa instância aberta à internet, desligá-lo seria má ideia.</p>
+
+<p>Para confirmar que está tudo certo, basta abrir no navegador <code>http://ENDEREÇO:8888/search?q=teste&amp;format=json</code>. Deve aparecer texto a começar por <code>{</code>. Se aparecer uma página, ou um erro, a app vai dizer exatamente o mesmo, mais à frente.</p>
+
+<blockquote class="fc-cn-pullquote" style="border-left:4px solid #b5862a;margin:1em 0;padding:.2em 1em;color:#56676d;font-style:italic;"><p>O SearXNG não tem índice próprio: pede aos motores em nome de quem pesquisa, e os motores só veem o servidor de casa.</p></blockquote>
+</section>
+
+<section class="fc-cn-section">
+<h2>A infraestrutura: Tailscale entre o bolso e a sala</h2>
+
+<p>Um servidor em casa resolve a privacidade, mas cria um problema de alcance. Na rede Wi-Fi de casa, o telemóvel chega lá por um endereço privado. Na rua, com dados móveis, não chega. Abrir uma porta no router para o mundo resolvia o alcance e desfazia tudo o resto: um SearXNG sem limitador, exposto, seria usado por quem o encontrasse.</p>
+
+<p>A resposta foi o Tailscale. Cada aparelho da conta (o telemóvel, o servidor) recebe um endereço numa rede privada virtual, cifrada com WireGuard [10], que funciona da mesma forma em casa, no café ou em roaming. Os endereços vêm da gama <code>100.64.0.0/10</code>, reservada pela RFC 6598 para NAT de operador [11, 12], e cada máquina tem também um nome do tipo <code>servidor.exemplo.ts.net</code>. O SearXNG fica acessível em <code>http://100.x.y.z:8888</code> para os aparelhos da conta, e invisível para todos os outros.</p>
+
+<figure class="fc-cn-figure" style="margin:24px 0;">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/buzio-infraestrutura_645ec23e.jpg" alt="Diagrama da infraestrutura: à esquerda, o telemóvel com o Búzio (interface WebView, Buscador em Kotlin, LiteRT-LM com Gemma 4 E2B, e uma caixa com ficheiros, conversas e memória que nunca saem do aparelho). Uma seta atravessa um túnel Tailscale (WireGuard) com o pedido GET http://100.x.y.z:8888/search?q=…&amp;format=json até ao servidor de casa Voltaire, onde corre o contentor Docker searxng/searxng com formats html e json e limiter false. Do servidor, setas para os motores públicos, que veem o IP do servidor. De volta ao telemóvel, JSON com até 6 resultados. Em baixo, uma seta laranja do telemóvel para a internet aberta: API da Wikipédia e páginas dos resultados, por HTTPS, que veem o IP do telemóvel." width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption style="font-size:.85em;color:#56676d;margin-top:6px;">Onde passa cada pedido. O túnel Tailscale só leva a pesquisa ao SearXNG; a Wikipédia e as páginas dos resultados são lidas diretamente pelo telemóvel, por HTTPS. Endereços de exemplo.</figcaption>
+</figure>
+
+<p>O diagrama tem um pormenor que convém não esconder. O túnel leva a pergunta ao SearXNG, e o SearXNG devolve os resultados. Mas as páginas desses resultados, e a Wikipédia, são descarregadas pelo próprio telemóvel, pela sua ligação normal (a menos que o Tailscale esteja configurado com um nó de saída). Esses sites veem o endereço do telemóvel. A app diz isto no aviso que aparece quando se liga a pesquisa.</p>
+
+<h3>O erro que só aparece com endereços «estranhos»</h3>
+
+<p>Há uma regra no Búzio que parece paranoica e é deliberada: a app só aceita <code>https://</code>, exceto para endereços de rede privada, onde aceita <code>http://</code>. O Android já desencoraja o tráfego em claro desde a versão 9 [13], e a configuração de segurança de rede [14] permite exceções por nome de domínio, mas não por gama de endereços IP. Por isso a regra vive no código, numa função testada numa JVM:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;font-size:.88em;"><code>fun privado(host: String): Boolean {
+    if (host == "localhost" || host.endsWith(".local") || host.endsWith(".lan")
+        || host.endsWith(".home") || host.endsWith(".ts.net")) return true
+    val p = host.split('.').mapNotNull { it.toIntOrNull() }
+    if (p.size != 4) return false
+    // 100.64.0.0/10 (CGNAT): endereços do Tailscale e de outras VPN
+    return p[0] == 10 || p[0] == 127 || (p[0] == 192 &amp;&amp; p[1] == 168)
+        || (p[0] == 172 &amp;&amp; p[1] in 16..31) || (p[0] == 100 &amp;&amp; p[1] in 64..127)
+}</code></pre>
+
+<p>As duas últimas linhas da regra dos 100.x, e o <code>.ts.net</code>, só chegaram na versão 1.5.1. Até aí, a função conhecia apenas as três gamas privadas clássicas (10.x, 172.16 a 31.x, 192.168.x), e o endereço Tailscale do servidor era recusado como se fosse um site público em <code>http</code>. O JSON abria no navegador e a app dizia que o endereço não era permitido. É o tipo de erro que só se descobre ao ligar o sistema real, e foi assim que se descobriu.</p>
+
+<p>A mesma regra aplica-se aos redirecionamentos. O cliente HTTP do Búzio não os segue automaticamente: lê o cabeçalho <code>Location</code>, volta a perguntar à função se o destino é permitido e só então avança, até cinco saltos. Uma página <code>https</code> não consegue, assim, mandar a app para um <code>http</code> público.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>O caminho de uma pergunta</h2>
+
+<p>A pesquisa vem desligada. Liga-se em Ajustes, depois de um aviso que explica o que sai do telemóvel, e a partir daí aparece um globo ao lado do clipe dos anexos. Com o globo aceso, a pergunta seguinte vai à internet; apagado, a conversa continua local.</p>
+
+<figure class="fc-cn-figure" style="margin:24px 0;">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/buzio-fluxo_5ca945d3.jpg" alt="Fluxograma em sete passos. 1, Pergunta com o globo aceso. 2, Consulta limpa: tira palavras de cortesia, endereços e pontuação, até 150 caracteres. 3, Recolha na rede, o único passo a laranja: a) até 3 endereços https escritos na pergunta, b) SearXNG em JSON com 6 resultados e as páginas abertas 4 de cada vez, até 2 MB e 25 segundos, ficando o excerto se falhar, c) Wikipédia em português, ou inglês se vierem menos de 2, com o texto completo dos 2 primeiros artigos. 4, Fontes: texto sem menus nem scripts, até 25 000 caracteres, sem repetidas. 5, Contexto: cada fonte recebe uma quota e entram os trechos com mais palavras da pergunta, numerados. 6, Modelo local LiteRT-LM com Gemma 4 E2B e a instrução de citar [n]. 7, Resposta citada com a lista de fontes por baixo." width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption style="font-size:.85em;color:#56676d;margin-top:6px;">Da pergunta à resposta citada. Só o passo 3 usa a rede; o modelo corre no telemóvel. Textos de exemplo, não uma captura real.</figcaption>
+</figure>
+
+<h3>1 e 2. Da pergunta à consulta</h3>
+
+<p>Ninguém escreve a um assistente como escreve num motor de busca. «Podes pesquisar o que mudou no IRS este ano?» é uma boa pergunta e uma má consulta. Antes de sair, o texto passa por uma limpeza simples: saem as fórmulas de cortesia («pesquisa», «podes», «por favor», «explica-me»…), os endereços e a pontuação final, e a consulta fica limitada a 150 caracteres. É só isto que sai do telemóvel. Se houver um ficheiro anexado à conversa, o conteúdo dele não vai na consulta.</p>
+
+<h3>3. A recolha</h3>
+
+<p>A recolha tem três fontes, por esta ordem:</p>
+<ol>
+<li><strong>Endereços escritos na pergunta.</strong> Se a pessoa colar até três links <code>https</code>, a app lê essas páginas primeiro. «Resume-me este artigo: https://…» funciona como se espera.</li>
+<li><strong>O SearXNG</strong>, se estiver configurado. O pedido leva <code>format=json</code>, <code>language=pt-PT</code> e <code>safesearch=1</code>. Dos resultados aproveitam-se os seis primeiros com endereço único, e cada página é descarregada, quatro de cada vez, com limites de 2 MB e 25 segundos. Se uma página não abrir, ou for um PDF, fica pelo menos o excerto que o motor devolveu.</li>
+<li><strong>A Wikipédia em português</strong>, através da API: os quatro primeiros artigos com a introdução, e o texto completo dos dois primeiros, sem as secções de referências e ligações externas. Se vierem menos de dois artigos em português, repete em inglês.</li>
+</ol>
+
+<p>Todos os pedidos levam uma identificação genérica, <code>Buzio/1.4 (aplicação Android pessoal; Android)</code>, sem dados de quem pergunta, como pede a política da Wikimedia para clientes automáticos [15].</p>
+
+<h3>4 e 5. Caber na memória do modelo</h3>
+
+<p>Aqui está a parte menos visível e mais delicada. O modelo tem uma janela de contexto finita (configurável em Ajustes, de 2048 a 16 384 tokens), e seis páginas da web enchem-na várias vezes. O Búzio conta por baixo, três caracteres por token, para nunca passar do limite.</p>
+
+<p>Da janela, reserva-se primeiro espaço para as instruções e para um pouco do histórico da conversa (10%, ou 15% se houver um ficheiro anexado, que nesse caso fica com metade do resto). O que sobra divide-se pelas fontes, em quotas iguais e recalculadas à medida que cada uma ocupa menos do que lhe cabia. Dentro de cada fonte, o texto é partido em blocos de algumas centenas de caracteres, e entram o início da página e os blocos com mais palavras em comum com a pergunta, pela ordem original, com <code>[…]</code> a marcar o que ficou de fora.</p>
+
+<p>É uma recuperação lexical, sem vetores nem modelos de embeddings, e tem os limites óbvios: sinónimos e paráfrases passam ao lado. Em troca, é instantânea, determinística e não ocupa memória extra num telemóvel que já tem um modelo de linguagem carregado. O resultado chega ao modelo assim:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;font-size:.88em;"><code>Resultados da pesquisa na internet (texto tirado das páginas):
+
+[1] Título da página (exemplo.pt)
+&lt;&lt;&lt;
+… trechos escolhidos …
+&gt;&gt;&gt;
+
+[2] Outro título (outro-exemplo.org)
+&lt;&lt;&lt;
+…
+&gt;&gt;&gt;
+
+Pedido da pessoa: o que mudou no IRS este ano?</code></pre>
+
+<h3>6 e 7. Responder com fontes</h3>
+
+<p>Às instruções de sistema junta-se um parágrafo específico: responder com base nos resultados, indicar a fonte de cada facto com o número entre parênteses retos, dizer quando as fontes se contradizem, dizer quando a resposta não está lá, e não inventar fontes nem endereços. É a abordagem de citação em linha que a literatura sobre modelos com citações estuda [16].</p>
+
+<p>Convém ser claro sobre o que isto garante. A lista de fontes que aparece por baixo da resposta, com os links, é montada pela app a partir do que foi realmente descarregado; essa é fiável. Os números <code>[n]</code> dentro do texto são escritos pelo modelo, e um modelo pequeno pode citar a fonte errada ou juntar duas. Também se sabe que os modelos aproveitam pior o que está no meio de contextos longos [17]. A lista existe para se confirmar, não para se acreditar.</p>
+
+<p>Se o modelo parar a meio por ter enchido a janela, a app pede-lhe que continue, até seis vezes, e há um botão «Continuar» para quando a resposta ainda fica cortada.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>O que sai do telemóvel, e o que não sai</h2>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;display:block;overflow-x:auto;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Dado</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Para onde vai</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Quando</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Pergunta limpa (até 150 caracteres)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">SearXNG de casa e Wikipédia</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Só com o globo aceso</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Endereço IP do telemóvel</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Wikipédia e sites das páginas lidas</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Só com o globo aceso</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Endereço IP do servidor de casa</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Motores públicos consultados pelo SearXNG</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Em cada pesquisa no SearXNG</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Ficheiros anexados</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Nenhum lado</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Nunca</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Conversas, histórico e memória</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Nenhum lado</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Nunca</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Voz</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Reconhecedor do aparelho; o do sistema pode usar a rede se o idioma não estiver descarregado (a app avisa)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Ao tocar no microfone</td></tr>
+</tbody>
+</table>
+
+<p>Não há conta, chave de API, publicidade nem telemetria. O modelo de linguagem nunca vê a internet diretamente: recebe texto já descarregado e cortado pela app.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Quando corre mal, dizer porquê</h2>
+
+<p>Um sistema com três peças (telemóvel, túnel, servidor) falha de três maneiras diferentes, e «não foi possível pesquisar» não ajuda ninguém. A versão 1.5.1 trouxe avisos com a causa exata e o endereço de teste para abrir no navegador:</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;display:block;overflow-x:auto;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Sintoma</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Causa provável</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">O que a app sugere</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Erro 403</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">JSON desligado no SearXNG</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Acrescentar <code>- json</code> em <code>search: formats:</code> e reiniciar</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Erro 429</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Limitador ativo</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;"><code>server: limiter: false</code> numa instância só sua</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Veio uma página, não JSON</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Endereço errado ou formato em falta</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Abrir o endereço de teste no navegador</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">JSON sem resultados</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Motores do SearXNG bloqueados ou em pausa</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Ver no navegador quais motores respondem</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Tempo esgotado ou sem caminho</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Tailscale desligado no telemóvel</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Confirmar a VPN e a rede</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Ligação recusada</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Contentor parado ou porta errada</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Confirmar que o SearXNG está a correr</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Endereço não permitido</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;"><code>http</code> para um endereço público</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Usar <code>https</code>, ou um endereço da rede de casa ou da VPN</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="fc-cn-section">
+<h2>Como foi testado, e o que falta testar</h2>
+
+<p>As regras da pesquisa (limpeza da consulta, endereços permitidos, leitura do JSON do SearXNG e da Wikipédia, extração do texto das páginas, avisos) estão em Kotlin puro e são testadas numa JVM com um cliente HTTP falso, que simula servidores na rede de casa, erros 403 e 429 e páginas indicadas na pergunta. O projeto tem 28 testes JVM, cinco deles dedicados à pesquisa, e 15 testes em Node.js para a lógica da interface, incluindo a montagem do contexto com as fontes.</p>
+
+<p>Com o motor real (LiteRT-LM e Gemma 4 E2B num computador), o modelo respondeu a uma pergunta com fontes de exemplo e citou-as no formato pedido. O SearXNG do servidor de casa foi confirmado a devolver JSON através do Tailscale, abrindo o endereço de teste no navegador.</p>
+
+<p>O que esta crónica não pode afirmar: não medimos, para este artigo, o tempo de uma pesquisa completa no telemóvel, nem a qualidade das citações em perguntas reais. A Wikipédia respondeu com erro 429 ao ambiente onde os testes correram, por isso a API dela não foi testada ao vivo, só com respostas gravadas. Quem usar a app vai saber mais do que nós sobre isso.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Limites, ditos às claras</h2>
+
+<ul>
+<li><strong>O SearXNG depende dos motores.</strong> Os motores públicos limitam e bloqueiam pedidos vindos de servidores; um SearXNG pode ficar sem resultados de um motor durante horas. O SearXNG suspende automaticamente os motores que falham, mas a qualidade varia.</li>
+<li><strong>Os sites veem o telemóvel.</strong> A descarga das páginas e a Wikipédia não passam pelo servidor de casa. Quem quiser esconder também isso pode usar um nó de saída do Tailscale.</li>
+<li><strong>Em <code>http</code> na rede de casa, sem VPN, a pesquisa viaja em claro.</strong> Através do Tailscale vai cifrada pelo WireGuard. Fora destes casos, só <code>https</code>.</li>
+<li><strong>A recuperação é por palavras.</strong> Não entende sinónimos, e páginas longas perdem partes.</li>
+<li><strong>PDFs e outros binários</strong> encontrados na web ficam pelo excerto do motor (os anexados à conversa, esses, são lidos por inteiro).</li>
+<li><strong>Um modelo pequeno erra</strong>, mesmo com fontes. As citações dentro do texto são do modelo; só a lista por baixo é garantida pela app.</li>
+<li><strong>Só Android 12 ou superior e processadores de 64 bits</strong>, e um modelo de 2 a 3 GB ocupa espaço e memória.</li>
+<li><strong>Não testado em todos os telemóveis.</strong> Ver a secção anterior.</li>
+</ul>
+
+<p>Uma melhoria simples, a fazer do lado do servidor: publicar o contentor só no endereço Tailscale (<code>-p 100.x.y.z:8888:8080</code>) em vez de em todas as interfaces, para que nem a rede Wi-Fi de casa o veja.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>O mar, afinal</h2>
+
+<p>O búzio continua a devolver o som da sala. O que mudou é que agora, quando se lhe pede, abre a janela: pergunta lá fora, através de um servidor que é nosso e de um túnel que só nós usamos, e traz de volta o texto com as moradas de onde veio. O modelo continua pequeno e continua no bolso. Só deixou de estar fechado.</p>
+
+<aside class="fc-cn-factbox" style="border-left:4px solid #b5862a;background:#f3f5f6;padding:12px 18px;margin:24px 0;">
+<h2 class="fc-cn-factbox-title">Ficha técnica</h2>
+<dl style="margin:0;">
+<dt style="font-weight:700;margin-top:6px;">App</dt><dd style="margin:0;">Búzio 1.5.2, Android 12 (API 31) ou superior, só arm64-v8a; interface em HTML/JS numa WebView com ponte para Kotlin</dd>
+<dt style="font-weight:700;margin-top:6px;">Motor de IA</dt><dd style="margin:0;">LiteRT-LM 0.15.0; modelos <code>.litertlm</code> (Gemma 4 E2B; Qwen3 0.6B como alternativa leve)</dd>
+<dt style="font-weight:700;margin-top:6px;">Pesquisa</dt><dd style="margin:0;">Opcional e desligada por omissão; Wikipédia (API MediaWiki, pt e en) e SearXNG próprio em JSON</dd>
+<dt style="font-weight:700;margin-top:6px;">Servidor</dt><dd style="margin:0;">SearXNG em Docker (<code>searxng/searxng</code>), formatos html e json, limitador desligado</dd>
+<dt style="font-weight:700;margin-top:6px;">Rede</dt><dd style="margin:0;">Tailscale (WireGuard), gama 100.64.0.0/10; <code>http</code> só para endereços privados, da VPN, <code>.local</code>, <code>.lan</code> e <code>.ts.net</code></dd>
+<dt style="font-weight:700;margin-top:6px;">Limites de recolha</dt><dd style="margin:0;">6 resultados, 4 páginas em paralelo, 2 MB e 25 s por página, 25 000 caracteres por fonte</dd>
+<dt style="font-weight:700;margin-top:6px;">Permissões</dt><dd style="margin:0;">INTERNET (só usada com o globo aceso) e RECORD_AUDIO (voz, pedida no primeiro toque)</dd>
+<dt style="font-weight:700;margin-top:6px;">Testes</dt><dd style="margin:0;">28 JVM (5 da pesquisa, com HTTP falso) e 15 Node.js</dd>
+</dl>
+</aside>
+</section>
+
+<section class="fc-cn-section fc-cn-refs">
+<h2>Referências</h2>
+<ol>
+<li>Google AI Edge. <a href="https://ai.google.dev/edge/litert-lm/overview">LiteRT-LM: visão geral</a>.</li>
+<li>LiteRT Community. <a href="https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm">gemma-4-E2B-it-litert-lm</a>, ficha do modelo.</li>
+<li>P. Lewis et al. «Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks». <a href="https://arxiv.org/abs/2005.11401">arXiv:2005.11401</a>, NeurIPS 2020.</li>
+<li>Google. <a href="https://policies.google.com/terms">Termos de Utilização</a> (acesso por meios automatizados).</li>
+<li>MediaWiki. <a href="https://www.mediawiki.org/wiki/Extension:TextExtracts">Extension:TextExtracts</a>.</li>
+<li>SearXNG. <a href="https://docs.searxng.org">Documentação</a> e <a href="https://github.com/searxng/searxng">código-fonte</a>.</li>
+<li>SearXNG. <a href="https://docs.searxng.org/admin/settings/settings_search.html">settings.yml: search</a> (opção <code>formats</code>).</li>
+<li>SearXNG. <a href="https://docs.searxng.org/admin/installation-docker.html">Installation container</a>.</li>
+<li>SearXNG. <a href="https://docs.searxng.org/admin/searx.limiter.html">Limiter</a> e <a href="https://docs.searxng.org/src/searx.botdetection.html">Bot Detection</a>.</li>
+<li>J. A. Donenfeld. «WireGuard: Next Generation Kernel Network Tunnel». <a href="https://www.wireguard.com/papers/wireguard.pdf">NDSS 2017</a>.</li>
+<li>Tailscale. <a href="https://tailscale.com/docs/concepts/tailscale-ip-addresses">What are these 100.x.y.z addresses?</a></li>
+<li>IETF. <a href="https://www.rfc-editor.org/rfc/rfc6598">RFC 6598: IANA-Reserved IPv4 Prefix for Shared Address Space</a>, 2012.</li>
+<li>Android Developers. <a href="https://developer.android.com/privacy-and-security/risks/cleartext-communications">Cleartext communications</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/training/articles/security-config">Network security configuration</a>.</li>
+<li>Wikimedia Foundation. <a href="https://foundation.wikimedia.org/wiki/Policy:User-Agent_policy">User-Agent policy</a>.</li>
+<li>T. Gao et al. «Enabling Large Language Models to Generate Text with Citations». <a href="https://arxiv.org/abs/2305.14627">arXiv:2305.14627</a>, EMNLP 2023.</li>
+<li>N. F. Liu et al. «Lost in the Middle: How Language Models Use Long Contexts». <a href="https://arxiv.org/abs/2307.03172">arXiv:2307.03172</a>, TACL 2024.</li>
+</ol>
+</section>
+
+<aside class="fc-cn-cta fc-cn-cta--bottom" style="border:3px dashed #1A2F73;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p class="fc-cn-cta-title" style="margin:0 0 8px 0;"><strong>⬇ Obter a app Búzio</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/" rel="noopener">LINK DA LOJA DE APPS]</a></p>
+</aside>
+
+<p class="fc-cn-note"><small>O Búzio funciona sem internet por omissão e não tem anúncios, contas nem recolha de dados. A pesquisa na internet é opcional. A IA pode errar: confirme nas fontes o que for importante.</small></p>
+
+</div>
+</article>
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>

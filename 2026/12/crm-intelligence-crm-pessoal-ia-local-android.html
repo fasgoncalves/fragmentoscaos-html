@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRM Intelligence: um CRM pessoal em que a IA corre no telemóvel e cita as fontes</title>
+<meta name="description" content="CRM Intelligence: um CRM pessoal em que a IA corre no telemóvel e cita as fontes">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">CRM Intelligence: um CRM pessoal em que a IA corre no telemóvel e cita as fontes</h1>
+      <p class="meta">Publicado em 2026-12-13 21:19:19</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/crm-cena_c642d913.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news" data-fc-format="canonical" lang="pt-PT">
+<p class="fc-cn-kicker">Cr&#243;nica t&#233;cnica &#183; IA local &#183; Privacidade</p>
+<p class="fc-cn-dek"><strong>Contactos, emails, reuni&#245;es e lembretes num cofre cifrado no Android, ligados ao IMAP, ao CalDAV e ao Google sem servidor pelo meio, com um modelo de linguagem a correr no aparelho que resume rela&#231;&#245;es e responde a perguntas citando as fontes. E uma app que confere essas cita&#231;&#245;es antes de as mostrar.</strong></p>
+<div class="fc-cn-body">
+<p class="fc-cn-lede"><em>Um CRM costuma ser um servi&#231;o na nuvem, pensado para equipas de vendas, com contas, permiss&#245;es e um fornecedor a guardar a vida comercial de toda a gente. O CRM Intelligence parte do lado oposto: &#233; o CRM de uma s&#243; pessoa, vive inteiro no telem&#243;vel, l&#234; o email, a agenda e os contactos que j&#225; existem, e tem uma IA local que resume rela&#231;&#245;es e responde a perguntas citando as fontes. Esta cr&#243;nica conta como est&#225; constru&#237;do, que escolhas foram feitas e onde est&#227;o os limites.</em></p>
+
+<p>O texto segue o caminho dos dados: de onde v&#234;m (IMAP, CalDAV, Google, contactos do telem&#243;vel), onde ficam guardados (um cofre cifrado no aparelho), como se transformam em estado da rela&#231;&#227;o e prioridades, e como chegam ao modelo de linguagem que responde. Os nomes, empresas e endere&#231;os dos exemplos s&#227;o fict&#237;cios. As refer&#234;ncias t&#233;cnicas est&#227;o entre par&#234;nteses retos e reunidas no fim.</p>
+
+<!--more-->
+
+<aside class="fc-cn-cta fc-cn-cta--top" style="border:3px dashed #1A2F73;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p class="fc-cn-cta-title" style="margin:0 0 8px 0;"><strong>&#11015; Obter a app CRM Intelligence (Android 10 ou superior, processador de 64 bits)</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/" rel="noopener">[LINK DA LOJA DE APPS]</a></p>
+</aside>
+
+<section class="fc-cn-section">
+<h2>A mem&#243;ria das rela&#231;&#245;es anda espalhada</h2>
+
+<p>Quem trabalha por conta pr&#243;pria, ou numa empresa pequena, conhece o problema. A &#250;ltima proposta enviada &#224; Ana est&#225; no email, a reuni&#227;o com o fornecedor est&#225; na agenda, o telefone do contabilista est&#225; nos contactos, e a promessa de &#171;falamos depois do ver&#227;o&#187; est&#225; s&#243; na cabe&#231;a. Quando &#233; preciso saber em que ponto est&#225; uma rela&#231;&#227;o, junta-se tudo &#224; m&#227;o, e quase sempre tarde.</p>
+
+<p>Os CRM comerciais resolvem isto para equipas, e cobram o pre&#231;o habitual: uma conta, uma subscri&#231;&#227;o, e o hist&#243;rico de todas as conversas guardado nos servidores de outra empresa. Para uma pessoa s&#243;, &#233; demasiado e &#233; no s&#237;tio errado.</p>
+
+<p>O CRM Intelligence (que nasceu com o nome CRMdeBolso) faz o mesmo trabalho de outra forma. N&#227;o tem conta nem servidor. Liga-se diretamente &#224;s fontes que a pessoa j&#225; usa, guarda o hist&#243;rico cifrado no telem&#243;vel, e usa um modelo de linguagem que corre no pr&#243;prio aparelho, atrav&#233;s do LiteRT-LM da Google [1], para resumir e responder. N&#227;o h&#225; telemetria, e o modo offline total vem ligado de origem: enquanto n&#227;o for desligado, a app n&#227;o faz uma &#250;nica liga&#231;&#227;o &#224; rede.</p>
+
+<p>A interface tem quatro &#225;reas. <strong>Hoje</strong> mostra quem contactar, por ordem de prioridade e com o motivo escrito. <strong>Contactos</strong> tem a ficha de cada pessoa, a linha temporal de emails, reuni&#245;es, chamadas e notas, o estado da rela&#231;&#227;o e o resumo feito pela IA. <strong>Pesquisa</strong> procura em tudo e aceita perguntas em linguagem natural. <strong>Mais</strong> re&#250;ne contas, modelos, c&#243;pias, documenta&#231;&#227;o e a elimina&#231;&#227;o de dados. No telem&#243;vel h&#225; uma barra inferior; no tablet, uma barra lateral.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Arquitetura: o motor n&#227;o sabe que &#233; Android</h2>
+
+<p>A app est&#225; escrita em Kotlin com Jetpack Compose e Material 3. A decis&#227;o que mais pesou foi separar o motor da plataforma. Tudo o que &#233; regra de neg&#243;cio vive numa pasta <code>engine/</code> em Kotlin puro, sem uma &#250;nica importa&#231;&#227;o do Android: o modelo de dados, a cifra, a importa&#231;&#227;o de CSV e vCard, a dete&#231;&#227;o de duplicados, o estado da rela&#231;&#227;o, as prioridades, a pesquisa, os pedidos ao modelo e a leitura das respostas, as licen&#231;as e a exporta&#231;&#227;o. Isto permite testar o cora&#231;&#227;o da app numa JVM comum, sem emulador.</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;font-size:.88em;"><code>engine/  Kotlin puro (testado na JVM): modelo, cifra, importa&#231;&#227;o, duplicados,
+         estado e prioridades, pesquisa, pedidos ao modelo, licen&#231;as, exporta&#231;&#227;o
+mail/    cliente IMAP pr&#243;prio: sockets, TLS, an&#225;lise IMAP e MIME
+sync/    correio (IMAP s&#243; leitura), CalDAV, iCalendar, Gmail API e People API
+data/    cofre cifrado, Android Keystore, IA local, modelos, sincronizador, lembretes
+ui/      Compose: Hoje, Contactos, Pesquisa, Mais e ecr&#227;s secund&#225;rios</code></pre>
+
+<p>O cliente IMAP n&#227;o &#233; uma biblioteca de terceiros: &#233; o mesmo que a SofteLabs escreveu para o cliente de correio SoftCorreio, reaproveitado. O CalDAV usa o OkHttp. A IA usa a biblioteca <code>litertlm-android</code> 0.15.0. A lista de depend&#234;ncias &#233; curta de prop&#243;sito.</p>
+
+<figure class="fc-cn-figure" style="margin:24px 0;">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/crm-arquitetura_84a82710.jpg" alt="Diagrama: &#224; esquerda, as fontes de dados (servidor IMAP, CalDAV ou endere&#231;o iCal, Gmail API e People API do Google, contactos do telem&#243;vel, ficheiros CSV e vCard), todas com setas de leitura para o telem&#243;vel. Dentro do telem&#243;vel, o sincronizador associa as intera&#231;&#245;es aos contactos e grava-as no cofre cifrado (AES-256-GCM com HKDF, segredo no Android Keystore). Do cofre saem o estado da rela&#231;&#227;o e as prioridades da lista Hoje, a pesquisa BM25 com tesauro, e o modelo LiteRT-LM que resume e responde com fontes. &#192; direita, as sa&#237;das: c&#243;pia .slb cifrada e exporta&#231;&#227;o aberta em CSV, vCard e JSON. Uma faixa diz que n&#227;o h&#225; servidor SofteLabs, conta nem telemetria." width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption style="font-size:.85em;color:#56676d;margin-top:6px;">Por dentro do CRM Intelligence: as fontes s&#243; s&#227;o lidas, tudo &#233; guardado num cofre cifrado no telem&#243;vel, e a IA corre no pr&#243;prio aparelho.</figcaption>
+</figure>
+</section>
+
+<section class="fc-cn-section">
+<h2>De onde v&#234;m os dados</h2>
+
+<p>Um CRM vale o que vale o hist&#243;rico. Escrever tudo &#224; m&#227;o n&#227;o dura uma semana, por isso o CRM Intelligence vai buscar as intera&#231;&#245;es onde elas j&#225; est&#227;o, sempre em leitura.</p>
+
+<h3>Email por IMAP</h3>
+
+<p>O IMAP [2] &#233; o protocolo que quase todos os servidores de correio falam. A app abre as pastas com <code>EXAMINE</code> em vez de <code>SELECT</code>, o que garante ao n&#237;vel do protocolo que nada &#233; alterado, nem sequer a marca de &#171;lida&#187;. Na primeira sincroniza&#231;&#227;o pede as mensagens desde uma data (<code>UID SEARCH SINCE</code>), limitadas a um n&#250;mero m&#225;ximo; nas seguintes, s&#243; os identificadores acima do &#250;ltimo visto. Se o servidor mudar o <code>UIDVALIDITY</code>, a app recome&#231;a do zero, como o protocolo manda. De cada mensagem l&#234; no m&#225;ximo 128 KB com <code>BODY.PEEK</code>, corta cita&#231;&#245;es e assinaturas, e usa o <code>Message-ID</code> para n&#227;o guardar a mesma mensagem duas vezes.</p>
+
+<h3>Agenda por CalDAV ou por endere&#231;o iCal</h3>
+
+<p>Para calend&#225;rios, a app fala CalDAV [3]: descobre o utilizador e os calend&#225;rios com <code>PROPFIND</code> e pede os eventos de um intervalo com <code>REPORT</code>. Os eventos chegam em iCalendar [4], que a app interpreta incluindo fusos hor&#225;rios com nomes do Windows, dura&#231;&#245;es e participantes que n&#227;o recusaram o convite. Para quem usa o Google Calendar, h&#225; uma alternativa mais simples: o endere&#231;o secreto iCal que o pr&#243;prio Google disponibiliza [5], lido em cada sincroniza&#231;&#227;o, s&#243; por <code>https</code> e com um limite de 25 MB.</p>
+
+<h3>Contactos</h3>
+
+<p>Os contactos entram por quatro portas: ficheiros CSV, vCard [6] e a exporta&#231;&#227;o CSV do Google Contactos; os contactos do pr&#243;prio telem&#243;vel, incluindo os sincronizados de uma conta Google, com escolha da conta; e, desde a vers&#227;o 1.2.0, a People API do Google. Em todos os casos h&#225; uma pr&#233;-visualiza&#231;&#227;o antes de importar, e a dete&#231;&#227;o de duplicados prop&#245;e fus&#245;es em vez de as fazer sozinha.</p>
+
+<p>Depois, cada email e cada participante de reuni&#227;o &#233; ligado ao contacto certo pelo endere&#231;o de email. Os endere&#231;os da pr&#243;pria pessoa ficam de fora, para que ela n&#227;o apare&#231;a como contacto de si mesma. Quando a ficha de um contacto muda, as intera&#231;&#245;es voltam a ser associadas.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>O Google, sem servidor nosso pelo meio</h2>
+
+<p>A vers&#227;o 1.1.0 ligava-se ao Gmail por IMAP com uma palavra-passe de aplica&#231;&#227;o. Funciona para contas pessoais, mas o Google tem vindo a fechar essa porta: desde 14 de mar&#231;o de 2025, as contas Google Workspace exigem OAuth para que apps de terceiros acedam ao Gmail, ao Calendar e aos Contactos [7]. A vers&#227;o 1.2.0 acrescentou o in&#237;cio de sess&#227;o com Google. O dif&#237;cil n&#227;o foi o c&#243;digo. Foi encontrar uma forma de o fazer que n&#227;o precisasse de um servidor da SofteLabs nem de uma auditoria que n&#227;o faz sentido para uma app pessoal.</p>
+
+<p>O n&#243; est&#225; nos &#226;mbitos. Ler o email com a Gmail API exige o &#226;mbito <code>gmail.readonly</code>, que o Google classifica como <em>restrito</em> [8]. Para distribuir uma app com um &#226;mbito restrito, o Google exige verifica&#231;&#227;o e uma avalia&#231;&#227;o de seguran&#231;a anual feita por terceiros [9]. Um projeto que n&#227;o a fa&#231;a mostra o aviso de app n&#227;o verificada e fica limitado a 100 utilizadores novos no total [10].</p>
+
+<p>Para uma app que cada pessoa usa sozinha, a sa&#237;da foi inverter a l&#243;gica. Em vez de um projeto Google Cloud da SofteLabs partilhado por todos, <strong>cada pessoa cria o seu</strong>. &#201; gratuito, faz-se uma vez num computador e a app traz um guia passo a passo: ativar a Gmail API e a People API, configurar o ecr&#227; de consentimento, criar um cliente OAuth do tipo Android e publicar o projeto em produ&#231;&#227;o. O limite de 100 contas deixa de importar, porque o projeto s&#243; tem uma. O aviso de app n&#227;o verificada aparece, mas quem o v&#234; &#233; o pr&#243;prio autor do projeto.</p>
+
+<p>O pormenor mais elegante &#233; que a app n&#227;o tem identificador de cliente nem segredo no c&#243;digo. Usa o <code>AuthorizationClient</code> do Google Play services [11], e o Google reconhece a app pelo nome do pacote e pela impress&#227;o SHA-1 do certificado que assina o APK, os dois dados que a pessoa regista no seu cliente Android. A app tamb&#233;m n&#227;o guarda token de renova&#231;&#227;o: em cada sincroniza&#231;&#227;o pede um token de acesso novo, em sil&#234;ncio, e o Play services entrega-o enquanto a autoriza&#231;&#227;o se mantiver. H&#225; um aviso no guia: um projeto deixado em modo &#171;Teste&#187; v&#234; as autoriza&#231;&#245;es expirar ao fim de 7 dias [12]; publicado, deixa de ter esse prazo.</p>
+
+<p>Com o token, o Gmail &#233; lido pela API com a pesquisa <code>(in:inbox OR in:sent) after:&#8230;</code>, e cada mensagem &#233; pedida em formato <code>raw</code>, o que permite pass&#225;-la pelo mesmo leitor MIME do IMAP. A marca de onde parar &#233; a maior <code>internalDate</code> vista. Os contactos v&#234;m da People API [13] com <code>contacts.readonly</code>; os grupos criados pela pessoa passam a etiquetas. Os pedidos v&#227;o diretamente do telem&#243;vel para o Google.</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;display:block;overflow-x:auto;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Servi&#231;o</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Com in&#237;cio de sess&#227;o Google (1.2.0)</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Sem OAuth (alternativa)</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Gmail</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Gmail API, <code>gmail.readonly</code> (&#226;mbito restrito)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">IMAP com palavra-passe de aplica&#231;&#227;o</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Contactos</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">People API, <code>contacts.readonly</code> (&#226;mbito sens&#237;vel)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Contactos do telem&#243;vel (<code>READ_CONTACTS</code>)</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Calend&#225;rio</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">&#8212;</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Endere&#231;o secreto iCal, s&#243; leitura</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">O que fica guardado</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Nada: token novo em cada sincroniza&#231;&#227;o</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Palavra-passe ou endere&#231;o, cifrados no cofre</td></tr>
+</tbody>
+</table>
+
+<p>As alternativas sem OAuth continuam l&#225; para quem n&#227;o quiser criar um projeto: palavra-passe de aplica&#231;&#227;o para o Gmail, contactos do telem&#243;vel e o endere&#231;o secreto iCal para a agenda.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Estado da rela&#231;&#227;o: regras que se explicam</h2>
+
+<p>Seria tentador pedir &#224; IA que dissesse se uma rela&#231;&#227;o est&#225; &#171;em risco&#187;. A app n&#227;o o faz, e de prop&#243;sito. O estado de cada contacto vem de regras simples que se podem ler em voz alta, e o motivo aparece sempre escrito por baixo.</p>
+
+<p>A ideia central &#233; a <strong>cad&#234;ncia</strong>: a mediana dos intervalos, em dias, entre as &#250;ltimas intera&#231;&#245;es reais (at&#233; 11; as notas n&#227;o contam). Com menos de tr&#234;s, n&#227;o h&#225; cad&#234;ncia. Um contacto est&#225; <strong>ativo</strong> se o &#250;ltimo contacto foi h&#225; menos do dobro da cad&#234;ncia (com esse limite mantido entre 14 dias e o limite de inatividade), ou se tem uma reuni&#227;o marcada nos pr&#243;ximos 30 dias. Passa a <strong>inativo</strong> depois de 90 dias sem contacto (valor ajust&#225;vel). Entre os dois fica <strong>em risco</strong>. Sem cad&#234;ncia, o limite de ativo &#233; de 30 dias. O estado pode sempre ser fixado &#224; m&#227;o.</p>
+
+<p>Com um cliente com quem se fala a cada 10 dias, por exemplo, a app escreve algo como &#171;&#218;ltimo contacto h&#225; 25 dias; costumam falar a cada 10 dias (limite 20 dias)&#187;, e o contacto aparece em risco. Com outro com quem se fala duas vezes por ano, os mesmos 25 dias n&#227;o dizem nada, e a app n&#227;o o assinala.</p>
+
+<p>A lista de Hoje soma pontos por motivo, e mostra os motivos:</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;display:block;overflow-x:auto;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Motivo</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Pontos</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Lembrete para hoje ou em atraso</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">50 (+10 por cada outro)</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Email recebido sem resposta h&#225; 2 a 30 dias</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">40</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Rela&#231;&#227;o em risco</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">30 a 60, conforme o atraso</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Reuni&#227;o nas pr&#243;ximas 48 horas</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">25</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Cliente, ativo ou prospect que ficou inativo</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">20</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Reuni&#227;o da &#250;ltima semana sem seguimento registado</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">20</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Anivers&#225;rio nos pr&#243;ximos 7 dias</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">15</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Prospect sem contacto h&#225; mais de 14 dias</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">15</td></tr>
+</tbody>
+</table>
+
+<p>A IA entra depois, onde &#233; &#250;til: resume a rela&#231;&#227;o em quatro a seis linhas e sugere pr&#243;ximos passos, cada um com o porqu&#234;. O resumo marca como &#171;(estimativa)&#187; tudo o que for infer&#234;ncia e n&#227;o facto escrito, e quando a pessoa o corrige &#224; m&#227;o, a corre&#231;&#227;o &#233; dada ao modelo na vez seguinte, para ser respeitada.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>A IA que corre no bolso</h2>
+
+<p>O motor &#233; o LiteRT-LM [1], a biblioteca da Google para correr modelos de linguagem em telem&#243;veis. A app tem um cat&#225;logo de tr&#234;s modelos publicados pela comunidade LiteRT no Hugging Face, com o tamanho exato e o SHA-256 de cada ficheiro:</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;display:block;overflow-x:auto;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Modelo</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Ficheiro</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">RAM m&#237;nima / recomendada</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Para qu&#234;</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Gemma 4 E2B</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">2,6 GB</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">6 / 8 GB</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Recomendado: bom portugu&#234;s, resumos e respostas com fontes</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Gemma 4 E4B</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">3,7 GB</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">8 / 12 GB</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Melhor qualidade, mais lento; aparelhos topo de gama</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Qwen3 0.6B</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">0,6 GB</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">3 / 4 GB</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Pequeno e r&#225;pido, mas fraco em portugu&#234;s</td></tr>
+</tbody>
+</table>
+
+<p>Antes de descarregar, a app verifica o aparelho: processador ARM de 64 bits, mem&#243;ria RAM (com 10% de toler&#226;ncia), espa&#231;o livre e vers&#227;o do Android, e diz claramente se o modelo cabe, se fica no limite ou se n&#227;o cabe. A descarga &#233; pedida ao gestor de descargas do sistema e s&#243; &#233; aceite se o tamanho e o SHA-256 coincidirem. Quem n&#227;o quiser ligar a app &#224; rede pode importar o ficheiro do modelo a partir do armazenamento.</p>
+
+<p>Alguns pormenores de engenharia que n&#227;o se veem mas contam:</p>
+
+<ul>
+<li><strong>GPU primeiro, CPU como recurso.</strong> Se a placa gr&#225;fica falhar, o modelo &#233; aberto no processador. Se a janela de contexto pedida falhar, tenta-se a predefinida do modelo.</li>
+<li><strong>Prote&#231;&#227;o contra ciclos de falha.</strong> Antes de carregar um modelo, a app anota qual est&#225; a carregar. Se morrer a meio (por falta de mem&#243;ria, por exemplo), na abertura seguinte n&#227;o volta a tentar o mesmo, e a pessoa n&#227;o fica presa numa app que fecha ao abrir.</li>
+<li><strong>Uma s&#243; thread de infer&#234;ncia</strong>, temperatura 0,3 por omiss&#227;o, e nos modelos Qwen3 acrescenta-se <code>/no_think</code> para desligar o racioc&#237;nio longo, que num telem&#243;vel custa tempo e bateria.</li>
+<li><strong>Or&#231;amento de contexto em caracteres</strong>, &#224; raz&#227;o de cerca de 3 por token em portugu&#234;s e ingl&#234;s, reservando espa&#231;o para a resposta. As fontes s&#227;o cortadas para caber.</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Perguntas com fontes, e o que acontece &#224;s que n&#227;o as t&#234;m</h2>
+
+<p>&#171;O que ficou combinado com a Constru&#231;&#245;es Exemplo sobre o or&#231;amento?&#187; &#233; o tipo de pergunta para que a app foi feita. A t&#233;cnica tem nome, gera&#231;&#227;o aumentada por recupera&#231;&#227;o, ou RAG [14]: em vez de esperar que o modelo saiba, d&#225;-se-lhe o texto relevante dentro do pedido e pede-se-lhe que responda com base nele.</p>
+
+<figure class="fc-cn-figure" style="margin:24px 0;">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/crm-pergunta_41145ed8.jpg" alt="Diagrama em cinco passos: 1, a pergunta &#171;O que ficou combinado com a Constru&#231;&#245;es Exemplo sobre o or&#231;amento?&#187;; 2, expans&#227;o com o tesauro (proposta, cota&#231;&#227;o, pre&#231;o) e termos do modelo; 3, pesquisa BM25 que escolhe at&#233; 8 fontes numeradas; 4, o modelo local responde citando [1] e [3]; 5, a app confere cada frase: com fonte v&#225;lida fica ligada, cita&#231;&#227;o inexistente &#233; retirada, frase sem fonte &#233; marcada como estimativa." width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption style="font-size:.85em;color:#56676d;margin-top:6px;">O caminho de uma pergunta. Exemplo fict&#237;cio: nomes, datas e valores n&#227;o correspondem a dados reais nem a uma captura da app.</figcaption>
+</figure>
+
+<p>O percurso tem cinco passos. A pergunta &#233; expandida com sin&#243;nimos de um tesauro de CRM e, se houver modelo ativo, com termos que o pr&#243;prio modelo sugere. A pesquisa escolhe at&#233; oito intera&#231;&#245;es, notas, fichas ou resumos mais relevantes. Essas fontes s&#227;o numeradas de [1] a [n], cortadas para caber, e enviadas ao modelo com uma instru&#231;&#227;o de sistema curta:</p>
+
+<pre style="background:#f3f5f6;padding:12px 14px;border-radius:6px;overflow-x:auto;line-height:1.5;font-size:.88em;"><code>&#201;s o assistente de um CRM pessoal que corre s&#243; neste telem&#243;vel.
+Usa APENAS as fontes numeradas que te s&#227;o dadas. Depois de cada
+afirma&#231;&#227;o escreve o n&#250;mero da fonte entre par&#234;nteses retos, por
+exemplo [2]. Se as fontes n&#227;o chegam para responder, diz claramente
+que n&#227;o encontraste essa informa&#231;&#227;o. N&#227;o inventes nomes, datas nem valores.</code></pre>
+
+<p>A parte que distingue a app vem depois. Pedir cita&#231;&#245;es a um modelo n&#227;o garante que ele as d&#234;, nem que as d&#234; certas; &#233; um problema conhecido e estudado [15]. Por isso a resposta n&#227;o &#233; mostrada tal como chega. A app parte-a em frases e l&#234; as cita&#231;&#245;es de cada uma (aceita <code>[2]</code>, <code>[1, 3]</code> e <code>[2-4]</code>). Cada frase acaba numa de tr&#234;s situa&#231;&#245;es:</p>
+
+<ul>
+<li><strong>Cita fontes que existem</strong>: fica ligada a elas, e um toque abre o email ou a nota original.</li>
+<li><strong>Cita uma fonte que n&#227;o existe</strong> (um [9] quando s&#243; foram dadas cinco): a cita&#231;&#227;o &#233; retirada e assinalada.</li>
+<li><strong>Afirma algo sem citar nada</strong>: &#233; mostrada como <em>estimativa</em>, n&#227;o como facto. Frases curtas, t&#237;tulos e respostas do tipo &#171;n&#227;o encontrei essa informa&#231;&#227;o&#187; ficam de fora desta regra.</li>
+</ul>
+
+<blockquote class="fc-cn-pullquote" style="border-left:4px solid #b5862a;margin:1em 0;padding:.2em 1em;color:#56676d;font-style:italic;"><p>A app n&#227;o confia no modelo para se citar a si mesmo: confere cada frase, retira as cita&#231;&#245;es inventadas e marca como estimativa o que n&#227;o tem fonte.</p></blockquote>
+
+<p>Sem modelo instalado, a pergunta continua a funcionar: aparece s&#243; a lista de fontes, que &#233; muitas vezes o que se precisa.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Pesquisa sem&#226;ntica sem embeddings</h2>
+
+<p>A forma habitual de fazer pesquisa &#171;por significado&#187; &#233; calcular embeddings, vetores que representam o sentido de cada texto, e procurar os mais pr&#243;ximos. Exige um segundo modelo, mais mem&#243;ria, e um &#237;ndice que ningu&#233;m consegue ler. A app faz uma coisa mais modesta, que &#233; um desvio assumido: BM25 [16] sobre contactos, intera&#231;&#245;es e resumos, com tr&#234;s camadas de expans&#227;o.</p>
+
+<ul>
+<li><strong>Radicais.</strong> Uma radicaliza&#231;&#227;o leve em portugu&#234;s e ingl&#234;s, sem acentos, faz com que &#171;reuni&#245;es&#187; encontre &#171;reuni&#227;o&#187;.</li>
+<li><strong>Tesauro de CRM.</strong> Dezassete grupos bilingues de palavras que, num CRM, querem dizer o mesmo: or&#231;amento, proposta, cota&#231;&#227;o, pre&#231;o e <em>quote</em>; reuni&#227;o, encontro, <em>call</em> e videochamada; fatura, pagamento e recibo; e assim por diante. Valem 0,45 do peso de uma palavra escrita.</li>
+<li><strong>Termos do modelo.</strong> Com o modelo ativo, a pergunta &#233;-lhe mostrada e ele devolve palavras relacionadas, que valem 0,6.</li>
+</ul>
+
+<p>Os par&#226;metros do BM25 s&#227;o os cl&#225;ssicos (k1 = 1,2; b = 0,75), e as intera&#231;&#245;es recentes recebem um pequeno b&#243;nus, at&#233; 15%, que se desvanece ao longo de alguns meses. Na pesquisa normal, todas as palavras escritas t&#234;m de aparecer; no modo sem&#226;ntico, a pesquisa ordena em vez de filtrar. O resultado &#233; explic&#225;vel: a app sabe, e mostra, que palavras levaram cada resultado ao topo.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>O cofre: cifra, c&#243;pias e sa&#237;da aberta</h2>
+
+<p>Os dados n&#227;o ficam numa base SQLite nem no Room, que seriam a escolha habitual no Android. Ficam em dois ficheiros JSON cifrados, um com contactos, etiquetas, lembretes, resumos, contas e defini&#231;&#245;es, e outro s&#243; com o hist&#243;rico de intera&#231;&#245;es, que &#233; o que mais cresce. &#201; outro desvio assumido, partilhado com as restantes apps SofteLabs.</p>
+
+<p>A cifra &#233; AES-256-GCM [17], com uma chave pr&#243;pria para cada ficheiro derivada por HKDF-SHA256 [18] a partir de um segredo de 32 bytes. Esse segredo est&#225;, por sua vez, cifrado por uma chave AES do Android Keystore [19], que n&#227;o sai do hardware de seguran&#231;a do telem&#243;vel. A escrita &#233; at&#243;mica (ficheiro tempor&#225;rio e mudan&#231;a de nome), e as altera&#231;&#245;es s&#227;o agrupadas para n&#227;o reescrever o cofre a cada toque. Se a chave do Keystore desaparecer, por exemplo depois de uma reposi&#231;&#227;o do sistema, a app n&#227;o finge que est&#225; tudo bem: mostra um ecr&#227; para apagar e restaurar a partir de uma c&#243;pia.</p>
+
+<p>H&#225; duas formas de tirar os dados da app:</p>
+
+<ul>
+<li><strong>C&#243;pia <code>.slb</code></strong>, o formato comum das apps SofteLabs para passar tudo de um aparelho para outro: um ZIP cifrado com AES-256-GCM, com a chave derivada da palavra-passe por PBKDF2-HMAC-SHA256 [20] com 200 000 itera&#231;&#245;es, e um manifesto com o SHA-256 de cada parte, verificado antes de substituir seja o que for.</li>
+<li><strong>Exporta&#231;&#227;o aberta</strong>, um ZIP leg&#237;vel sem a app: <code>contactos.csv</code> e <code>contactos.vcf</code>, <code>interacoes.csv</code>, <code>lembretes.csv</code>, <code>etiquetas.csv</code>, <code>resumos_ia.csv</code>, <code>registo_processamento.csv</code>, <code>dados.json</code> sem segredos e um <code>LEIA-ME.txt</code>. Os dados s&#227;o da pessoa, e devem poder sair num formato que qualquer folha de c&#225;lculo abre.</li>
+</ul>
+
+<p>O resto da prote&#231;&#227;o segue o perfil das apps SofteLabs. O ecr&#227; est&#225; protegido contra capturas (<code>FLAG_SECURE</code> [21]) e a c&#243;pia de seguran&#231;a autom&#225;tica do Android est&#225; desligada. Tr&#225;fego em claro &#233; proibido. No telem&#243;vel, a app pede a biometria ou o c&#243;digo do aparelho s&#243; ao abrir, e n&#227;o volta a pedir quando regressa do segundo plano; no tablet, que costuma ficar em casa, n&#227;o tem bloqueio pr&#243;prio. H&#225; um registo de processamento, que nunca sai do aparelho, com cada opera&#231;&#227;o feita sobre os dados (sincroniza&#231;&#245;es, importa&#231;&#245;es, uso da IA com o modelo e o tempo que demorou, c&#243;pias, elimina&#231;&#245;es), e &#233; poss&#237;vel apagar dados por categoria ou tudo de uma vez.</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;display:block;overflow-x:auto;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Permiss&#227;o</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Para qu&#234;</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;"><code>INTERNET</code></td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">IMAP, CalDAV, Google e descarga de modelos, s&#243; com o modo offline desligado</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;"><code>READ_CONTACTS</code></td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Importar os contactos do telem&#243;vel, pedida s&#243; nessa altura</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;"><code>POST_NOTIFICATIONS</code></td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Lembretes</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;"><code>RECEIVE_BOOT_COMPLETED</code></td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Voltar a marcar os lembretes depois de reiniciar</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;"><code>USE_BIOMETRIC</code></td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Desbloqueio ao abrir, no telem&#243;vel</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="fc-cn-section">
+<h2>Licen&#231;a sem servidor</h2>
+
+<p>Uma app que n&#227;o fala com servidores tamb&#233;m n&#227;o pode validar licen&#231;as num servidor. A solu&#231;&#227;o &#233; a assinatura digital. Cada chave de licen&#231;a &#233; o texto <code>CRMB1|titular|email|tipo|expira|id</code>, codificado em base64url e seguido de uma assinatura ECDSA P-256 [22]. A app traz s&#243; a chave p&#250;blica e verifica a assinatura no aparelho, sem rede. A chave privada fica com quem emite as licen&#231;as, gerada por uma pequena ferramenta Java inclu&#237;da no projeto, e nunca entra na app.</p>
+
+<p>H&#225; uma avalia&#231;&#227;o de 30 dias a contar da cria&#231;&#227;o do perfil. Para dificultar o truque de recuar o rel&#243;gio do telem&#243;vel, a app guarda a maior data que j&#225; viu e usa essa. Quando a licen&#231;a expira, a app n&#227;o apaga nem esconde nada: fica em modo de leitura, com exporta&#231;&#227;o e elimina&#231;&#227;o dispon&#237;veis. Os dados continuam a ser da pessoa, com ou sem licen&#231;a.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Como foi testado, e o que falta testar</h2>
+
+<p>O projeto tem 32 testes que correm numa JVM. Vinte e sete cobrem o motor: cifra, c&#243;pias <code>.slb</code>, importa&#231;&#227;o de CSV, vCard e Google, contactos do aparelho, endere&#231;o iCal, duplicados, associa&#231;&#227;o, estado, prioridades, pesquisa, leitura das cita&#231;&#245;es, licen&#231;as, iCalendar, exporta&#231;&#227;o e verifica&#231;&#227;o de hardware. Tr&#234;s testam a Gmail API e a People API contra um servidor HTTP falso local, incluindo pagina&#231;&#227;o, r&#243;tulos, erro 401 e erro 403 com a API desativada. Dois correm contra servidores reais: o IMAP do SoftCorreio Server, com certificado fixado, e um servidor CalDAV Radicale. A app compila com <code>:app:assembleRelease</code>.</p>
+
+<p>Os pedidos e a leitura das respostas foram tamb&#233;m ensaiados com o motor real, o Gemma 4 E2B atrav&#233;s do <code>litertlm-jvm</code> num computador: o resumo saiu no formato pedido, as perguntas citaram as fontes certas, e uma pergunta sem resposta nas fontes devolveu &#171;N&#227;o encontrei essa informa&#231;&#227;o&#187;. Esse ensaio mostrou um defeito, que foi corrigido: o rascunho de email ignorava a &#250;ltima mensagem recebida, e o pedido passou a indic&#225;-la explicitamente.</p>
+
+<p>O que esta cr&#243;nica n&#227;o pode afirmar: a app ainda n&#227;o foi experimentada num telem&#243;vel real, e o in&#237;cio de sess&#227;o com Google n&#227;o foi ensaiado com uma conta Google verdadeira, s&#243; contra o servidor falso. N&#227;o h&#225;, por isso, n&#250;meros de velocidade no telem&#243;vel nem relatos de uso. A interface Compose foi verificada no c&#243;digo, n&#227;o num aparelho.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Limites, ditos &#224;s claras</h2>
+
+<ul>
+<li><strong>Sincroniza s&#243; com a app aberta</strong> (ao abrir e a pedido). N&#227;o h&#225; trabalho em segundo plano.</li>
+<li><strong>Os lembretes usam alarmes inexatos</strong> [23], que podem chegar uns minutos atrasados; a app n&#227;o pede a permiss&#227;o de alarmes exatos.</li>
+<li><strong>Eventos recorrentes</strong>: s&#243; a primeira ocorr&#234;ncia entra no hist&#243;rico.</li>
+<li><strong>O in&#237;cio de sess&#227;o Google exige o Google Play services</strong> e um projeto Google Cloud pr&#243;prio, com o aviso de app n&#227;o verificada. As contas Google Workspace podem ter apps n&#227;o verificadas bloqueadas pelo administrador.</li>
+<li><strong>A pesquisa sem&#226;ntica &#233; por palavras</strong>, com tesauro e ajuda do modelo. N&#227;o apanha todos os sentidos que um modelo de embeddings apanharia.</li>
+<li><strong>Um modelo pequeno erra</strong>, mesmo com fontes. As frases sem cita&#231;&#227;o s&#227;o marcadas como estimativa, mas uma cita&#231;&#227;o v&#225;lida n&#227;o garante que a frase diga exatamente o que a fonte diz.</li>
+<li><strong>S&#243; processadores ARM de 64 bits</strong>, e os modelos ocupam entre 0,6 e 3,7 GB.</li>
+<li><strong>N&#227;o testada num telem&#243;vel real</strong> nem com uma conta Google real. Ver a sec&#231;&#227;o anterior.</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Um CRM que cabe numa pessoa</h2>
+
+<p>No fim, o CRM Intelligence &#233; uma aposta numa escala pequena. Uma pessoa, um telem&#243;vel, as fontes que j&#225; existem e um modelo que l&#225; cabe. A IA n&#227;o decide nada sozinha: resume, sugere e responde, e a app confere o que ela diz antes de o mostrar. O resto s&#227;o regras que se explicam e dados que podem sair a qualquer momento num formato aberto. Para um CRM, que &#233; no fundo uma mem&#243;ria das rela&#231;&#245;es, parece o s&#237;tio certo para ela ficar.</p>
+
+<aside class="fc-cn-factbox" style="border-left:4px solid #b5862a;background:#f3f5f6;padding:12px 18px;margin:24px 0;">
+<h2 class="fc-cn-factbox-title">Ficha t&#233;cnica</h2>
+<dl style="margin:0;">
+<dt style="font-weight:700;margin-top:6px;">App</dt><dd style="margin:0;">CRM Intelligence 1.2.0 (antes CRMdeBolso), Android 10 (API 29) ou superior, s&#243; arm64-v8a; telem&#243;vel e tablet</dd>
+<dt style="font-weight:700;margin-top:6px;">Constru&#231;&#227;o</dt><dd style="margin:0;">Kotlin 2.0.21, Jetpack Compose (BOM 2025.04.01) e Material 3; Gradle 8.11.1, AGP 8.9.1, SDK 36</dd>
+<dt style="font-weight:700;margin-top:6px;">IA local</dt><dd style="margin:0;">LiteRT-LM 0.15.0; Gemma 4 E2B (recomendado), Gemma 4 E4B ou Qwen3 0.6B; GPU com recurso &#224; CPU</dd>
+<dt style="font-weight:700;margin-top:6px;">Fontes</dt><dd style="margin:0;">IMAP (s&#243; leitura), CalDAV, endere&#231;o iCal, Gmail API e People API (s&#243; leitura, projeto Google Cloud pr&#243;prio), contactos do telem&#243;vel, CSV e vCard</dd>
+<dt style="font-weight:700;margin-top:6px;">Pesquisa</dt><dd style="margin:0;">BM25 com radicais, tesauro bilingue de CRM e expans&#227;o pelo modelo; sem embeddings</dd>
+<dt style="font-weight:700;margin-top:6px;">Dados</dt><dd style="margin:0;">JSON cifrado (AES-256-GCM, HKDF-SHA256, segredo embrulhado no Android Keystore) em vez de SQLite/Room</dd>
+<dt style="font-weight:700;margin-top:6px;">C&#243;pias</dt><dd style="margin:0;">.slb (AES-256-GCM, PBKDF2 com 200 000 itera&#231;&#245;es) e exporta&#231;&#227;o aberta (CSV, vCard, JSON)</dd>
+<dt style="font-weight:700;margin-top:6px;">Licen&#231;a</dt><dd style="margin:0;">ECDSA P-256 verificada no aparelho; avalia&#231;&#227;o de 30 dias</dd>
+<dt style="font-weight:700;margin-top:6px;">Prote&#231;&#227;o</dt><dd style="margin:0;">FLAG_SECURE, allowBackup=false, sem tr&#225;fego em claro; biometria ao abrir no telem&#243;vel; modo offline total ligado de origem</dd>
+<dt style="font-weight:700;margin-top:6px;">Testes</dt><dd style="margin:0;">32 JVM: 27 do motor, 3 da API Google contra servidor falso, 2 contra IMAP e CalDAV reais</dd>
+</dl>
+</aside>
+</section>
+
+<section class="fc-cn-section fc-cn-refs">
+<h2>Refer&#234;ncias</h2>
+<ol>
+<li>Google AI Edge. <a href="https://ai.google.dev/edge/litert-lm/overview">LiteRT-LM: vis&#227;o geral</a>.</li>
+<li>IETF. <a href="https://www.rfc-editor.org/rfc/rfc9051">RFC 9051: Internet Message Access Protocol (IMAP) Version 4rev2</a>, 2021.</li>
+<li>IETF. <a href="https://www.rfc-editor.org/rfc/rfc4791">RFC 4791: Calendaring Extensions to WebDAV (CalDAV)</a>, 2007.</li>
+<li>IETF. <a href="https://www.rfc-editor.org/rfc/rfc5545">RFC 5545: Internet Calendaring and Scheduling Core Object Specification (iCalendar)</a>, 2009.</li>
+<li>Google. <a href="https://support.google.com/calendar/answer/37648">Partilhar o calend&#225;rio com outras pessoas</a> (endere&#231;o secreto em formato iCal).</li>
+<li>IETF. <a href="https://www.rfc-editor.org/rfc/rfc6350">RFC 6350: vCard Format Specification</a>, 2011.</li>
+<li>Google Workspace. <a href="https://support.google.com/a/answer/14114704">Transition from less secure apps to OAuth</a>.</li>
+<li>Google for Developers. <a href="https://developers.google.com/workspace/gmail/api/auth/scopes">Choose Gmail API scopes</a>.</li>
+<li>Google for Developers. <a href="https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification">Restricted scope verification</a>.</li>
+<li>Google Cloud. <a href="https://support.google.com/cloud/answer/7454865">Unverified apps</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/identity/authorization">Authorize access to Google user data</a> (AuthorizationClient).</li>
+<li>Google for Developers. <a href="https://developers.google.com/identity/protocols/oauth2#expiration">Using OAuth 2.0 to Access Google APIs: refresh token expiration</a>.</li>
+<li>Google for Developers. <a href="https://developers.google.com/people">People API</a>.</li>
+<li>P. Lewis et al. &#171;Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks&#187;. <a href="https://arxiv.org/abs/2005.11401">arXiv:2005.11401</a>, NeurIPS 2020.</li>
+<li>T. Gao et al. &#171;Enabling Large Language Models to Generate Text with Citations&#187;. <a href="https://arxiv.org/abs/2305.14627">arXiv:2305.14627</a>, EMNLP 2023.</li>
+<li>S. E. Robertson et al. &#171;Okapi at TREC-3&#187;. <a href="https://trec.nist.gov/pubs/trec3/papers/city.ps.gz">TREC-3</a>, 1994; S. Robertson e H. Zaragoza, &#171;The Probabilistic Relevance Framework: BM25 and Beyond&#187;, <a href="https://doi.org/10.1561/1500000019">Foundations and Trends in Information Retrieval</a>, 2009.</li>
+<li>NIST. <a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">SP 800-38D: Galois/Counter Mode (GCM) and GMAC</a>, 2007.</li>
+<li>IETF. <a href="https://www.rfc-editor.org/rfc/rfc5869">RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF)</a>, 2010.</li>
+<li>Android Developers. <a href="https://developer.android.com/privacy-and-security/keystore">Android Keystore system</a>.</li>
+<li>IETF. <a href="https://www.rfc-editor.org/rfc/rfc8018">RFC 8018: PKCS #5: Password-Based Cryptography Specification Version 2.1</a> (PBKDF2), 2017.</li>
+<li>Android Developers. <a href="https://developer.android.com/reference/android/view/WindowManager.LayoutParams#FLAG_SECURE">WindowManager.LayoutParams.FLAG_SECURE</a>.</li>
+<li>NIST. <a href="https://csrc.nist.gov/pubs/fips/186-5/final">FIPS 186-5: Digital Signature Standard</a> (ECDSA), 2023.</li>
+<li>Android Developers. <a href="https://developer.android.com/develop/background-work/services/alarms/schedule">Schedule alarms</a> (alarmes inexatos e exatos).</li>
+</ol>
+</section>
+
+<aside class="fc-cn-cta fc-cn-cta--bottom" style="border:3px dashed #1A2F73;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p class="fc-cn-cta-title" style="margin:0 0 8px 0;"><strong>&#11015; Obter a app CRM Intelligence</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/" rel="noopener">[LINK DA LOJA DE APPS]</a></p>
+</aside>
+
+<p class="fc-cn-note"><small>O CRM Intelligence n&#227;o tem an&#250;ncios, contas nem recolha de dados. O modo offline total vem ligado de origem; email, agenda, Google e descarga de modelos s&#243; funcionam depois de o desligar. A IA pode errar: confirme nas fontes o que for importante.</small></p>
+</div>
+</article>
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOS Guardian 1.0.3 — Engenharia de segurança pessoal, do sensor ao alerta SMS</title>
+<meta name="description" content="SOS Guardian 1.0.3 — Engenharia de segurança pessoal, do sensor ao alerta SMS">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">SOS Guardian 1.0.3 — Engenharia de segurança pessoal, do sensor ao alerta SMS</h1>
+      <p class="meta">Publicado em 2026-12-12 10:30:00</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/file_000000000a5c8210b9c2bb937b5f5b36_fe87617f.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news fc-chronic-news-canonical" itemscope itemtype="https://schema.org/TechArticle" style="box-sizing:border-box;max-width:900px;margin:0 auto;background:#101b25;color:#e1e8ed;padding:clamp(18px,4vw,42px);border:1px solid #314451;border-radius:14px;font:18px/1.78 Georgia,Times New Roman,serif;overflow-wrap:anywhere;">
+<header style="border-bottom:2px solid #bb9457;padding-bottom:20px;margin-bottom:24px;"><div style="color:#7ce1d7;font:700 12px/1.5 Arial,sans-serif;letter-spacing:2px;">FRAGMENTOS DO CAOS / SOFTELABS / ENGENHARIA</div><h1 itemprop="headline" style="color:#efd396;font-size:clamp(27px,5vw,43px);line-height:1.15;margin:15px 0;">SOS Guardian 1.0.3 — Engenharia de segurança pessoal, do sensor ao alerta SMS</h1><p itemprop="description" style="color:#b9d5df;font-size:1.08em;line-height:1.5;margin:12px 0;">Análise técnica da SOS Guardian da SofteLabs: deteção experimental de quedas, baliza Morse, BLE, QR médico e alertas SMS com validação, múltiplos destinatários e confirmação por segmento.</p><div style="font:13px/1.6 Arial,sans-serif;color:#a8bac7;"><span itemprop="author">Francisco Gonçalves · SofteLabs</span> | <time itemprop="datePublished" datetime="2026-12-10">10 Dezembro 2026</time> | Android 36</div></header>
+<div itemprop="articleBody"><p style="color:#e1e8ed;margin:0 0 16px;">Há situações em que um telemóvel deixa de ser apenas um instrumento de comunicação: pode tornar-se uma baliza, um sensor de impacto ou um canal de pedido de ajuda. A <strong>SOS Guardian</strong>, desenvolvida pela SofteLabs para Android, explora essa convergência numa arquitectura local, sem depender de um servidor de aplicação. A versão 1.0.3 concentra o esforço de engenharia na rastreabilidade dos alertas SMS: saber a quem se tentou enviar, o que o Android confirmou e aquilo que permanece desconhecido.</p>
+<aside style="border-left:4px solid #e9c57c;background:#252b2b;padding:15px 18px;margin:20px 0;color:#f0e5cc;"><strong>Princípio de projecto:</strong> um pedido submetido não é um envio confirmado; um envio confirmado não é uma entrega confirmada; uma entrega confirmada não prova que alguém leu ou vai responder.</aside>
+<h2 style="color:#e9c57c;font-family:Georgia,serif;line-height:1.25;margin:35px 0 14px;font-size:1.48em;border-bottom:1px solid #394955;padding-bottom:9px;">1. Uma plataforma local, quatro mecanismos complementares</h2>
+<p style="color:#e1e8ed;margin:0 0 16px;">O projecto reúne quatro funções: sinalização Morse por flash, som ou ecrã; deteção experimental de quedas por sensores inerciais; descoberta e publicidade Bluetooth Low Energy (BLE); e geração de um QR com informação médica voluntariamente introduzida. Os alertas SMS integram o detetor, com um circuito independente de teste manual. A aplicação não declara a permissão INTERNET; os SMS continuam a necessitar de um serviço móvel funcional.</p>
+<figure style="margin:22px 0 28px;background:#0b1b26;border:1px solid #354c5a;border-radius:13px;padding:clamp(12px,3vw,24px);"><div style="font:700 12px/1.5 Arial,sans-serif;letter-spacing:1.4px;color:#7ce1d7;margin-bottom:12px;">DIAGRAMA 01 / ARQUITECTURA FUNCIONAL</div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">MainActivity</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Painel · configuração · QR · teste SMS</span></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;"><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">ResidentService</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Serviço foreground · sensores · localização</span></div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Sinalização / BLE</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Morse por LED/som · descoberta local</span></div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">QR médico</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">ZXing · dados voluntários</span></div></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;"><div style="background:#16443f;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">SmsAlerts</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Teste e alerta automático</span></div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Armazenamento local</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Configuração · histórico</span></div></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Android telephony → rede móvel</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Contactos pessoais · sem backend SofteLabs</span></div><figcaption style="font:14px/1.6 Arial,sans-serif;color:#b6c6d1;margin-top:15px;border-top:1px solid #354c5a;padding-top:10px;">Vista lógica dos componentes; os módulos Morse e BLE podem ser executados pelo serviço residente. O ecrã intermitente depende da interface.</figcaption></figure>
+<div style="overflow-x:auto;margin:18px 0;"><table style="width:100%;border-collapse:collapse;font:14px/1.55 Arial,sans-serif;color:#dce7ed;"><thead><tr><th scope="col" style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#173647;color:#e9c57c;">Componente</th><th scope="col" style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#173647;color:#e9c57c;">Implementação</th></tr></thead><tbody><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Identificador / versão</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;"><code>pt.softelabs.sos</code> · 1.0.3 · versionCode 4</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Plataforma</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Java 17 · compile/target SDK 36 · min SDK 26</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Build</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Gradle 8.13 · Android Gradle Plugin 8.11.1</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">QR</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">ZXing Core 3.5.3</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Persistência</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">SharedPreferences privadas, sem cifragem adicional</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Rede</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Sem permissão INTERNET; SMS e BLE através das APIs Android</td></tr></tbody></table></div>
+<h2 style="color:#e9c57c;font-family:Georgia,serif;line-height:1.25;margin:35px 0 14px;font-size:1.48em;border-bottom:1px solid #394955;padding-bottom:9px;">2. Da aceleração à hipótese de queda</h2>
+<p style="color:#e1e8ed;margin:0 0 16px;">O <code>ResidentService</code> observa a magnitude da aceleração. Um impacto superior a 24,5 m/s² (aproximadamente 2,5 g) inicia uma janela de observação de 120 segundos. A fase seguinte exige que a magnitude se mantenha a menos de 0,5 m/s² de 9,81 m/s² e que a velocidade angular observada seja inferior a 0,2 rad/s durante 20 segundos. Cumpridas estas condições, abre-se uma janela de cancelamento de 30 segundos. O barómetro fornece contexto, mas não decide se houve queda.</p>
+<figure style="margin:22px 0 28px;background:#0b1b26;border:1px solid #354c5a;border-radius:13px;padding:clamp(12px,3vw,24px);"><div style="font:700 12px/1.5 Arial,sans-serif;letter-spacing:1.4px;color:#7ce1d7;margin-bottom:12px;">DIAGRAMA 02 / SEQUÊNCIA DE DETEÇÃO</div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">ARMADO</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Acelerómetro + giroscópio (quando disponível)</span></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Impacto > 24,5 m/s²</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Janela de observação: 120 s</span></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Imobilidade durante 20 s</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Aceleração próxima de 1 g e baixa rotação</span></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="background:#514126;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Possível queda</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">30 s para cancelar</span></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;"><div style="background:#16443f;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Estou bem</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Cancela antes do disparo</span></div><div style="background:#57333b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Tempo esgotado</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Alarme local + tentativa de SMS autorizado</span></div></div><figcaption style="font:14px/1.6 Arial,sans-serif;color:#b6c6d1;margin-top:15px;border-top:1px solid #354c5a;padding-top:10px;">Sequência simplificada do algoritmo residente. A ausência de imobilidade reinicia a sua contagem; a expiração da janela elimina o impacto pendente. Um SMS já submetido não pode ser recuperado pelo botão de cancelamento.</figcaption></figure>
+<p style="color:#e1e8ed;margin:0 0 16px;">Este mecanismo é determinístico e não utiliza aprendizagem automática. Pode falhar perante uma queda lenta, um telefone pousado longe do utilizador ou movimentos quotidianos que imitem a sequência. A revisão publicada na <em>Frontiers in Public Health</em> em 2022 identificou limitações relevantes nos testes de algoritmos de queda com smartphones [6]. Um estudo de 2025 reforça a necessidade de avaliar o desempenho em condições reais [7]. Nenhum destes trabalhos valida especificamente a SOS Guardian.</p>
+<h2 style="color:#e9c57c;font-family:Georgia,serif;line-height:1.25;margin:35px 0 14px;font-size:1.48em;border-bottom:1px solid #394955;padding-bottom:9px;">3. A evolução da versão 1.0.3: contactos e consentimento</h2>
+<p style="color:#e1e8ed;margin:0 0 16px;">A classe <code>PhoneNumbers</code> centraliza a normalização, elimina duplicados e impõe um máximo de dez destinatários distintos. O utilizador pode separar números por linhas, vírgulas ou ponto e vírgula. Os números nacionais de nove algarismos iniciados por 2 ou 9 são interpretados como portugueses; os prefixos 00 são convertidos em +. Os restantes números internacionais devem começar por + e cumprir a expressão estrutural utilizada no código.</p>
+<div style="overflow-x:auto;margin:18px 0;"><table style="width:100%;border-collapse:collapse;font:14px/1.55 Arial,sans-serif;color:#dce7ed;"><thead><tr><th scope="col" style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#173647;color:#e9c57c;">Entrada (exemplos)</th><th scope="col" style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#173647;color:#e9c57c;">Resultado</th></tr></thead><tbody><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">912345678</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">+351912345678</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">+351 912 345 678</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">+351912345678</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">00351912345678</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">+351912345678</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">912-345-678</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">+351912345678</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">91234</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Rejeitado; configuração anterior mantida</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Mesmo número repetido</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Um único destinatário</td></tr></tbody></table></div>
+<p style="color:#e1e8ed;margin:0 0 16px;">A regra adopta uma representação compatível com a numeração internacional E.164 [1], mas não consulta planos de numeração por país nem verifica se um destinatário existe ou aceita SMS. A configuração antiga, guardada em <code>phone</code>, continua a ser lida até ser efectuada uma gravação válida no novo campo <code>sms_contacts</code>. A autorização de envio automático é independente da confirmação do SMS de teste.</p>
+<h2 style="color:#e9c57c;font-family:Georgia,serif;line-height:1.25;margin:35px 0 14px;font-size:1.48em;border-bottom:1px solid #394955;padding-bottom:9px;">4. Uma única cadeia de envio SMS</h2>
+<p style="color:#e1e8ed;margin:0 0 16px;">O módulo <code>SmsAlerts</code> concentra a validação, a permissão SEND_SMS, a escolha da subscrição predefinida e a submissão para cada contacto. Se não existir um SIM predefinido válido, não há tentativa de envio. O código recorre a <code>createForSubscriptionId()</code> nas APIs recentes e ao método compatível nas antigas. O envio é feito pelo <code>SmsManager</code> [2], sem recorrer a um gateway remoto.</p>
+<figure style="margin:22px 0 28px;background:#0b1b26;border:1px solid #354c5a;border-radius:13px;padding:clamp(12px,3vw,24px);"><div style="font:700 12px/1.5 Arial,sans-serif;letter-spacing:1.4px;color:#7ce1d7;margin-bottom:12px;">DIAGRAMA 03 / PIPELINE SMS</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;"><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">MainActivity</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Teste explícito, sem GPS</span></div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">ResidentService</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Alerta automático autorizado</span></div></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="background:#16443f;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">SmsAlerts</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Contactos válidos · permissão · SIM predefinido</span></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">UUID + registo persistente</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Um por destinatário · estados por segmento</span></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">SmsManager</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">divideMessage → sendTextMessage / sendMultipartTextMessage</span></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;"><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">SMS_SENT</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Resultado de envio por segmento</span></div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">SMS_DELIVERED</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Relatório da rede por segmento</span></div></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">SmsResultReceiver</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Recetor não exportado · correlação UUID / segmento</span></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Histórico local</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Até 200 registos no total · consulta no painel</span></div><figcaption style="font:14px/1.6 Arial,sans-serif;color:#b6c6d1;margin-top:15px;border-top:1px solid #354c5a;padding-top:10px;">Cada destinatário recebe a sua própria tentativa. Os callbacks são independentes da interface e podem ser tratados por um novo processo, desde que o Android os entregue e o registo ainda exista.</figcaption></figure>
+<p style="color:#e1e8ed;margin:0 0 16px;">Antes da chamada à API, é persistido um registo com UUID, destinatário, instante, indicação de teste e dois vectores de estado, um para envio e outro para entrega. Para cada segmento são criados PendingIntents explícitos com identidade própria, dirigidos a <code>SmsResultReceiver</code>, que não é exportado no manifesto. A mutabilidade dos intents nas versões recentes permite receber os dados adicionais do relatório de estado.</p>
+<h2 style="color:#e9c57c;font-family:Georgia,serif;line-height:1.25;margin:35px 0 14px;font-size:1.48em;border-bottom:1px solid #394955;padding-bottom:9px;">5. Estados independentes: a diferença entre enviar e entregar</h2>
+<p style="color:#e1e8ed;margin:0 0 16px;">A aplicação interpreta o resultado de envio do Android e tenta descodificar os relatórios PDU da entrega com <code>SmsMessage</code> [3]. Apenas um relatório interpretável de sucesso é marcado como confirmado; os resultados inconclusivos permanecem por confirmar. Um callback positivo anterior não é substituído por um relatório posterior inconclusivo.</p>
+<figure style="margin:22px 0 28px;background:#0b1b26;border:1px solid #354c5a;border-radius:13px;padding:clamp(12px,3vw,24px);"><div style="font:700 12px/1.5 Arial,sans-serif;letter-spacing:1.4px;color:#7ce1d7;margin-bottom:12px;">DIAGRAMA 04 / MODELO DE ESTADOS E OBSERVABILIDADE</div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Pedido submetido</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Não equivale a confirmação</span></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;"><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Canal ENVIO</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Pendente → confirmado / erro</span></div><div style="background:#16443f;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Canal ENTREGA</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Pendente → confirmado / erro / inconclusivo</span></div></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="background:#153d4b;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Agregação por destinatário</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Segmentos confirmados · falhas · por confirmar</span></div><div aria-hidden="true" style="text-align:center;color:#78dcd1;font:700 22px/1.4 Arial,sans-serif;margin:3px 0;">↓</div><div style="background:#514126;border:1px solid #4a7888;border-radius:9px;padding:13px 10px;text-align:center;flex:1 1 155px;min-width:0;box-sizing:border-box;"><strong style="color:#e5f7f5;display:block;font:700 15px/1.35 Arial,sans-serif;">Sem confirmação de leitura</strong><span style="display:block;color:#b9d1da;font:13px/1.5 Arial,sans-serif;margin-top:5px;">Sem prova de resposta humana</span></div><figcaption style="font:14px/1.6 Arial,sans-serif;color:#b6c6d1;margin-top:15px;border-top:1px solid #354c5a;padding-top:10px;">Os dois canais não são uma máquina de estados linear: os callbacks podem chegar em momentos diferentes. Uma mensagem multipartes exige observação de todos os seus segmentos.</figcaption></figure>
+<p style="color:#e1e8ed;margin:0 0 16px;">O histórico conserva os 200 registos de destinatário mais recentes no total, e não 200 alertas completos nem 200 por contacto. Não há reenvio automático. Uma falha ou ausência de relatório não deve ser interpretada como prova de que o SMS não chegou. Em especial, a presença dos campos <code>pdu</code> e <code>format</code> e a interpretação dos códigos de estado carecem de ensaios com operadores e equipamentos reais.</p>
+<h2 style="color:#e9c57c;font-family:Georgia,serif;line-height:1.25;margin:35px 0 14px;font-size:1.48em;border-bottom:1px solid #394955;padding-bottom:9px;">6. Comunicação de proximidade, baliza e identificação médica</h2>
+<p style="color:#e1e8ed;margin:0 0 16px;">A baliza produz padrões Morse, com intervalos de dez segundos entre ciclos, por flash e/ou som; a modalidade de ecrã exige a interface activa. A função BLE anuncia um pequeno payload com identificador, estado, indicador de coordenadas válidas e latitude/longitude quando a partilha foi autorizada. A descoberta de pares usa as APIs BLE [8]; não constitui uma rede mesh, não encaminha mensagens e não assegura autenticação. O QR utiliza ZXing e pode incorporar dados médicos fornecidos pelo utilizador e a última posição, por opção.</p>
+<p style="color:#e1e8ed;margin:0 0 16px;">Estas funções são complementares, não canais redundantes garantidos. O BLE está sujeito ao alcance físico, permissões e hardware; o QR necessita de leitura presencial; a baliza depende da bateria e da possibilidade de ser percebida. Os dados BLE e QR não são cifrados. A última localização pode estar desactualizada: o alerta residente inclui idade e precisão quando disponíveis.</p>
+<h2 style="color:#e9c57c;font-family:Georgia,serif;line-height:1.25;margin:35px 0 14px;font-size:1.48em;border-bottom:1px solid #394955;padding-bottom:9px;">7. Segurança, autonomia e limites operacionais</h2>
+<p style="color:#e1e8ed;margin:0 0 16px;">A execução residente é iniciada pelo utilizador e mantém uma notificação com acções de cancelamento e paragem. Utiliza um wake lock parcial e declara os tipos foreground <code>specialUse</code> e <code>location</code> nas versões aplicáveis. A documentação Android descreve requisitos de permissões e restrições ao início destes serviços [4, 5]. Um serviço foreground não é imortal: a paragem pelo utilizador, restrições do fabricante, falta de memória ou bateria podem interrompê-lo. O serviço não reinicia automaticamente.</p>
+<p style="color:#e1e8ed;margin:0 0 16px;">Os dados são mantidos localmente em SharedPreferences privadas, sem cifragem própria; o manifesto desactiva o backup da aplicação. SMS não oferece confidencialidade ponta a ponta. A localização, números e dados médicos requerem consentimento e minimização. Para distribuição pela Google Play, a permissão SEND_SMS está sujeita a política específica e eventual avaliação de elegibilidade [9]; a existência da funcionalidade não significa aprovação da loja.</p>
+<h2 style="color:#e9c57c;font-family:Georgia,serif;line-height:1.25;margin:35px 0 14px;font-size:1.48em;border-bottom:1px solid #394955;padding-bottom:9px;">8. Verificação de engenharia e próximos passos</h2>
+<p style="color:#e1e8ed;margin:0 0 16px;">O teste Java de normalização incluído no projecto foi executado novamente durante a preparação deste artigo: <strong>18 verificações passaram</strong>. Trata-se de validação unitária de entradas, não de testes de integração Android, de desempenho dos sensores ou de entrega SMS. O APK não foi compilado nem ensaiado neste ambiente.</p>
+<div style="overflow-x:auto;margin:18px 0;"><table style="width:100%;border-collapse:collapse;font:14px/1.55 Arial,sans-serif;color:#dce7ed;"><thead><tr><th scope="col" style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#173647;color:#e9c57c;">Cenário a ensaiar</th><th scope="col" style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#173647;color:#e9c57c;">Critério de aceitação proposto</th></tr></thead><tbody><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Actualização 1.0.2 → 1.0.3</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Contactos e consentimento preservados; assinatura original</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">SMS de teste a contactos consentidos</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Mensagem identificada como teste, sem coordenadas</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Dual SIM / sem SIM predefinido</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Subscrição correcta ou erro explícito, sem envio indevido</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Sem rede / permissão recusada</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Sem confirmação fictícia; falha ou estado pendente visível</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Mensagem multipartes / relatório tardio</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Estados por segmento correctos, sem confundir envio e entrega</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Ecrã bloqueado / cancelamento</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Notificação operacional; cancelamento antes de disparo impede alerta</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">GPS indisponível / antigo</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Ausência ou antiguidade de localização identificada</td></tr><tr><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">BLE e QR em dois equipamentos</td><td style="border:1px solid #354c5a;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;background:#10232f;">Leitura e opções de partilha coerentes com consentimento</td></tr></tbody></table></div>
+<p style="color:#e1e8ed;margin:0 0 16px;">Como roteiro, propõe-se medir falsos positivos e falsos negativos, consumo energético, latência dos callbacks e comportamento por fabricante e operador; rever a retenção de dados e a política de recuperação após interrupções; e melhorar a interpretação dos relatórios. Estes objectivos não são funcionalidades implementadas nem resultados comprovados.</p>
+<h2 style="color:#e9c57c;font-family:Georgia,serif;line-height:1.25;margin:35px 0 14px;font-size:1.48em;border-bottom:1px solid #394955;padding-bottom:9px;">Conclusão — A engenharia da incerteza</h2>
+<p style="color:#e1e8ed;margin:0 0 16px;">A evolução mais importante desta versão não consiste simplesmente em enviar mais SMS. Consiste em transformar uma tentativa opaca num processo observável, com estados independentes e limites explícitos. Na engenharia de segurança pessoal, saber o que o sistema não conseguiu confirmar é tão importante como saber aquilo que conseguiu executar. A ambição da SOS Guardian é tornar o smartphone num instrumento complementar de auxílio, sem confundir essa ambição com uma garantia de socorro.</p>
+<aside class="fc-chronic-news-editorial" style="border-left:4px solid #e9c57c;background:#202b31;padding:18px;margin:28px 0;"><h2 style="color:#e9c57c;font-size:1.25em;margin:0 0 9px;">Nota editorial</h2><p style="color:#e1e8ed;margin:0 0 16px;">Artigo técnico elaborado a partir do código-fonte e manuais da SOS Guardian 1.0.3, disponibilizados pela SofteLabs, e das referências externas identificadas abaixo. A aplicação é um protótipo experimental, não certificado como equipamento de emergência ou dispositivo médico. Não deve ser utilizada como único meio de socorro e não substitui o 112. Os ensaios devem ser efectuados em condições controladas com contactos consentidos, nunca através de chamadas ou SMS de teste para o 112. A validação unitária não constitui validação clínica ou operacional.</p></aside>
+<h2 style="color:#e9c57c;font-family:Georgia,serif;line-height:1.25;margin:35px 0 14px;font-size:1.48em;border-bottom:1px solid #394955;padding-bottom:9px;">Referências internacionais</h2>
+<ol style="padding-left:24px;color:#dbe5ea;"><li style="margin-bottom:13px;"><a style="color:#7ce1d7;text-decoration:underline;overflow-wrap:anywhere;" href="https://www.itu.int/rec/T-REC-E.164-202602-I/en" rel="noopener noreferrer">ITU-T, Recommendation E.164 (02/2026) — The international public telecommunication numbering plan</a><span style="display:block;color:#b9c9d2;font-size:0.91em;">Estrutura de numeração internacional; não valida a existência de um assinante.</span></li><li style="margin-bottom:13px;"><a style="color:#7ce1d7;text-decoration:underline;overflow-wrap:anywhere;" href="https://developer.android.com/reference/android/telephony/SmsManager" rel="noopener noreferrer">Android Developers — SmsManager</a><span style="display:block;color:#b9c9d2;font-size:0.91em;">Subscrições, segmentação e callbacks de envio e entrega.</span></li><li style="margin-bottom:13px;"><a style="color:#7ce1d7;text-decoration:underline;overflow-wrap:anywhere;" href="https://developer.android.com/reference/android/telephony/SmsMessage" rel="noopener noreferrer">Android Developers — SmsMessage</a><span style="display:block;color:#b9c9d2;font-size:0.91em;">Interpretação de PDU e relatórios de estado.</span></li><li style="margin-bottom:13px;"><a style="color:#7ce1d7;text-decoration:underline;overflow-wrap:anywhere;" href="https://developer.android.com/develop/background-work/services/fgs/service-types" rel="noopener noreferrer">Android Developers — Foreground service types</a><span style="display:block;color:#b9c9d2;font-size:0.91em;">Tipos de serviço e requisitos de permissões.</span></li><li style="margin-bottom:13px;"><a style="color:#7ce1d7;text-decoration:underline;overflow-wrap:anywhere;" href="https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start" rel="noopener noreferrer">Android Developers — Restrictions on starting a foreground service from the background</a><span style="display:block;color:#b9c9d2;font-size:0.91em;">Restrições de execução em segundo plano.</span></li><li style="margin-bottom:13px;"><a style="color:#7ce1d7;text-decoration:underline;overflow-wrap:anywhere;" href="https://doi.org/10.3389/fpubh.2022.996021" rel="noopener noreferrer">Frontiers in Public Health (2022) — Fall detection using accelerometer-based smartphones: Where do we go from here?</a><span style="display:block;color:#b9c9d2;font-size:0.91em;">Revisão sistemática de 15 estudos; limitações da validação experimental e risco de viés.</span></li><li style="margin-bottom:13px;"><a style="color:#7ce1d7;text-decoration:underline;overflow-wrap:anywhere;" href="https://doi.org/10.3390/s25175249" rel="noopener noreferrer">Sensors (2025) — Enhancing Real-World Fall Detection Using Commodity Devices: A Systematic Study</a><span style="display:block;color:#b9c9d2;font-size:0.91em;">Diferenças entre resultados de laboratório e funcionamento em contexto real.</span></li><li style="margin-bottom:13px;"><a style="color:#7ce1d7;text-decoration:underline;overflow-wrap:anywhere;" href="https://developer.android.com/develop/connectivity/bluetooth/ble/find-ble-devices" rel="noopener noreferrer">Android Developers — Find BLE devices</a><span style="display:block;color:#b9c9d2;font-size:0.91em;">Descoberta de dispositivos BLE.</span></li><li style="margin-bottom:13px;"><a style="color:#7ce1d7;text-decoration:underline;overflow-wrap:anywhere;" href="https://support.google.com/googleplay/android-developer/answer/16558241?hl=en" rel="noopener noreferrer">Google Play — Permissions and APIs that Access Sensitive Information</a><span style="display:block;color:#b9c9d2;font-size:0.91em;">Requisitos específicos para distribuição de aplicações com permissões SMS.</span></li></ol>
+<p style="color:#e1e8ed;margin:0 0 16px;"><strong style="color:#e9c57c;">Fonte primária:</strong> SOS_Guardian_Android36_SofteLabs_v1.0.3.zip — código Java, manifesto, configuração Gradle, manuais PT/EN e testes.</p>
+<p style="color:#e9c57c;font-style:italic;border-top:1px solid #394955;padding-top:15px;margin-top:25px;">Francisco Gonçalves · SofteLabs<br>Fragmentos do Caos · 10 de Dezembro de 2026</p></div></article>
+
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
