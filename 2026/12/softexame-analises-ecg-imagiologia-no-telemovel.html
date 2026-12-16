@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoftExame: análises, ECG e relatórios de imagiologia lidos no telemóvel, com regras e fontes</title>
+<meta name="description" content="SoftExame: análises, ECG e relatórios de imagiologia lidos no telemóvel, com regras e fontes">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">SoftExame: análises, ECG e relatórios de imagiologia lidos no telemóvel, com regras e fontes</h1>
+      <p class="meta">Publicado em 2026-12-14 21:37:46</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/softexame-cena_ae34dd96.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news" data-fc-format="canonical" lang="pt-PT">
+<p class="fc-cn-kicker">Cr&#243;nica t&#233;cnica &#183; Sa&#250;de digital &#183; Privacidade</p>
+<p class="fc-cn-dek"><strong>Uma app Android que interpreta an&#225;lises cl&#237;nicas, eletrocardiogramas e relat&#243;rios de ecografia, ecocardiograma, radiografia e eco-Doppler sem internet, com regras escritas, 81 refer&#234;ncias e um laudo que o profissional aceita ou rejeita achado a achado. E que diz, &#224;s claras, o que n&#227;o faz.</strong></p>
+<div class="fc-cn-body">
+<p class="fc-cn-lede"><em>Os resultados de sa&#250;de chegam quase sempre como PDF: an&#225;lises do laborat&#243;rio, um ECG impresso pelo aparelho, o relat&#243;rio de uma ecografia. L&#234;-los em conjunto, cruzar a creatinina com o tamanho dos rins ou o PSA com o volume da pr&#243;stata, e saber porque &#233; que um valor merece aten&#231;&#227;o, d&#225; trabalho. O SoftExame faz essa primeira leitura no pr&#243;prio telem&#243;vel, sem internet, com regras escritas e fontes publicadas, e deixa a decis&#227;o a quem a deve tomar. Esta cr&#243;nica conta como est&#225; constru&#237;do, onde est&#225; a fronteira entre o que a app sabe fazer e o que n&#227;o deve prometer, e como foi verificado.</em></p>
+
+<p>O texto segue o caminho de um exame: como entra na app, como &#233; lido, que regras se aplicam, como se transforma num laudo e onde fica guardado. Todos os valores e relat&#243;rios dos exemplos s&#227;o fict&#237;cios. As refer&#234;ncias t&#233;cnicas est&#227;o entre par&#234;nteses retos e reunidas no fim.</p>
+
+<!--more-->
+
+<aside class="fc-cn-cta fc-cn-cta--top" style="border:3px dashed #0b2a3a;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p class="fc-cn-cta-title" style="margin:0 0 8px 0;"><strong>&#11015; Obter a app SoftExame (Android 10 ou superior, processador de 64 bits)</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/" rel="noopener">[LINK DA LOJA DE APPS]</a></p>
+</aside>
+
+<aside class="fc-cn-warning" style="border-left:4px solid #d1495b;background:#fdf0f2;padding:12px 18px;margin:24px 0;">
+<p style="margin:0;"><strong>Aviso.</strong> O SoftExame &#233; software de apoio &#224; decis&#227;o. N&#227;o &#233; um dispositivo m&#233;dico certificado (sem marca&#231;&#227;o CE ao abrigo do Regulamento (UE) 2017/745 [1], sem FDA nem ANVISA) e n&#227;o foi validado clinicamente. Todo o laudo exige revis&#227;o por um profissional de sa&#250;de.</p>
+</aside>
+
+<section class="fc-cn-section">
+<h2>Um exame &#233; um documento, n&#227;o um n&#250;mero solto</h2>
+
+<p>Quem j&#225; pediu uma segunda leitura de um exame sabe que o valor sozinho diz pouco. Uma hemoglobina de 10,9 g/dL significa coisas diferentes numa gr&#225;vida, num homem de 70 anos e numa crian&#231;a. Um QTc de 455 ms &#233; normal numa mulher e prolongado num homem. Uma pr&#243;stata de 42 mL n&#227;o preocupa por si, mas com um PSA de 6,3 ng/mL d&#225; uma densidade de PSA que j&#225; pede outra conversa. A informa&#231;&#227;o &#250;til est&#225; nas combina&#231;&#245;es, e as combina&#231;&#245;es est&#227;o espalhadas por pap&#233;is diferentes.</p>
+
+<p>As especifica&#231;&#245;es de onde a app partiu descreviam um sistema cl&#237;nico completo, com servidor, contas, liga&#231;&#227;o ao laborat&#243;rio e modelos de intelig&#234;ncia artificial a ler imagens. O SoftExame implementa a primeira fase dessas especifica&#231;&#245;es (an&#225;lises cl&#237;nicas e ECG) e, desde a vers&#227;o 1.1.0, a parte da fase seguinte que &#233; poss&#237;vel fazer com honestidade sem modelos de imagem validados: ecografia, ecocardiograma, radiografia e, desde a 1.2.0, eco-Doppler, todos <em>a partir do relat&#243;rio escrito</em>. A vers&#227;o descrita aqui &#233; a 1.2.2.</p>
+
+<p>Tudo acontece no aparelho. A app n&#227;o tem a permiss&#227;o de acesso &#224; internet, n&#227;o tem conta, n&#227;o envia nada a lado nenhum. A interface tem quatro &#225;reas: <strong>Doentes</strong>, <strong>Exames</strong>, <strong>Alertas</strong> (exames cr&#237;ticos ou urgentes por assinar) e <strong>Mais</strong> (fontes, documenta&#231;&#227;o, c&#243;pia de seguran&#231;a, apagar dados). No telem&#243;vel aparece com barra inferior, no tablet com uma barra lateral.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Arquitetura: um motor que n&#227;o sabe que &#233; Android</h2>
+
+<figure class="fc-cn-figure" style="margin:24px 0;">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/softexame-arquitetura_38b738e3.jpg" alt="Diagrama da arquitetura do SoftExame. &#192; esquerda, as entradas: an&#225;lises (PDF, foto com OCR, FHIR R4, HL7 v2, texto, manual), ECG (CSV, WFDB, PDF, foto de papel ou monitor), imagiologia (relat&#243;rio em texto ou PDF de ecografia, eco-Doppler e radiografia) e imagens (JPEG, PNG, PDF, DICOM, guardadas e mostradas). Todas passam por um passo de leitura e confer&#234;ncia, em que o profissional v&#234; e corrige cada valor antes de gravar. Da&#237; seguem para tr&#234;s motores em Kotlin puro: regras-lab, ecg e regras-imagem, com um question&#225;rio adaptativo de no m&#225;ximo 8 perguntas. Os motores produzem achados com c&#243;digo, urg&#234;ncia, confian&#231;a, porqu&#234; e fontes, que o profissional aceita, rejeita ou edita, e que formam o laudo (rascunho, revisto, assinado; revis&#245;es; segunda opini&#227;o &#224;s cegas; PDF e FHIR). Uma caixa tracejada mostra a IA local opcional, que s&#243; redige texto e &#233; conferida. Em baixo, uma faixa descreve o cofre: JSON cifrado com AES-256-GCM e chave no Keystore, anexos com SHA-256, auditoria encadeada, c&#243;pia .slb com palavra-passe, sem permiss&#227;o de internet, FLAG_SECURE, sem contas nem nuvem." width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption style="font-size:.85em;color:#56676d;margin-top:6px;">Do ficheiro ao laudo: entradas, confer&#234;ncia humana, motores determin&#237;sticos, achados com fonte e laudo. A IA local fica ao lado, n&#227;o no meio.</figcaption>
+</figure>
+
+<p>O projeto est&#225; dividido em quatro camadas. A camada <code>engine/</code> tem o modelo de dados, o cat&#225;logo de analitos, as regras de interpreta&#231;&#227;o, o question&#225;rio, a leitura de FHIR, HL7 e texto, os laudos, a segunda opini&#227;o, a pesquisa com fontes, a imagiologia, o leitor de DICOM e a cifra. A camada <code>ecg/</code> tem os leitores de sinal, os filtros, a dete&#231;&#227;o de QRS, a an&#225;lise e a digitaliza&#231;&#227;o de fotografias. Ambas s&#227;o <strong>Kotlin puro</strong>: n&#227;o importam nada do Android, e por isso s&#227;o testadas numa JVM comum, com entradas e sa&#237;das fixas. A camada <code>data/</code> liga esse motor ao telem&#243;vel (cofre cifrado, Keystore, leitura de PDF, OCR, exporta&#231;&#227;o, IA local), e a <code>ui/</code> &#233; Jetpack Compose com Material 3.</p>
+
+<p>Esta separa&#231;&#227;o &#233; a decis&#227;o mais importante do projeto. Uma regra cl&#237;nica numa app tem de dar sempre a mesma resposta para a mesma entrada, e tem de se poder mostrar porqu&#234;. Com o motor isolado, cada regra &#233; uma fun&#231;&#227;o pura, e os testes comparam resultados exatos.</p>
+
+<aside class="fc-cn-factbox" style="border-left:4px solid #b5862a;background:#f3f5f6;padding:12px 18px;margin:24px 0;">
+<h2 class="fc-cn-factbox-title">Ficha t&#233;cnica</h2>
+<dl style="margin:0;">
+<dt style="font-weight:700;margin-top:6px;">App</dt><dd style="margin:0;">SoftExame 1.2.2, Android 10 (API 29) ou superior, s&#243; arm64-v8a; telem&#243;vel e tablet; portugu&#234;s e ingl&#234;s</dd>
+<dt style="font-weight:700;margin-top:6px;">Constru&#231;&#227;o</dt><dd style="margin:0;">Kotlin 2.0.21, Jetpack Compose (BOM 2025.04.01) e Material 3; Gradle 8.11.1, AGP 8.9.1, SDK 36</dd>
+<dt style="font-weight:700;margin-top:6px;">An&#225;lises</dt><dd style="margin:0;">58 analitos com c&#243;digo LOINC; PDF, foto (OCR ML Kit no aparelho), FHIR R4, HL7 v2, texto e manual</dd>
+<dt style="font-weight:700;margin-top:6px;">ECG</dt><dd style="margin:0;">CSV/TXT, WFDB (.hea + .dat), PDF e foto; Pan&#8211;Tompkins, batimento mediano, QTc por 4 f&#243;rmulas, FA, ST</dd>
+<dt style="font-weight:700;margin-top:6px;">Imagiologia</dt><dd style="margin:0;">ecografias, ecocardiograma, radiografia e eco-Doppler a partir do relat&#243;rio; 31 medidas e 26 fam&#237;lias de achados (mais 8 do Doppler)</dd>
+<dt style="font-weight:700;margin-top:6px;">Fontes</dt><dd style="margin:0;">81 refer&#234;ncias bibliogr&#225;ficas; cada achado indica as suas</dd>
+<dt style="font-weight:700;margin-top:6px;">IA local</dt><dd style="margin:0;">opcional, LiteRT-LM 0.15.0 com Gemma 4 ou Qwen3 importados de ficheiro; s&#243; redige texto</dd>
+<dt style="font-weight:700;margin-top:6px;">Dados</dt><dd style="margin:0;">JSON cifrado (AES-256-GCM, chave derivada por HKDF de um segredo no Android Keystore) em vez de SQLite/Room</dd>
+<dt style="font-weight:700;margin-top:6px;">Permiss&#245;es</dt><dd style="margin:0;">s&#243; USE_BIOMETRIC; sem INTERNET nem CAMERA (a c&#226;mara &#233; a app do sistema)</dd>
+<dt style="font-weight:700;margin-top:6px;">Testes</dt><dd style="margin:0;">76 testes JVM; dete&#231;&#227;o de QRS verificada em 7 registos MIT-BIH</dd>
+</dl>
+</aside>
+</section>
+
+<section class="fc-cn-section">
+<h2>An&#225;lises: o intervalo do laborat&#243;rio vem primeiro</h2>
+
+<p>As an&#225;lises entram por PDF (a app l&#234; a camada de texto), por fotografia (OCR do ML Kit [4], com o modelo inclu&#237;do na app, sem rede), por ficheiro FHIR R4 [3] ou HL7 v2, por texto colado ou &#224; m&#227;o. O texto &#233; lido com express&#245;es que conhecem os v&#237;cios dos relat&#243;rios portugueses e brasileiros: milhares com ponto, intervalos &#171;a&#8211;b&#187; ou &#171;&lt; x&#187;, unidades como 10^9/L. No OCR, as linhas s&#227;o reconstru&#237;das pela posi&#231;&#227;o vertical das palavras, porque as colunas de uma tabela fotografada raramente saem alinhadas. Se o mesmo analito aparece impresso duas vezes (em unidades diferentes, por exemplo), fica o primeiro que se consegue converter.</p>
+
+<p>Nada &#233; gravado diretamente. Tudo passa por um ecr&#227; de confer&#234;ncia, edit&#225;vel, onde o profissional v&#234; o que a app leu e corrige o que for preciso. Esta regra repete-se em todos os tipos de exame, e &#233; a primeira barreira contra o erro mais comum destas ferramentas: interpretar bem um valor que foi mal lido.</p>
+
+<p>O cat&#225;logo tem 58 analitos, cada um com c&#243;digo LOINC [2], sin&#243;nimos em portugu&#234;s europeu, portugu&#234;s do Brasil e ingl&#234;s, unidade can&#243;nica e convers&#245;es (mg/dL para mmol/L, HbA1c em % e mmol/mol, U/L para &#181;kat/L, contagens). A ordem de prioridade dos intervalos de refer&#234;ncia &#233; clara: <strong>o intervalo impresso pelo laborat&#243;rio prevalece</strong>; s&#243; na falta dele se usa um intervalo gen&#233;rico de adulto por sexo. Abaixo dos 18 anos, sem intervalo do laborat&#243;rio, s&#243; a hemoglobina tem faixas et&#225;rias (OMS 2024), e a app diz isso em vez de aplicar limites de adulto a uma crian&#231;a. A gravidez, o jejum e a idade mudam limites: os D-d&#237;meros, por exemplo, usam o limite ajustado &#224; idade depois dos 50 anos.</p>
+
+<p>Por cima dos valores isolados correm as regras de painel, cada uma com c&#243;digo e fonte: a taxa de filtra&#231;&#227;o glomerular pela equa&#231;&#227;o CKD-EPI 2021, sem ra&#231;a [6], com as categorias KDIGO; anemias micro, macro e normoc&#237;ticas; diabetes e pr&#233;-diabetes pela ADA 2025; padr&#245;es tiroideus e a interfer&#234;ncia da biotina; o padr&#227;o hep&#225;tico pelo r&#225;cio R; s&#243;dio e c&#225;lcio corrigidos; LDL de Friedewald; risco de pancreatite por triglicer&#237;deos; NT-proBNP por idade. Os valores cr&#237;ticos, edit&#225;veis, disparam um alerta imediato ao gravar, e tomar conhecimento desse alerta fica registado na auditoria.</p>
+
+<p>H&#225; ainda um question&#225;rio adaptativo: dezasseis perguntas poss&#237;veis, das quais aparecem no m&#225;ximo oito, s&#243; quando um resultado as justifica. Um pot&#225;ssio alto pergunta se a amostra pode ter hemolisado; uma glicose alta pergunta pelo jejum; uma TSH alterada pergunta pela biotina e pela levotiroxina. As respostas mudam limites e urg&#234;ncias, e ficam no exame.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>ECG: medir o tra&#231;ado</h2>
+
+<p>Quando o ECG chega como sinal (CSV ou o formato WFDB do PhysioNet [12]), a an&#225;lise segue um caminho cl&#225;ssico e bem documentado. O sinal &#233; filtrado com passa-alto de 0,5 Hz e passa-baixo de 40 Hz, em filtros biquadr&#225;ticos aplicados de ida e volta, para n&#227;o deslocar as ondas no tempo. Os complexos QRS s&#227;o detetados com o algoritmo de Pan e Tompkins [7], adaptado a v&#225;rias deriva&#231;&#245;es: banda de 5 a 15 Hz, derivada, quadrado, integra&#231;&#227;o em janela de 150 ms, limiares adaptativos, per&#237;odo refrat&#225;rio de 200 ms e procura retroativa quando falta um batimento.</p>
+
+<p>Com os batimentos encontrados, a app constr&#243;i um batimento mediano por deriva&#231;&#227;o e delineia-o: in&#237;cio e fim do QRS, onda P procurada depois do fim da T anterior, fim da T pelo m&#233;todo da tangente. Da&#237; saem PR, QRS, QT e o eixo. O QTc &#233; calculado por quatro f&#243;rmulas (Bazett, Fridericia, Framingham e Hodges); a app usa a de Bazett entre 60 e 90 bpm e a de Fridericia fora desse intervalo, onde a de Bazett erra mais, com os limites da AHA/ACCF/HRS [9]: 450 ms em homens, 460 ms em mulheres, 500 ms como sinal de risco. Um pormenor que pesa em bigeminismo: o QT &#233; corrigido com o RR que precede os batimentos do molde, e n&#227;o com a m&#233;dia.</p>
+
+<p>O ritmo &#233; avaliado por regras. A fibrilha&#231;&#227;o auricular usa o m&#233;todo de Dash e colaboradores [8] em janelas de 32 intervalos RR (RMSSD normalizado, entropia de Shannon e raz&#227;o de pontos de viragem), excluindo os intervalos &#224; volta de batimentos com morfologia diferente, para que extrass&#237;stoles n&#227;o se fa&#231;am passar por FA. H&#225; ainda batimentos prematuros (classificados por morfologia como provavelmente ventriculares ou supraventriculares), pausas acima de 2 segundos, bloqueio AV de 1.&#186; grau, crit&#233;rios de voltagem de Sokolow-Lyon e Cornell, baixa voltagem e o segmento ST no ponto J, com os limiares da 4.&#170; Defini&#231;&#227;o Universal de Enfarte [10], que n&#227;o &#233; avaliado quando o QRS &#233; largo.</p>
+
+<p>H&#225; uma coisa que a app <strong>n&#227;o</strong> faz, e que as especifica&#231;&#245;es pediam: estimar a fra&#231;&#227;o de eje&#231;&#227;o do ventr&#237;culo esquerdo a partir do ECG. Existe investiga&#231;&#227;o publicada nesse sentido [13], mas o modelo n&#227;o &#233; p&#250;blico nem h&#225; outro aberto, validado e licenci&#225;vel. Em vez de inventar, a app usa a fra&#231;&#227;o de eje&#231;&#227;o escrita no relat&#243;rio do ecocardiograma, quando existe.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>ECG em papel e em PDF: dois caminhos que se conferem</h2>
+
+<figure class="fc-cn-figure" style="margin:24px 0;">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/softexame-arquitetura_38b738e3.jpg" alt="Diagrama do ECG em dois caminhos. Caminho A, o tra&#231;ado: origem (CSV ou WFDB com amostras, foto de papel ou monitor, PDF desenhado a 200 ppp), digitaliza&#231;&#227;o (grelha por autocorrela&#231;&#227;o para obter p&#237;xeis por mil&#237;metro, tiras encontradas pela cobertura do tra&#231;o, escolha da tira de ritmo), filtragem e dete&#231;&#227;o (passa-alto 0,5 Hz, passa-baixo 40 Hz, Pan&#8211;Tompkins em v&#225;rias deriva&#231;&#245;es), medi&#231;&#227;o (batimento mediano, PR, QRS, QT, eixo, QTc por Bazett entre 60 e 90 bpm e Fridericia fora) e ritmo (FA pelo m&#233;todo de Dash, ectopia, pausas, BAV de 1.&#186; grau, ST). Por baixo, uma tira de ECG em papel milim&#233;trico com o impulso de calibra&#231;&#227;o de 1 mV marcado como retirado e os picos R assinalados. Caminho B, os valores impressos: texto do PDF ou OCR, nos formatos GE, Philips, Schiller, Mortara, portugu&#234;s e rel&#243;gio, com r&#243;tulos agrupados como QRS/PQ/P 100/182/90 ms. Os dois caminhos chegam a uma caixa de confer&#234;ncia: o valor impresso tem prioridade nas regras, os intervalos da tira aparecem com o sinal de aproximado, se a frequ&#234;ncia da tira diferir mais de 8 por cento da impressa ou a qualidade for m&#225; o ritmo mostrado &#233; a conclus&#227;o do aparelho, e o QRS largo s&#243; &#233; afirmado com o valor impresso." width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption style="font-size:.85em;color:#56676d;margin-top:6px;">O tra&#231;ado &#233; medido; os valores que o aparelho imprimiu s&#227;o lidos; quando os dois discordam, a app diz qual usou e porqu&#234;. Valores de exemplo.</figcaption>
+</figure>
+
+<p>Na pr&#225;tica cl&#237;nica, a maior parte dos ECG n&#227;o chega como sinal. Chega como folha de papel ou como PDF. Para esses casos, a app digitaliza a imagem: separa o tra&#231;o da grelha pela lumin&#226;ncia e pela satura&#231;&#227;o, mede o per&#237;odo da grelha por autocorrela&#231;&#227;o (para saber quantos p&#237;xeis s&#227;o um mil&#237;metro), segue o tra&#231;o coluna a coluna e reamostra-o a 250 Hz. Um PDF &#233; desenhado a 200 pontos por polegada e segue o mesmo caminho.</p>
+
+<p>Uma p&#225;gina de 12 deriva&#231;&#245;es tem v&#225;rias tiras. Para as separar, a app procura as linhas de base: linhas onde o tra&#231;o cobre pelo menos metade das colunas numa janela de &#177;1 mm, coisa que o texto e os r&#243;tulos nunca fazem. Cada tira &#233; digitalizada e pontuada (n&#250;mero de batimentos e semelhan&#231;a entre eles); fica a tira de ritmo de baixo, salvo se outra for claramente melhor. O impulso de calibra&#231;&#227;o de 1 mV e as colunas sem tra&#231;o s&#227;o retirados antes da an&#225;lise.</p>
+
+<p>Mesmo assim, uma fotografia nunca &#233; um sinal. Por isso, PR, QRS e QT medidos numa tira aparecem marcados com &#171;&#8776;&#187;, e amplitudes, ST, morfologia e eixo n&#227;o s&#227;o avaliados a partir de imagem. A vers&#227;o 1.2.1 nasceu de um caso real: com um PDF de 12 deriva&#231;&#245;es, a app n&#227;o mostrava nenhum dos par&#226;metros, porque em imagem os intervalos eram omitidos e a p&#225;gina misturava tiras.</p>
+
+<p>A solu&#231;&#227;o foi ler tamb&#233;m o que o pr&#243;prio eletrocardi&#243;grafo escreveu. Quase todos os aparelhos imprimem frequ&#234;ncia, PR, QRS, QT, QTc e eixos no cabe&#231;alho, e uma conclus&#227;o autom&#225;tica. O m&#243;dulo <code>Impressos</code>, em Kotlin puro, reconhece os formatos de GE, Philips, Schiller, Mortara, relat&#243;rios em portugu&#234;s e rel&#243;gios inteligentes, a partir da camada de texto do PDF ou do OCR. Na 1.2.2, com um PDF real de um programa de ECG de consult&#243;rio, aprendeu os r&#243;tulos agrupados (&#171;QRS/PQ/P 100/182/90&#187;, &#171;QT/QTcBaz&#187;, &#171;P/QRS/T &#8230; Graus&#187;) e a cortar a conclus&#227;o na frase, para n&#227;o copiar o nome do doente que partilha a linha. Cada valor passa por uma verifica&#231;&#227;o de intervalo plaus&#237;vel; nada &#233; adivinhado.</p>
+
+<p>Com os dois caminhos dispon&#237;veis, a regra &#233; simples. Os valores impressos pelo aparelho t&#234;m prioridade nas regras (e o resumo diz que a fonte &#233; o relat&#243;rio). Se a frequ&#234;ncia medida na tira diferir mais de 8 % da impressa, ou a qualidade for baixa, as afirma&#231;&#245;es de ritmo tiradas da tira s&#227;o retiradas, o ritmo mostrado &#233; a conclus&#227;o do aparelho, e a frequ&#234;ncia e o QTc usam a frequ&#234;ncia impressa. Um QRS largo s&#243; &#233; afirmado com o valor impresso. A tira serve para confirmar, n&#227;o para contradizer o aparelho com uma medi&#231;&#227;o pior.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Imagiologia pelo relat&#243;rio, n&#227;o pelos p&#237;xeis</h2>
+
+<figure class="fc-cn-figure" style="margin:24px 0;">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/softexame-ecg_e88035ff.jpg" alt="Diagrama da leitura de um relat&#243;rio de ecografia fict&#237;cio: &#171;Pr&#243;stata com 48 &#215; 42 &#215; 40 mm, volume estimado de 42 mL. Res&#237;duo p&#243;s-miccional de 110 mL. Rim direito com 108 mm e ligeira hidronefrose. Rim esquerdo com 112 mm, sem hidronefrose. N&#227;o se observam c&#225;lculos.&#187; As medidas aparecem a verde, o achado afirmado (ligeira hidronefrose) a vermelho e os achados negados a dourado. &#192; direita, o que foi extra&#237;do: volume prost&#225;tico 42 mL, res&#237;duo 110 mL, rins 108 e 112 mm, hidronefrose direita sim e esquerda n&#227;o, lit&#237;ase negada. Por baixo, o cruzamento com as an&#225;lises: PSA de 6,3 ng/mL dos &#250;ltimos 180 dias a dividir por 42 mL d&#225; PSAD 0,15, e a creatinina mais recente d&#225; a TFG pela CKD-EPI 2021. Em baixo, os achados produzidos pelas regras: hidronefrose direita (urg&#234;ncia de dias, imediata se o question&#225;rio indicar febre), res&#237;duo de 100 mL ou mais (significativo, confirmar repetindo), PSAD de 0,15 ou mais (ponderar resson&#226;ncia multiparam&#233;trica, EAU 2024) e pr&#243;stata de 42 mL (aumentada, acima de 30 mL)." width="1200" height="720" style="width:100%;height:auto;border-radius:6px;">
+<figcaption style="font-size:.85em;color:#56676d;margin-top:6px;">Um relat&#243;rio fict&#237;cio de ecografia vesical e prost&#225;tica: medidas, achados com nega&#231;&#227;o e lateralidade, cruzamento com as an&#225;lises e regras com fonte.</figcaption>
+</figure>
+
+<p>Aqui est&#225; a decis&#227;o mais honesta do projeto. N&#227;o existe hoje um modelo aberto, validado e licenci&#225;vel que leia p&#237;xeis de ecografia, ecocardiograma ou radiografia e possa ser posto dentro de uma app destas. Fazer de conta seria f&#225;cil e perigoso. O SoftExame interpreta o <strong>relat&#243;rio</strong>: o texto e as medidas que o m&#233;dico que fez o exame escreveu. As imagens e os ficheiros DICOM [20] ficam guardados e podem ser vistos, ampliados e ajustados (janela e n&#237;vel), mas n&#227;o s&#227;o analisados.</p>
+
+<p>O relat&#243;rio &#233; normalizado (min&#250;sculas, sem acentos) e dividido em frases. A app conhece 31 medidas com os seus termos em portugu&#234;s e ingl&#234;s, unidades e convers&#245;es: volume prost&#225;tico, res&#237;duo p&#243;s-miccional, dimens&#245;es dos rins, f&#237;gado, ba&#231;o, col&#233;doco, aorta, fra&#231;&#227;o de eje&#231;&#227;o, TAPSE, press&#227;o sist&#243;lica da art&#233;ria pulmonar, aur&#237;cula esquerda, E/e', espessura das paredes, estenose a&#243;rtica, &#237;ndice cardiotor&#225;cico, n&#243;dulos. Os termos s&#227;o procurados numa janela de 60 caracteres, e um valor fora do intervalo plaus&#237;vel &#233; ignorado. Um n&#250;mero sem termo &#233; atribu&#237;do pelo &#243;rg&#227;o de que a frase fala (rim direito ou esquerdo, bexiga antes ou depois de urinar). Se s&#243; houver os tr&#234;s di&#226;metros da pr&#243;stata, o volume &#233; calculado pelo elipsoide (0,52 &#215; C &#215; L &#215; A). E o &#171;gradiente m&#233;dio&#187; da v&#225;lvula mitral n&#227;o &#233; lido como a&#243;rtico.</p>
+
+<p>Os achados escritos s&#227;o reconhecidos por 26 fam&#237;lias (hidronefrose, lit&#237;ase, reten&#231;&#227;o, esteatose, colelit&#237;ase, ascite, aneurisma, derrame peric&#225;rdico, pneumot&#243;rax, consolida&#231;&#227;o, derrame pleural, n&#243;dulo pulmonar, fratura e outras), com tratamento da nega&#231;&#227;o por ora&#231;&#227;o: &#171;sem&#187;, &#171;n&#227;o se observa&#187;, &#171;no&#187;, &#171;without&#187;. Uma men&#231;&#227;o afirmativa prevalece sobre uma negada noutra ora&#231;&#227;o, que &#233; exatamente o que acontece em &#171;hidronefrose &#224; direita &#8230; rim esquerdo sem hidronefrose&#187;.</p>
+
+<p>Sobre isto correm regras com limiares e fontes: AUA e EAU para a pr&#243;stata e o res&#237;duo, EAU para a lit&#237;ase, Bosniak para os quistos renais, ASE/EACVI para as c&#226;maras card&#237;acas [17], ESC para a estenose a&#243;rtica e a hipertens&#227;o pulmonar, EASL e o &#237;ndice FIB-4 [18] para a esteatose, Fleischner [19] e BTS para os n&#243;dulos pulmonares, entre outras. E o relat&#243;rio cruza-se com as an&#225;lises do mesmo doente: o PSA dos 180 dias anteriores d&#225; a densidade de PSA, a &#250;ltima creatinina d&#225; a TFG, a bilirrubina pesa num col&#233;doco dilatado, o NT-proBNP num ecocardiograma.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Eco-Doppler: crit&#233;rios com nome</h2>
+
+<p>A vers&#227;o 1.2.0 acrescentou o eco-Doppler carot&#237;deo, venoso e arterial dos membros inferiores, tamb&#233;m pelo relat&#243;rio. O problema t&#237;pico destes relat&#243;rios &#233; que trazem valores dos dois lados e de v&#225;rias art&#233;rias. A app guarda o valor mais desfavor&#225;vel (a velocidade mais alta da art&#233;ria car&#243;tida interna, o &#237;ndice tornozelo-bra&#231;o mais baixo e o mais alto) e n&#227;o aceita como valor da car&#243;tida interna uma velocidade escrita para a car&#243;tida comum, a externa ou a vertebral. Os tempos de refluxo, em segundos ou milissegundos, s&#227;o atribu&#237;dos &#224; veia superficial ou profunda mais pr&#243;xima no texto.</p>
+
+<p>O grau de estenose carot&#237;dea segue os crit&#233;rios de consenso da Society of Radiologists in Ultrasound [14]: velocidade sist&#243;lica de pico acima de 230 cm/s (ou raz&#227;o acima de 4, ou diast&#243;lica acima de 100) para 70 % ou mais; entre 125 e 230 cm/s para 50 a 69 %. Se a percentagem escrita no relat&#243;rio discordar das velocidades, a app avisa. A conduta segue a ESVS 2023 [15] (com sintomas recentes, revasculariza&#231;&#227;o a ponderar em 14 dias), o refluxo venoso usa os limiares de 0,5 s (superficial) e 1,0 s (profundo), e a doen&#231;a arterial segue a ESC 2024 [16]: &#237;ndice tornozelo-bra&#231;o de 0,90 ou menos, abaixo de 0,40, acima de 1,40, estenose de 50 % ou mais, isquemia cr&#237;tica e aguda.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Achados, laudo e o humano no circuito</h2>
+
+<p>Cada regra que dispara produz um achado com c&#243;digo, texto t&#233;cnico e texto para leigos, urg&#234;ncia, confian&#231;a, o porqu&#234; (os valores que levaram a ele) e as fontes. S&#227;o 81 refer&#234;ncias bibliogr&#225;ficas no total, todas consult&#225;veis em Mais &#8250; Fontes. O laudo nasce como rascunho com uma conclus&#227;o escrita pelas regras, sem IA. O profissional aceita ou rejeita cada achado, edita o texto, marca como revisto e assina. Um laudo assinado fica bloqueado: qualquer altera&#231;&#227;o cria uma nova revis&#227;o. O laudo exporta para PDF e para FHIR (DiagnosticReport).</p>
+
+<p>H&#225; tamb&#233;m uma segunda opini&#227;o &#224;s cegas: o profissional escreve primeiro a sua leitura, sem ver a da app, e a app compara as duas pelas mesmas fam&#237;lias de achados, com nega&#231;&#227;o, e mostra concord&#226;ncias e diverg&#234;ncias. E h&#225; perguntas com fontes: a resposta &#233; montada a partir de excertos numerados do pr&#243;prio exame, das notas dos analitos e de uma pequena biblioteca, cada excerto ligado &#224;s suas refer&#234;ncias.</p>
+
+<p>&#171;Assinar&#187;, aqui, &#233; um registo na auditoria com o nome do profissional. N&#227;o &#233; uma assinatura eletr&#243;nica qualificada, e a app n&#227;o o pretende.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>A IA local: escreve, n&#227;o decide</h2>
+
+<p>A app tem IA opcional, a correr no telem&#243;vel com o LiteRT-LM da Google [21] e um modelo geral (Gemma 4 E2B ou E4B, Qwen3 0.6B) importado de um ficheiro cujo SHA-256 &#233; comparado com o cat&#225;logo. Estes modelos n&#227;o foram treinados nem validados para medicina, e a app trata-os como tal. T&#234;m dois usos, e s&#243; dois: redigir em prosa a conclus&#227;o a partir dos achados <em>j&#225; aceites</em>, e responder a perguntas usando apenas os excertos numerados.</p>
+
+<p>Cada resposta &#233; conferida antes de ser mostrada: frases sem cita&#231;&#227;o, cita&#231;&#245;es a excertos que n&#227;o existem, n&#250;meros que n&#227;o aparecem nem nos excertos nem nos resultados, e nomes de analitos que n&#227;o estavam no contexto ficam assinalados. &#201; uma verifica&#231;&#227;o de suporte, n&#227;o uma prova de que a resposta est&#225; certa, e a app diz isso. Cada uso fica na auditoria com o modelo, os primeiros caracteres do SHA-256 do ficheiro do modelo e os SHA-256 da entrada e da sa&#237;da. A IA nunca cria achados. Sem modelo, as respostas s&#227;o extrativas: os melhores excertos s&#227;o a resposta.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Cofre, ficheiros e auditoria</h2>
+
+<p>Os dados ficam num &#250;nico ficheiro JSON cifrado com AES-256-GCM [22], com a chave derivada por HKDF [23] de um segredo embrulhado no Android Keystore [24]. &#201; um desvio assumido do perfil habitual destas apps (SQLite/Room): um cofre num s&#243; ficheiro &#233; mais simples de cifrar por inteiro, de copiar e de apagar. Todos os ficheiros submetidos (PDF, fotos, FHIR, HL7, CSV, WFDB, DICOM) ficam como anexos cifrados em fluxo, com nome, tipo detetado pelos primeiros bytes, tamanho e SHA-256. O visualizador confirma o SHA-256 ao abrir e regista a consulta. Para mostrar um PDF, o <code>PdfRenderer</code> do Android [5] precisa de um ficheiro; a c&#243;pia decifrada existe na cache s&#243; enquanto a p&#225;gina &#233; desenhada.</p>
+
+<p>A auditoria &#233; uma cadeia: cada entrada (hora, utilizador, a&#231;&#227;o, alvo, modelo, SHA-256 de entrada e sa&#237;da) inclui o hash da anterior, e a app verifica a cadeia. N&#227;o copia texto cl&#237;nico para a auditoria, s&#243; resumos e hashes. A c&#243;pia de seguran&#231;a <code>.slb</code> &#233; um ZIP cifrado com palavra-passe (AES-256-GCM, PBKDF2-HMAC-SHA256 com 200 000 itera&#231;&#245;es [25]) com um manifesto SHA-256 de cada parte, e o restauro s&#243; acontece depois de tudo verificado.</p>
+
+<p>O resto &#233; conten&#231;&#227;o: sem permiss&#227;o de internet (retirada do manifesto mesmo que uma biblioteca a pe&#231;a), sem telemetria, sem contas, sem c&#243;pia autom&#225;tica do Android, ecr&#227; protegido contra capturas com <code>FLAG_SECURE</code> [26], e bloqueio biom&#233;trico ou com a credencial do aparelho ao abrir a app no telem&#243;vel. A &#250;nica permiss&#227;o &#233; a de biometria. A c&#226;mara &#233; a app do sistema, por isso nem a permiss&#227;o de c&#226;mara &#233; pedida.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Como foi verificado</h2>
+
+<p>A verifica&#231;&#227;o &#233; de desenvolvimento, n&#227;o cl&#237;nica. O motor tem 76 testes JVM que correm em cada compila&#231;&#227;o, e alguns ensaios merecem nota:</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;display:block;overflow-x:auto;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Ensaio</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Resultado</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">ECG sint&#233;tico normal (FC 70, PR 160, QRS ~90, QT 356 ms)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">FC 70,06; PR 160; QRS 94; QT 356; QTcB 385; eixo 47&#176;</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Foto sint&#233;tica de tira em papel</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">8,0 px/mm encontrados; FC 77,96 (real 78)</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Dete&#231;&#227;o de QRS em 7 registos MIT-BIH Arrhythmia [11] (100, 105, 119, 201, 202, 203, 208)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">sensibilidade 99,35 %; valor preditivo positivo 99,14 % (16 757 VP, 109 FN, 145 FP)</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">FA por segmentos de 30 s nos mesmos registos</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">86 VP, 37 FP, 4 FN, 293 VN</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">Relat&#243;rios de ecografia, ecocardiograma e radiografia em PT e EN</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">medidas esperadas extra&#237;das; nega&#231;&#227;o e lateralidade corretas</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">DICOM gerados com pydicom (16 bits, 8 bits MONOCHROME1, com sinal e rescale, RGB planar, v&#225;rias imagens, JPEG)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;vertical-align:top;">p&#237;xeis, janela e fragmento JPEG iguais aos esperados</td></tr>
+</tbody>
+</table>
+
+<p>Os n&#250;meros do MIT-BIH servem para verificar o c&#243;digo num conjunto pequeno e conhecido, com toler&#226;ncia de 150 ms. N&#227;o s&#227;o desempenho cl&#237;nico e n&#227;o podem ser apresentados como sensibilidade ou especificidade de um dispositivo. Os registos da base n&#227;o v&#227;o dentro do projeto; o teste usa-os se lhe for indicada a pasta onde est&#227;o. Os registos escolhidos incluem tra&#231;ados com fibrilha&#231;&#227;o auricular (201, 202 e 203) e com muita ectopia, de prop&#243;sito.</p>
+
+<p>A app foi compilada a partir do zip com <code>assembleRelease</code>. A interface em Compose n&#227;o foi testada num telem&#243;vel nesta fase, e isso fica dito.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Limites, ditos &#224;s claras</h2>
+
+<ul>
+<li><strong>N&#227;o &#233; um dispositivo m&#233;dico</strong> certificado nem validado clinicamente. &#201; apoio &#224; decis&#227;o, com revis&#227;o humana obrigat&#243;ria.</li>
+<li><strong>N&#227;o l&#234; imagens.</strong> Ecografia, ecocardiograma, radiografia e Doppler s&#227;o interpretados pelo relat&#243;rio escrito. Sem TC nem RM, sem PACS nem DICOMweb; DICOM s&#243; sem compress&#227;o ou JPEG baseline.</li>
+<li><strong>N&#227;o estima a fra&#231;&#227;o de eje&#231;&#227;o a partir do ECG.</strong></li>
+<li><strong>ECG em imagem &#233; aproximado</strong>: intervalos com &#171;&#8776;&#187;, sem amplitudes nem ST; o ritmo e a frequ&#234;ncia s&#227;o os resultados principais. Papel inclinado, sombras e escrita por cima do tra&#231;o pioram o resultado.</li>
+<li><strong>Sem liga&#231;&#227;o direta ao laborat&#243;rio</strong>: FHIR e HL7 entram por ficheiro. Sem SNOMED CT (licen&#231;a); LOINC sim.</li>
+<li><strong>App de um utilizador</strong>: sem contas, perfis por fun&#231;&#227;o nem servidor; &#171;assinar&#187; &#233; um registo na auditoria, n&#227;o uma assinatura qualificada.</li>
+<li><strong>S&#243; processadores de 64 bits</strong> (arm64), porque o LiteRT-LM s&#243; traz bibliotecas nativas para essa arquitetura.</li>
+</ul>
+</section>
+
+<section class="fc-cn-section">
+<h2>Uma primeira leitura, com as contas &#224; vista</h2>
+
+<p>O SoftExame n&#227;o substitui quem l&#234; exames. Faz a parte mec&#226;nica e trabalhosa: ler os valores certos, p&#244;-los nas unidades certas, compar&#225;-los com os intervalos certos, juntar pap&#233;is que vivem separados e lembrar as regras publicadas que se aplicam. Cada conclus&#227;o mostra os n&#250;meros de onde saiu e as fontes que a sustentam, para que possa ser verificada e, quando for o caso, rejeitada. E faz tudo isto dentro do telem&#243;vel, sem que os exames de ningu&#233;m passem por servidor algum.</p>
+
+<aside class="fc-cn-cta fc-cn-cta--bottom" style="border:3px dashed #0b2a3a;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p class="fc-cn-cta-title" style="margin:0 0 8px 0;"><strong>&#11015; Obter a app SoftExame</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/" rel="noopener">[LINK DA LOJA DE APPS]</a></p>
+</aside>
+</section>
+
+<section class="fc-cn-section fc-cn-refs">
+<h2>Refer&#234;ncias</h2>
+<ol>
+<li>Uni&#227;o Europeia. <a href="https://eur-lex.europa.eu/eli/reg/2017/745/oj">Regulamento (UE) 2017/745 relativo aos dispositivos m&#233;dicos</a>, 2017.</li>
+<li>Regenstrief Institute. <a href="https://loinc.org/">LOINC: Logical Observation Identifiers Names and Codes</a>.</li>
+<li>HL7 International. <a href="https://hl7.org/fhir/R4/">FHIR Release 4 (4.0.1)</a>.</li>
+<li>Google for Developers. <a href="https://developers.google.com/ml-kit/vision/text-recognition/v2">ML Kit: Text recognition v2</a>.</li>
+<li>Android Developers. <a href="https://developer.android.com/reference/android/graphics/pdf/PdfRenderer">PdfRenderer</a>.</li>
+<li>L. A. Inker et al. &#171;New Creatinine- and Cystatin C&#8211;Based Equations to Estimate GFR without Race&#187;. <a href="https://doi.org/10.1056/NEJMoa2102953">N Engl J Med 385:1737&#8211;1749</a>, 2021.</li>
+<li>J. Pan e W. J. Tompkins. &#171;A Real-Time QRS Detection Algorithm&#187;. <a href="https://doi.org/10.1109/TBME.1985.325532">IEEE Trans Biomed Eng 32(3):230&#8211;236</a>, 1985.</li>
+<li>S. Dash, K. H. Chon, S. Lu e E. A. Raeder. &#171;Automatic Real Time Detection of Atrial Fibrillation&#187;. <a href="https://doi.org/10.1007/s10439-009-9740-z">Ann Biomed Eng 37:1701&#8211;1709</a>, 2009.</li>
+<li>P. M. Rautaharju et al. &#171;AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the Electrocardiogram, Part IV: The ST Segment, T and U Waves, and the QT Interval&#187;. <a href="https://doi.org/10.1161/CIRCULATIONAHA.108.191096">Circulation 119:e241&#8211;e250</a>, 2009.</li>
+<li>K. Thygesen et al. &#171;Fourth Universal Definition of Myocardial Infarction (2018)&#187;. <a href="https://doi.org/10.1093/eurheartj/ehy462">Eur Heart J 40(3):237&#8211;269</a>, 2019.</li>
+<li>G. B. Moody e R. G. Mark. &#171;The impact of the MIT-BIH Arrhythmia Database&#187;. <a href="https://doi.org/10.1109/51.932724">IEEE Eng Med Biol Mag 20(3):45&#8211;50</a>, 2001; base em <a href="https://physionet.org/content/mitdb/1.0.0/">PhysioNet</a> (ODC-By).</li>
+<li>A. L. Goldberger et al. &#171;PhysioBank, PhysioToolkit, and PhysioNet&#187;. <a href="https://doi.org/10.1161/01.CIR.101.23.e215">Circulation 101(23):e215&#8211;e220</a>, 2000.</li>
+<li>Z. I. Attia et al. &#171;Screening for cardiac contractile dysfunction using an artificial intelligence&#8211;enabled electrocardiogram&#187;. <a href="https://doi.org/10.1038/s41591-018-0240-2">Nat Med 25:70&#8211;74</a>, 2019.</li>
+<li>E. G. Grant et al. &#171;Carotid Artery Stenosis: Gray-Scale and Doppler US Diagnosis &#8212; Society of Radiologists in Ultrasound Consensus Conference&#187;. <a href="https://doi.org/10.1148/radiol.2292030516">Radiology 229(2):340&#8211;346</a>, 2003.</li>
+<li>R. Naylor et al. &#171;European Society for Vascular Surgery (ESVS) 2023 Clinical Practice Guidelines on the Management of Atherosclerotic Carotid and Vertebral Artery Disease&#187;. <a href="https://doi.org/10.1016/j.ejvs.2022.04.011">Eur J Vasc Endovasc Surg 65(1):7&#8211;111</a>, 2023.</li>
+<li>L. Mazzolai et al. &#171;2024 ESC Guidelines for the management of peripheral arterial and aortic diseases&#187;. <a href="https://doi.org/10.1093/eurheartj/ehae179">Eur Heart J 45(36):3538&#8211;3700</a>, 2024.</li>
+<li>R. M. Lang et al. &#171;Recommendations for Cardiac Chamber Quantification by Echocardiography in Adults: An Update from the ASE and the EACVI&#187;. <a href="https://doi.org/10.1016/j.echo.2014.10.003">J Am Soc Echocardiogr 28(1):1&#8211;39</a>, 2015.</li>
+<li>R. K. Sterling et al. &#171;Development of a simple noninvasive index to predict significant fibrosis in patients with HIV/HCV coinfection&#187;. <a href="https://doi.org/10.1002/hep.21178">Hepatology 43(6):1317&#8211;1325</a>, 2006.</li>
+<li>H. MacMahon et al. &#171;Guidelines for Management of Incidental Pulmonary Nodules Detected on CT Images: From the Fleischner Society 2017&#187;. <a href="https://doi.org/10.1148/radiol.2017161659">Radiology 284(1):228&#8211;243</a>, 2017.</li>
+<li>NEMA. <a href="https://www.dicomstandard.org/current">DICOM Standard</a> (edi&#231;&#227;o atual).</li>
+<li>Google AI Edge. <a href="https://github.com/google-ai-edge/LiteRT-LM">LiteRT-LM</a>.</li>
+<li>NIST. <a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">SP 800-38D: Galois/Counter Mode (GCM) and GMAC</a>, 2007.</li>
+<li>IETF. <a href="https://www.rfc-editor.org/rfc/rfc5869">RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF)</a>, 2010.</li>
+<li>Android Developers. <a href="https://developer.android.com/privacy-and-security/keystore">Android Keystore system</a>.</li>
+<li>IETF. <a href="https://www.rfc-editor.org/rfc/rfc8018">RFC 8018: PKCS #5: Password-Based Cryptography Specification Version 2.1</a> (PBKDF2), 2017.</li>
+<li>Android Developers. <a href="https://developer.android.com/reference/android/view/WindowManager.LayoutParams#FLAG_SECURE">WindowManager.LayoutParams.FLAG_SECURE</a>.</li>
+</ol>
+</section>
+
+</div>
+</article>
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>

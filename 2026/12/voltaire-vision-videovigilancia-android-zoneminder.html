@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voltaire Vision — videovigilância soberana no Android com ZoneMinder</title>
+<meta name="description" content="Voltaire Vision — videovigilância soberana no Android com ZoneMinder">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">Voltaire Vision — videovigilância soberana no Android com ZoneMinder</h1>
+      <p class="meta">Publicado em 2026-12-15 08:23:00</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/file_00000000aff881f483c85e17c6f3383a_fc55c9cc.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news canonical" lang="pt-PT" style="box-sizing:border-box;max-width:920px;margin:0 auto;padding:clamp(15px,4vw,36px);background:#101820;color:#e8f0f3;font:17px/1.75 Georgia,serif;overflow-wrap:anywhere;"><header style="border-top:4px solid #72d9d0;padding-top:20px;"><p style="font:bold 12px/1.5 Arial,sans-serif;letter-spacing:0.12em;color:#72d9d0;margin:0 0 12px;">FRAGMENTOS DO CAOS · ENGENHARIA DE SISTEMAS · SOFTELABS</p><p style="font:14px/1.6 Arial,sans-serif;color:#b8cbd2;">Francisco Gonçalves / SofteLabs · <time datetime="2026-12-15">15 de dezembro de 2026</time></p><p style="font:20px/1.5 Georgia,serif;color:#d4e6eb;margin:20px 0;">Uma arquitetura de videovigilância autoalojada para Android, com ZoneMinder, streaming MJPEG, autenticação JWT, mosaico adaptativo, zoom multitouch e recuperação automática de ligações.</p></header><nav aria-label="Índice" style="background:#172b38;border:1px solid #36515d;border-radius:8px;padding:14px;margin:22px 0;"><strong style="color:#eac477;">Neste artigo</strong><p style="margin:8px 0 0;font:14px/1.8 Arial,sans-serif;"><a style="color:#72d9d0;" href="/#sec-1">Problema</a> · <a style="color:#72d9d0;" href="/#sec-2">Arquitetura</a> · <a style="color:#72d9d0;" href="/#sec-3">API e JWT</a> · <a style="color:#72d9d0;" href="/#sec-4">MJPEG</a> · <a style="color:#72d9d0;" href="/#sec-5">Resiliência</a> · <a style="color:#72d9d0;" href="/#sec-6">Interface</a> · <a style="color:#72d9d0;" href="/#sec-7">Segurança</a> · <a style="color:#72d9d0;" href="/#sec-8">Dimensionamento</a> · <a style="color:#72d9d0;" href="/#sec-9">Validação</a> · <a style="color:#72d9d0;" href="/#sec-10">Evolução</a> · <a style="color:#72d9d0;" href="/#sec-11">Conclusão</a> · <a style="color:#72d9d0;" href="/#referencias">Referências</a></p></nav><section id="sec-1"><h2 style="font: bold 25px/1.25 Georgia,serif;color:#eac477;margin:38px 0 14px;border-bottom:1px solid #36515d;padding-bottom:10px;">01. O problema: transformar vídeo em presença operacional</h2><p style="margin:0 0 15px;">Um sistema de videovigilância só é útil quando a informação visual chega ao operador de forma simples, fiável e inteligível. A multiplicação de câmaras, interfaces proprietárias e aplicações associadas a serviços externos pode transformar uma instalação local numa coleção de silos tecnológicos.</p><p style="margin:0 0 15px;">A <strong>Voltaire Vision</strong>, desenvolvida pela SofteLabs, é um cliente Android para visualização em direto de monitores ZoneMinder. O objetivo é transformar um telemóvel ou tablet num terminal de supervisão, sem obrigar o utilizador a configurar cada câmara no dispositivo móvel. A gravação, a aquisição e a administração das fontes permanecem do lado do servidor.</p></section><section id="sec-2"><h2 style="font: bold 25px/1.25 Georgia,serif;color:#eac477;margin:38px 0 14px;border-bottom:1px solid #36515d;padding-bottom:10px;">02. Arquitetura: servidor central, cliente móvel</h2><p style="margin:0 0 15px;">O ZoneMinder funciona como concentrador de vídeo e ponto de integração. As câmaras são configuradas no servidor, que apresenta cada fonte como um monitor. A aplicação utiliza um único endereço base HTTPS e descobre os monitores autorizados pela API, em vez de procurar endereços IP na rede local. Esta separação evita a duplicação da configuração das câmaras no cliente.</p><figure class="fc-diagram" style="margin:26px 0;padding:14px;background:#101b26;border:1px solid #36515d;border-radius:10px;color:#e8f0f3;"><p style="margin:0 0 12px;color:#eac477;font: bold 14px Arial,sans-serif;letter-spacing:0.04em;">DIAGRAMA 01 · Arquitetura global</p><table role="presentation" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;background:#101b26;margin:0;"><tr><td style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Câmaras IP</strong><br><span style="color:#b8cbd2;font-size:12px;">Rede local</span></td><td style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Câmaras IP</strong><br><span style="color:#b8cbd2;font-size:12px;">Rede local</span></td><td style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Câmaras IP</strong><br><span style="color:#b8cbd2;font-size:12px;">Rede local</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↓  fluxos de vídeo  ↓</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#eac477;font-size:14px;">ZoneMinder</strong><br><span style="color:#b8cbd2;font-size:12px;">Servidor Linux · monitores · captura · streaming</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↕  HTTPS · API REST / MJPEG</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#eac477;font-size:14px;">Voltaire Vision</strong><br><span style="color:#b8cbd2;font-size:12px;">Android · telemóvel ou tablet</span></td></tr></table><figcaption style="margin-top:12px;font:13px/1.5 Arial,sans-serif;color:#b8cbd2;">O cliente recebe os fluxos do servidor ZoneMinder, e não estabelece ligações individuais às câmaras IP. O acesso remoto depende da infraestrutura de rede autorizada.</figcaption></figure><p style="margin:0 0 15px;">No ambiente inicial foram utilizadas cinco câmaras. Esse número descreve a instalação de referência; não constitui um limite de capacidade comprovado. A infraestrutura pode ser autoalojada e o acesso remoto pode ser disponibilizado através de uma VPN ou de um proxy inverso devidamente protegido, conforme as necessidades da instalação. [1–3]</p></section><section id="sec-3"><h2 style="font: bold 25px/1.25 Georgia,serif;color:#eac477;margin:38px 0 14px;border-bottom:1px solid #36515d;padding-bottom:10px;">03. Plano de controlo: API REST e JWT</h2><p style="margin:0 0 15px;">A API do ZoneMinder disponibiliza recursos JSON para a descoberta e gestão de monitores. A Voltaire Vision utiliza o catálogo para construir a interface de visualização. A autenticação baseada em JWT separa as credenciais de login dos pedidos posteriores, utilizando tokens de acesso e renovação quando suportados pelo servidor. [1, 9, 10]</p><figure class="fc-diagram" style="margin:26px 0;padding:14px;background:#101b26;border:1px solid #36515d;border-radius:10px;color:#e8f0f3;"><p style="margin:0 0 12px;color:#eac477;font: bold 14px Arial,sans-serif;letter-spacing:0.04em;">DIAGRAMA 02 · Separação entre controlo e vídeo</p><table role="presentation" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;background:#101b26;margin:0;"><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#eac477;font-size:14px;">Voltaire Vision</strong><br><span style="color:#b8cbd2;font-size:12px;">Sessão autenticada</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↕  HTTPS</td></tr><tr><td style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">API REST</strong><br><span style="color:#b8cbd2;font-size:12px;">JSON · monitores</span></td><td style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Autenticação</strong><br><span style="color:#b8cbd2;font-size:12px;">JWT · renovação</span></td><td style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">nph-zms</strong><br><span style="color:#b8cbd2;font-size:12px;">MJPEG · frames JPEG</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↕</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">ZoneMinder</strong><br><span style="color:#b8cbd2;font-size:12px;">Catálogo de monitores e fontes de vídeo</span></td></tr></table><figcaption style="margin-top:12px;font:13px/1.5 Arial,sans-serif;color:#b8cbd2;">Plano de controlo: REST e autenticação. Plano de dados: transmissão de imagens por monitor.</figcaption></figure><figure class="fc-diagram" style="margin:26px 0;padding:14px;background:#101b26;border:1px solid #36515d;border-radius:10px;color:#e8f0f3;"><p style="margin:0 0 12px;color:#eac477;font: bold 14px Arial,sans-serif;letter-spacing:0.04em;">DIAGRAMA 03 · Ciclo de sessão</p><table role="presentation" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;background:#101b26;margin:0;"><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Configuração local</strong><br><span style="color:#b8cbd2;font-size:12px;">URL + utilizador + credenciais</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↓</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Login REST</strong><br><span style="color:#b8cbd2;font-size:12px;">POST /api/host/login.json</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↓</td></tr><tr><td style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Access token</strong><br><span style="color:#b8cbd2;font-size:12px;">Pedidos autenticados</span></td><td style="width:8%;text-align:center;border:0;background:#101b26;color:#72d9d0;font-size:20px;">↔</td><td style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Refresh token</strong><br><span style="color:#b8cbd2;font-size:12px;">Renovação de sessão</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↓</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Listar monitores</strong><br><span style="color:#b8cbd2;font-size:12px;">GET /api/monitors.json</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↓</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Abrir streams</strong><br><span style="color:#b8cbd2;font-size:12px;">Um fluxo por monitor selecionado</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↻  expiração ou sessão inválida</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#eac477;font-size:14px;">Renovar ou autenticar de novo</strong><br><span style="color:#b8cbd2;font-size:12px;">Retomar pedidos autorizados</span></td></tr></table><figcaption style="margin-top:12px;font:13px/1.5 Arial,sans-serif;color:#b8cbd2;">Fluxo lógico de sessão. Os caminhos indicados são relativos à instalação ZoneMinder; os mecanismos de renovação dependem da configuração do servidor.</figcaption></figure><div style="overflow-x:auto;margin:18px 0;"><table style="width:100%;border-collapse:collapse;font:14px/1.5 Arial,sans-serif;color:#e8f0f3;"><thead><tr><th scope="col" style="text-align:left;padding:9px;background:#253846;color:#eac477;border:1px solid #36515d;">Operação</th><th scope="col" style="text-align:left;padding:9px;background:#253846;color:#eac477;border:1px solid #36515d;">Interface / finalidade</th></tr></thead><tbody><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Autenticação</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;"><code>POST /zm/api/host/login.json</code></td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Descoberta</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;"><code>GET /zm/api/monitors.json</code></td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Visualização</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;"><code>/zm/cgi-bin/nph-zms</code> com parâmetros de monitor e autenticação</td></tr></tbody></table></div><p style="margin:0 0 15px;">Os caminhos assumem uma instalação publicada em <code>/zm</code>. Não se apresentam credenciais, endereços privados ou tokens reais. Um HTTP 401/403 pode indicar sessão inválida ou permissões insuficientes; a renovação não deve ser interpretada como forma de ultrapassar as autorizações atribuídas.</p></section><section id="sec-4"><h2 style="font: bold 25px/1.25 Georgia,serif;color:#eac477;margin:38px 0 14px;border-bottom:1px solid #36515d;padding-bottom:10px;">04. Plano de dados: MJPEG sobre HTTP</h2><p style="margin:0 0 15px;">O servidor de streaming <code>nph-zms</code> disponibiliza uma sequência de imagens JPEG. Em MJPEG cada frame é codificado separadamente, ao contrário dos codecs interframe que exploram redundância temporal. Isto torna o modelo de apresentação relativamente direto, mas pode exigir mais largura de banda para uma qualidade visual comparável. [1, 2]</p><figure class="fc-diagram" style="margin:26px 0;padding:14px;background:#101b26;border:1px solid #36515d;border-radius:10px;color:#e8f0f3;"><p style="margin:0 0 12px;color:#eac477;font: bold 14px Arial,sans-serif;letter-spacing:0.04em;">DIAGRAMA 04 · Pipeline MJPEG</p><table role="presentation" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;background:#101b26;margin:0;"><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">ZoneMinder</strong><br><span style="color:#b8cbd2;font-size:12px;">nph-zms</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↓  fluxo HTTP multipart</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Leitura do fluxo</strong><br><span style="color:#b8cbd2;font-size:12px;">Delimitar imagens JPEG</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↓</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Descodificação</strong><br><span style="color:#b8cbd2;font-size:12px;">Frames em memória</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↓</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#eac477;font-size:14px;">Renderização Android</strong><br><span style="color:#b8cbd2;font-size:12px;">Mosaico ou câmara individual</span></td></tr></table><figcaption style="margin-top:12px;font:13px/1.5 Arial,sans-serif;color:#b8cbd2;">Representação funcional, não um diagrama de classes: cada imagem recebida alimenta a visualização correspondente.</figcaption></figure><p style="margin:0 0 15px;">A escolha é pragmática: aproveitar uma interface de streaming já disponível no ZoneMinder, reduzindo a necessidade de um serviço de transcodificação adicional. Não se pressupõe a existência de som, PTZ, gravação local ou pesquisa de eventos no cliente. Essas capacidades não foram estabelecidas para a versão descrita.</p></section><section id="sec-5"><h2 style="font: bold 25px/1.25 Georgia,serif;color:#eac477;margin:38px 0 14px;border-bottom:1px solid #36515d;padding-bottom:10px;">05. Resiliência: recuperar sem interromper o operador</h2><p style="margin:0 0 15px;">Um painel de vigilância não deve transformar uma interrupção momentânea do Wi-Fi num diálogo modal permanente. O mecanismo de recuperação descrito para a Voltaire Vision reinicia o fluxo afetado, tenta renovar a sessão quando necessário e repete as ligações com espera crescente (exponential backoff), limitada a 30 segundos, enquanto a visualização continua ativa.</p><figure class="fc-diagram" style="margin:26px 0;padding:14px;background:#101b26;border:1px solid #36515d;border-radius:10px;color:#e8f0f3;"><p style="margin:0 0 12px;color:#eac477;font: bold 14px Arial,sans-serif;letter-spacing:0.04em;">DIAGRAMA 05 · Estados e recuperação</p><table role="presentation" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;background:#101b26;margin:0;"><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Ligação</strong><br><span style="color:#b8cbd2;font-size:12px;">Abrir stream</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↓</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#eac477;font-size:14px;">Ativo</strong><br><span style="color:#b8cbd2;font-size:12px;">Receber e apresentar frames</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↓  falha de rede / stream / sessão</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Recuperação</strong><br><span style="color:#b8cbd2;font-size:12px;">Fechar fluxo inválido; aguardar</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↓  backoff crescente até 30 s</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Nova tentativa</strong><br><span style="color:#b8cbd2;font-size:12px;">Renovar sessão se necessário</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↻  regressar a Ativo ou repetir</td></tr></table><figcaption style="margin-top:12px;font:13px/1.5 Arial,sans-serif;color:#b8cbd2;">A recuperação é independente por câmara. O limite de 30 s refere-se ao intervalo de backoff descrito, não ao tempo máximo garantido de indisponibilidade.</figcaption></figure><p style="margin:0 0 15px;">A independência dos fluxos impede que a indisponibilidade de uma câmara tenha de parar todo o mosaico. O backoff reduz a pressão sobre o servidor durante falhas prolongadas. Um estado visual explícito de imagem desatualizada, contadores de falhas e jitter no backoff são melhorias de operação a considerar; não são apresentados como funcionalidades verificadas da versão atual.</p></section><section id="sec-6"><h2 style="font: bold 25px/1.25 Georgia,serif;color:#eac477;margin:38px 0 14px;border-bottom:1px solid #36515d;padding-bottom:10px;">06. Experiência de utilização: do smartphone ao videowall</h2><p style="margin:0 0 15px;">A interface oferece mosaico adaptativo, seleção individual de câmara, ecrã inteiro imersivo com um ícone de regresso e ampliação por gesto multitouch nos modos de visualização. A opção de manter o ecrã ligado permite aproveitar um tablet como terminal fixo enquanto a aplicação está visível. [5–7]</p><figure class="fc-diagram" style="margin:26px 0;padding:14px;background:#101b26;border:1px solid #36515d;border-radius:10px;color:#e8f0f3;"><p style="margin:0 0 12px;color:#eac477;font: bold 14px Arial,sans-serif;letter-spacing:0.04em;">DIAGRAMA 06 · Interface e gestos</p><table role="presentation" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;background:#101b26;margin:0;"><tr><td style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#eac477;font-size:14px;">Mosaico adaptativo</strong><br><span style="color:#b8cbd2;font-size:12px;">Várias câmaras visíveis</span></td><td style="width:8%;text-align:center;border:0;background:#101b26;color:#72d9d0;font-size:20px;">↔</td><td style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#eac477;font-size:14px;">Câmara individual</strong><br><span style="color:#b8cbd2;font-size:12px;">Seleção do monitor</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↓  opção de ecrã inteiro  ↓</td></tr><tr><td style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Mosaico imersivo</strong><br><span style="color:#b8cbd2;font-size:12px;">Zoom multitouch</span></td><td style="width:8%;text-align:center;border:0;background:#101b26;color:#72d9d0;font-size:20px;">↔</td><td style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Câmara imersiva</strong><br><span style="color:#b8cbd2;font-size:12px;">Zoom multitouch</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↑  ícone de regresso  ↑</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">FLAG_KEEP_SCREEN_ON</strong><br><span style="color:#b8cbd2;font-size:12px;">Enquanto a janela está visível</span></td></tr></table><figcaption style="margin-top:12px;font:13px/1.5 Arial,sans-serif;color:#b8cbd2;">A interface foi concebida para telemóveis e tablets. Este esquema representa modos de utilização, não reproduções de screenshots reais.</figcaption></figure><p style="margin:0 0 15px;">O zoom digital amplia a imagem recebida; não equivale a zoom ótico nem acrescenta informação ao sensor. O Android permite que as barras do sistema reapareçam em determinadas situações. A flag <code>FLAG_KEEP_SCREEN_ON</code> não impede universalmente a suspensão do dispositivo quando a aplicação está em segundo plano. Para utilização prolongada, devem considerar-se brilho, ventilação, alimentação e desgaste do ecrã.</p></section><section id="sec-7"><h2 style="font: bold 25px/1.25 Georgia,serif;color:#eac477;margin:38px 0 14px;border-bottom:1px solid #36515d;padding-bottom:10px;">07. Segurança e soberania dos dados</h2><p style="margin:0 0 15px;">A arquitetura descrita protege as credenciais locais com AES-256-GCM e uma chave gerida pelo Android Keystore. O Keystore dificulta a extração do material criptográfico, mas a proteção por hardware depende do dispositivo e da configuração. A autenticação JWT não substitui HTTPS nem as permissões do servidor. [8–12]</p><figure class="fc-diagram" style="margin:26px 0;padding:14px;background:#101b26;border:1px solid #36515d;border-radius:10px;color:#e8f0f3;"><p style="margin:0 0 12px;color:#eac477;font: bold 14px Arial,sans-serif;letter-spacing:0.04em;">DIAGRAMA 07 · Fronteiras de confiança</p><table role="presentation" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;background:#101b26;margin:0;"><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#eac477;font-size:14px;">Dispositivo Android</strong><br><span style="color:#b8cbd2;font-size:12px;">Dados cifrados · Android Keystore</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↕  HTTPS / validação do certificado</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Servidor autorizado</strong><br><span style="color:#b8cbd2;font-size:12px;">ZoneMinder · autenticação e permissões</span></td></tr><tr><td colspan="3" style="border:0;background:#101b26;text-align:center;padding:5px;color:#72d9d0;font: bold 16px Arial,sans-serif;">↕  rede de vídeo privada</td></tr><tr><td colspan="3" style="background:#172b38;border:1px solid #36515d;padding:10px 6px;text-align:center;vertical-align:middle;border-radius:6px;overflow-wrap:anywhere;color:#e8f0f3;font-family:Arial,sans-serif;font-size:13px;"><strong style="color:#72d9d0;font-size:14px;">Câmaras IP</strong><br><span style="color:#b8cbd2;font-size:12px;">Credenciais e gestão no servidor</span></td></tr></table><figcaption style="margin-top:12px;font:13px/1.5 Arial,sans-serif;color:#b8cbd2;">O acesso por HTTPS e a proteção local são camadas complementares. Segmentar a rede e limitar permissões são recomendações de implementação e operação.</figcaption></figure><ul style="padding-left:22px;"><li style="margin:7px 0;">Utilizar certificados TLS válidos; não desativar a validação para resolver problemas de conectividade.</li><li style="margin:7px 0;">Criar uma conta dedicada à visualização, com acesso apenas aos monitores necessários.</li><li style="margin:7px 0;">Evitar tokens e palavras-passe em logs; filtrar os parâmetros sensíveis dos logs do proxy, incluindo URLs de streaming.</li><li style="margin:7px 0;">Restringir o acesso remoto, atualizar ZoneMinder e Android e aplicar segmentação entre rede de câmaras e clientes.</li><li style="margin:7px 0;">Definir períodos de retenção e limitar a captação e visualização a finalidades legítimas.</li></ul><p style="margin:0 0 15px;">A soberania, neste contexto, consiste no controlo do servidor e do percurso do vídeo. Não é sinónimo de segurança absoluta nem certificação OWASP; a aplicação e a infraestrutura necessitam de avaliação e manutenção contínuas.</p></section><section id="sec-8"><h2 style="font: bold 25px/1.25 Georgia,serif;color:#eac477;margin:38px 0 14px;border-bottom:1px solid #36515d;padding-bottom:10px;">08. Dimensionamento: largura de banda e memória</h2><p style="margin:0 0 15px;">Em MJPEG, uma aproximação de primeira ordem para a largura de banda agregada é <strong>B ≈ N × f × S × 8</strong>, sendo N o número de fluxos, f os frames por segundo e S o tamanho médio de cada JPEG em bytes. A tabela ilustra cenários teóricos com unidades decimais, sem overhead de transporte.</p><div style="overflow-x:auto;margin:18px 0;"><table style="width:100%;border-collapse:collapse;font:14px/1.5 Arial,sans-serif;color:#e8f0f3;"><thead><tr><th scope="col" style="text-align:left;padding:9px;background:#253846;color:#eac477;border:1px solid #36515d;">Fluxos</th><th scope="col" style="text-align:left;padding:9px;background:#253846;color:#eac477;border:1px solid #36515d;">FPS</th><th scope="col" style="text-align:left;padding:9px;background:#253846;color:#eac477;border:1px solid #36515d;">JPEG médio</th><th scope="col" style="text-align:left;padding:9px;background:#253846;color:#eac477;border:1px solid #36515d;">Tráfego aproximado</th></tr></thead><tbody><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">1</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">5</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">50 kB</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">2 Mbit/s</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">5</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">5</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">50 kB</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">10 Mbit/s</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">5</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">10</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">100 kB</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">40 Mbit/s</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">8</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">10</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">100 kB</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">64 Mbit/s</td></tr></tbody></table></div><p style="margin:0 0 15px;">Estes números são cálculos ilustrativos, não benchmarks da Voltaire Vision. A resolução, compressão, movimento e parâmetros do servidor alteram substancialmente os resultados. A carga do cliente inclui também descodificação JPEG, composição de imagens e memória de bitmaps. Por exemplo, uma imagem ARGB de 1280 × 720 ocupa cerca de 3,69 MB antes de eventuais cópias e buffers.</p><p style="margin:0 0 15px;">Uma evolução natural será adaptar FPS e resolução ao mosaico e privilegiar a qualidade na câmara selecionada. A medição de latência, memória, CPU e consumo energético em tablets reais é indispensável antes de definir limites comerciais.</p></section><section id="sec-9"><h2 style="font: bold 25px/1.25 Georgia,serif;color:#eac477;margin:38px 0 14px;border-bottom:1px solid #36515d;padding-bottom:10px;">09. Ficha técnica e validação</h2><div style="overflow-x:auto;margin:18px 0;"><table style="width:100%;border-collapse:collapse;font:14px/1.5 Arial,sans-serif;color:#e8f0f3;"><thead><tr><th scope="col" style="text-align:left;padding:9px;background:#253846;color:#eac477;border:1px solid #36515d;">Componente</th><th scope="col" style="text-align:left;padding:9px;background:#253846;color:#eac477;border:1px solid #36515d;">Descrição</th></tr></thead><tbody><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Plataforma</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Android; projeto Java/Gradle; referência de compilação Android 16 / API 36</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Versão de referência</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">1.0.4 (versionCode 5), identificada no histórico de desenvolvimento; versão exata da iteração com zoom não confirmada</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Backend</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">ZoneMinder, API REST e streaming nph-zms</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Autenticação</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">JWT; gestão de credenciais AES-256-GCM / Android Keystore</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Interface</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Mosaico, câmara individual, ecrã inteiro, zoom multitouch</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Recuperação</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Reconexão por câmara, backoff até 30 s, renovação de sessão quando necessária</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Instalação de referência</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Cinco câmaras; visualização centralizada</td></tr></tbody></table></div><p style="margin:0 0 15px;">Os testes de utilização relatados no telemóvel foram positivos, incluindo a evolução do zoom. O teste num tablet Samsung estava previsto; não há resultados de ensaios prolongados ou benchmarks disponíveis para este artigo. A seguinte matriz é uma proposta de validação, não uma declaração de testes já executados.</p><div style="overflow-x:auto;margin:18px 0;"><table style="width:100%;border-collapse:collapse;font:14px/1.5 Arial,sans-serif;color:#e8f0f3;"><thead><tr><th scope="col" style="text-align:left;padding:9px;background:#253846;color:#eac477;border:1px solid #36515d;">Teste proposto</th><th scope="col" style="text-align:left;padding:9px;background:#253846;color:#eac477;border:1px solid #36515d;">Critério de aceitação</th></tr></thead><tbody><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Desligar Wi-Fi e voltar a ligar</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Recuperar a visualização sem relançar a aplicação.</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Interromper uma câmara</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">As restantes continuam a apresentar vídeo.</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Expirar token / revogar acesso</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Renovar se autorizado; não contornar permissões.</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Rotação e mudança de modo</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Preservar navegação e recuperar fluxos sem bloqueio.</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Zoom por gesto</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Ampliação utilizável em mosaico e câmara individual.</td></tr><tr><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Ensaio prolongado em tablet</td><td style="padding:9px;border:1px solid #36515d;vertical-align:top;background:#172b38;overflow-wrap:anywhere;">Medir temperatura, consumo, memória, frames e falhas.</td></tr></tbody></table></div></section><section id="sec-10"><h2 style="font: bold 25px/1.25 Georgia,serif;color:#eac477;margin:38px 0 14px;border-bottom:1px solid #36515d;padding-bottom:10px;">10. Perspetivas de evolução</h2><p style="margin:0 0 15px;">A Voltaire Vision pode tornar-se uma camada de visualização reutilizável de uma infraestrutura de segurança mais abrangente. A prioridade técnica deverá ser a observabilidade do streaming e a adaptação da qualidade ao dispositivo e à rede, antes da multiplicação de funcionalidades.</p><ul style="padding-left:22px;"><li style="margin:7px 0;">Telemetria local: FPS, idade do último frame, estado de sessão e tempo de recuperação.</li><li style="margin:7px 0;">Perfis de qualidade por modo de visualização e gestão de recursos para instalações maiores.</li><li style="margin:7px 0;">Integração futura com eventos do ZoneMinder, notificações e análise de vídeo executada no servidor.</li><li style="margin:7px 0;">Avaliar H.264 ou WebRTC através de um componente de distribuição apropriado, quando a redução de largura de banda justificar a complexidade.</li></ul><p style="margin:0 0 15px;">Estas são propostas de evolução, não capacidades já implementadas. A aplicação atual é um terminal de visualização; não é apresentada como plataforma autónoma de deteção por inteligência artificial.</p></section><section id="sec-11"><h2 style="font: bold 25px/1.25 Georgia,serif;color:#eac477;margin:38px 0 14px;border-bottom:1px solid #36515d;padding-bottom:10px;">11. Conclusão</h2><p style="margin:0 0 15px;">A Voltaire Vision exemplifica uma abordagem à engenharia de sistemas em que o valor nasce da integração de componentes especializados: ZoneMinder no servidor, protocolos documentados na comunicação e uma interface móvel dedicada à operação. O resultado é uma solução orientada à continuidade da observação, com menor dependência de aplicações específicas de cada câmara.</p><p style="margin:0 0 15px;">Num mundo em que os dispositivos tendem a transferir cada vez mais controlo para serviços distantes, recuperar a capacidade de observar a própria infraestrutura constitui uma escolha tecnológica deliberada. A visão permanece junto de quem dela necessita; a arquitetura permite que o controlo permaneça junto de quem a administra.</p></section><section id="referencias"><h2 style="color:#eac477;font: bold 25px Georgia,serif;margin-top:38px;">Referências técnicas internacionais</h2><ol style="padding-left:24px;"><li style="margin:8px 0;"><a style="color:#72d9d0;overflow-wrap:anywhere;" href="https://zoneminder.readthedocs.io/en/stable/api.html">ZoneMinder — API REST, autenticação e streaming</a></li><li style="margin:8px 0;"><a style="color:#72d9d0;overflow-wrap:anywhere;" href="https://zoneminder.readthedocs.io/en/stable/userguide/components.html">ZoneMinder — componentes do sistema</a></li><li style="margin:8px 0;"><a style="color:#72d9d0;overflow-wrap:anywhere;" href="https://zoneminder.readthedocs.io/en/stable/userguide/gettingstarted.html">ZoneMinder — configuração de monitores</a></li><li style="margin:8px 0;"><a style="color:#72d9d0;overflow-wrap:anywhere;" href="https://developer.android.com/about/versions/16">Android Developers — Android 16</a></li><li style="margin:8px 0;"><a style="color:#72d9d0;overflow-wrap:anywhere;" href="https://developer.android.com/develop/ui/views/layout/immersive">Android Developers — modo imersivo</a></li><li style="margin:8px 0;"><a style="color:#72d9d0;overflow-wrap:anywhere;" href="https://developer.android.com/develop/background-work/background-tasks/awake/screen-on">Android Developers — manter o ecrã ligado</a></li><li style="margin:8px 0;"><a style="color:#72d9d0;overflow-wrap:anywhere;" href="https://developer.android.com/reference/android/view/ScaleGestureDetector">Android Developers — ScaleGestureDetector</a></li><li style="margin:8px 0;"><a style="color:#72d9d0;overflow-wrap:anywhere;" href="https://developer.android.com/privacy-and-security/keystore">Android Developers — Android Keystore</a></li><li style="margin:8px 0;"><a style="color:#72d9d0;overflow-wrap:anywhere;" href="https://www.rfc-editor.org/info/rfc7519/">IETF — RFC 7519: JSON Web Token</a></li><li style="margin:8px 0;"><a style="color:#72d9d0;overflow-wrap:anywhere;" href="https://www.rfc-editor.org/rfc/rfc8725.html">IETF — RFC 8725: JWT Best Current Practices</a></li><li style="margin:8px 0;"><a style="color:#72d9d0;overflow-wrap:anywhere;" href="https://mas.owasp.org/MASVS/">OWASP — Mobile Application Security Verification Standard</a></li><li style="margin:8px 0;"><a style="color:#72d9d0;overflow-wrap:anywhere;" href="https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html">OWASP — JSON Web Token Cheat Sheet</a></li></ol></section><aside class="fc-editorial-note" style="margin:30px 0;padding:17px;border-left:4px solid #eac477;background:#172b38;"><strong style="color:#eac477;">Nota editorial</strong><p style="margin:8px 0 0;">Artigo técnico elaborado a partir do histórico de desenvolvimento da SofteLabs e da documentação oficial consultada em 15 de dezembro de 2026. Os diagramas são esquemas funcionais originais e não uma auditoria do código-fonte. As funcionalidades relatadas, os cálculos ilustrativos e as propostas futuras são distinguidos ao longo do texto. Não foram efetuados novos ensaios nem validada a versão final do APK nesta preparação. Os pormenores de infraestrutura privada foram omitidos intencionalmente.</p></aside><p style="border-top:1px solid #36515d;padding-top:16px;"><a style="color:#72d9d0;" href="https://www.softelabs.pt/apps/">SofteLabs — catálogo de aplicações</a></p></article>
+
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>

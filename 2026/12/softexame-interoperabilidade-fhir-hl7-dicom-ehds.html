@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A APP SoftExame e a interoperabilidade da saúde em Portugal: FHIR, HL7 v2 e DICOM perante o Espaço Europeu de Dados de Saúde</title>
+<meta name="description" content="A APP SoftExame e a interoperabilidade da saúde em Portugal: FHIR, HL7 v2 e DICOM perante o Espaço Europeu de Dados de Saúde">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">A APP SoftExame e a interoperabilidade da saúde em Portugal: FHIR, HL7 v2 e DICOM perante o Espaço Europeu de Dados de Saúde</h1>
+      <p class="meta">Publicado em 2026-12-15 14:10:31</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/interop-destaque_4f92dc32.jpg" alt=""></figure>
+      <div class="post-content">
+        <article class="fc-chronic-news" data-fc-format="canonical" lang="pt-PT">
+<p class="fc-cn-kicker" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:.8rem;color:#b5862a;margin:0 0 8px;">Cr&#243;nica t&#233;cnica &#183; Sa&#250;de digital &#183; Interoperabilidade</p>
+<p class="fc-cn-dek"><strong>Entre institui&#231;&#245;es, Portugal j&#225; troca dados de sa&#250;de em HL7 v2, DICOM e FHIR. Para o cidad&#227;o e para as apps, a porta ainda est&#225; quase fechada. O que diz o EHDS para 2029 e 2031, onde est&#227;o o SNS e as cl&#237;nicas privadas, e como o SoftExame 1.3.0 exporta e importa FHIR R4 e HL7 v2.5.1 e se liga ao HAPI FHIR e ao Orthanc sem abdicar de trabalhar sem rede.</strong></p>
+<div class="fc-cn-body">
+<p class="fc-cn-lede"><em>Umas an&#225;lises feitas num laborat&#243;rio privado, uma ecografia num hospital do SNS e um ECG num consult&#243;rio podem acabar na mesma ficha, mas quase nunca chegam l&#225; sozinhos. Entre institui&#231;&#245;es, Portugal j&#225; troca muitos dados de sa&#250;de por via eletr&#243;nica. Para o cidad&#227;o, e para as apps que ele escolhe, a porta continua quase fechada. Esta cr&#243;nica explica que normas est&#227;o em jogo (HL7 v2, DICOM, FHIR), onde est&#225; o SNS e onde est&#227;o as cl&#237;nicas privadas, o que o regulamento europeu do Espa&#231;o de Dados de Sa&#250;de muda em 2029 e 2031, e como o SoftExame 1.3.0 foi preparado para falar estas l&#237;nguas sem abdicar de trabalhar sem rede.</em></p>
+
+<p>O texto parte do c&#243;digo da vers&#227;o 1.3.0 do SoftExame (os ficheiros <code>Troca.kt</code> e <code>Servidores.kt</code>) e de fontes oficiais consultadas a 15 de dezembro de 2026: o Regulamento (UE) 2025/327, as p&#225;ginas da Comiss&#227;o Europeia, o portal SNS 24 e os guias de implementa&#231;&#227;o da SPMS, da HL7 Portugal e da HL7 Europe. Os exemplos de mensagens usam dados inventados. As refer&#234;ncias est&#227;o entre par&#234;nteses retos e reunidas no fim.</p>
+
+<!--more-->
+
+<aside class="fc-cn-cta fc-cn-cta--top" style="border:3px dashed #0b2a3a;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p class="fc-cn-cta-title" style="margin:0 0 8px 0;"><strong>&#11015; Obter a app SoftExame (Android 10 ou superior, processador de 64 bits)</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link"href=" https://www.softelabs.pt/apps/" 
+rel="noopener">[LINK DA LOJA DE APPS]</a></p>
+</aside>
+
+<aside class="fc-cn-warning" style="border-left:4px solid #d1495b;background:#fdf0f2;padding:12px 18px;margin:24px 0;">
+<p style="margin:0;"><strong>Aviso.</strong> O SoftExame &#233; software de apoio &#224; decis&#227;o. N&#227;o &#233; um dispositivo m&#233;dico certificado ao abrigo do Regulamento (UE) 2017/745 [24] e n&#227;o foi validado clinicamente. N&#227;o tem acesso ao Registo de Sa&#250;de Eletr&#243;nico nem a qualquer servi&#231;o da SPMS. A liga&#231;&#227;o a servidores HAPI FHIR e Orthanc foi testada com servidores de ensaio, nunca com instala&#231;&#245;es reais.</p>
+</aside>
+
+<section class="fc-cn-section">
+<h2>Um exame que n&#227;o viaja</h2>
+
+<p>Interoperabilidade &#233; uma palavra comprida para uma ideia simples: um sistema consegue receber dados de outro e <em>perceber</em> o que recebeu. N&#227;o basta o ficheiro chegar. A hemoglobina tem de chegar como hemoglobina, com a unidade certa, o intervalo de refer&#234;ncia do laborat&#243;rio e a indica&#231;&#227;o de que est&#225; baixa, e n&#227;o como uma linha de texto num PDF que algu&#233;m tem de voltar a ler.</p>
+
+<p>H&#225; tr&#234;s n&#237;veis em que isto pode falhar. O <strong>t&#233;cnico</strong>: como os bytes viajam (ficheiro, mensagem, API web). O <strong>sint&#225;tico</strong>: como a mensagem est&#225; estruturada (segmentos HL7, recursos FHIR, etiquetas DICOM). E o <strong>sem&#226;ntico</strong>: que c&#243;digo identifica cada coisa (LOINC para an&#225;lises [22], UCUM para unidades [23], SNOMED CT para diagn&#243;sticos e achados). Um PDF resolve o primeiro n&#237;vel e falha nos outros dois. &#201; por isso que, apesar dos milh&#245;es de resultados dispon&#237;veis em formato digital, a maioria ainda tem de ser lida por uma pessoa ou por um programa que adivinha.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>As tr&#234;s l&#237;nguas da sa&#250;de digital</h2>
+
+<h3>HL7 v2: a l&#237;ngua franca dos hospitais</h3>
+<p>Criada nos anos 1980 e ainda dominante dentro dos hospitais, a vers&#227;o 2 da norma HL7 [18] troca mensagens de texto em segmentos separados por barras verticais. Uma mensagem <code>ORU^R01</code> transporta resultados: o segmento <code>PID</code> identifica o doente, o <code>OBR</code> o pedido e cada <code>OBX</code> uma observa&#231;&#227;o. &#201; compacta, robusta e cheia de variantes locais, porque cada instala&#231;&#227;o interpreta &#224; sua maneira os campos opcionais.</p>
+
+<h3>DICOM: imagens com contexto</h3>
+<p>O DICOM [19] &#233; ao mesmo tempo um formato de ficheiro e um protocolo de rede para imagem m&#233;dica. Cada ficheiro leva os p&#237;xeis e centenas de etiquetas (doente, estudo, s&#233;rie, aparelho, par&#226;metros de aquisi&#231;&#227;o). Os PACS dos servi&#231;os de imagiologia falam DICOM entre si, e o Orthanc [21] &#233; um servidor DICOM aberto e leve que acrescenta uma API REST, o que o torna ideal para consult&#243;rios e para testes.</p>
+
+<h3>FHIR: a web aplicada &#224; sa&#250;de</h3>
+<p>O FHIR [17] modela a informa&#231;&#227;o cl&#237;nica em <em>recursos</em> (Patient, Observation, DiagnosticReport, ImagingStudy, Composition&#8230;) que se trocam como JSON ou XML sobre HTTP. A vers&#227;o R4 (4.0.1) &#233; a base de quase todos os guias de implementa&#231;&#227;o em uso, incluindo os europeus. Um <em>Bundle</em> agrupa recursos: do tipo <code>transaction</code> para escrever num servidor, <code>document</code> para um documento cl&#237;nico assinado, <code>searchset</code> para resultados de pesquisa. O HAPI FHIR [20] &#233; a implementa&#231;&#227;o aberta de refer&#234;ncia em Java e serve muitas vezes de servidor de ensaio.</p>
+
+<div class="fc-cn-pullquote" style="border-left:4px solid #b5862a;margin:1em 0;padding:.2em 1em;color:#56676d;font-style:italic;"><p style="margin:0;">Um PDF resolve o transporte e falha na estrutura e no significado. A interoperabilidade a s&#233;rio precisa dos tr&#234;s n&#237;veis.</p></div>
+</section>
+
+<section class="fc-cn-section">
+<h2>O estado da arte em Portugal</h2>
+
+<figure class="fc-cn-figure" style="margin:24px 0;">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/interop-cronologia_423676f1.jpg"  alt="Diagrama em tr&#234;s colunas. Entre institui&#231;&#245;es: hospitais e centros de sa&#250;de com HL7 v2, laborat&#243;rios do Exames Sem Papel, imagiologia com PACS e DICOM, SPMS com RSE e FHIR R4B. O cidad&#227;o: Portal e App SNS 24, resumo de sa&#250;de, cl&#237;nicas privadas com PDF e DICOM. Uma app: hoje importa PDF, DICOM e FHIR/HL7 por ficheiro; n&#227;o existe API p&#250;blica do SNS; com o EHDS, descarga no formato europeu em 2029 e 2031. Em baixo, o MyHealth@EU liga profissionais de pa&#237;ses da UE." width="1200" height="720" style="width:100%;height:auto;border-radius:6px;display:block;">
+<figcaption style="font-size:.85rem;color:#56676d;margin-top:6px;">Tr&#234;s mundos que ainda n&#227;o se tocam: as institui&#231;&#245;es trocam dados entre si, o cidad&#227;o v&#234;-os, e as apps recebem sobretudo PDF.</figcaption>
+</figure>
+
+<h3>Entre institui&#231;&#245;es do SNS: funciona</h3>
+<p>Os sistemas dos hospitais e dos centros de sa&#250;de, os laborat&#243;rios e os PACS trocam dados entre si h&#225; anos, sobretudo em HL7 v2 e DICOM. A SPMS (Servi&#231;os Partilhados do Minist&#233;rio da Sa&#250;de) gere a camada nacional: a receita eletr&#243;nica, o Registo de Sa&#250;de Eletr&#243;nico (RSE) e o projeto Exames Sem Papel, que desmaterializou as requisi&#231;&#245;es e a devolu&#231;&#227;o dos resultados de meios complementares de diagn&#243;stico. Em julho de 2023, o Governo referia mais de 53 milh&#245;es de resultados disponibilizados em formato digital desde maio de 2022, 40,4 milh&#245;es dos quais codificados no Cat&#225;logo Portugu&#234;s de An&#225;lises de Laborat&#243;rio [9].</p>
+
+<p>Nos servi&#231;os mais recentes, a SPMS usa FHIR. O seu guia de implementa&#231;&#227;o para casos de uso portugueses, publicado no Simplifier, assenta em FHIR R4B e define perfis como <code>PatientPTPSSNC</code>, <code>AllergyIntolerancePTPSSNC</code> ou <code>BundlePTTRV</code>, por exemplo para sincronizar alergias e intoler&#226;ncias [12]. A HL7 Portugal mant&#233;m guias pr&#243;prios em constru&#231;&#227;o (n&#250;cleo, administra&#231;&#227;o de doentes, not&#237;cia de nascimento, rea&#231;&#245;es adversas a medicamentos), ainda em vers&#245;es de trabalho e n&#227;o normativas [13]. Estes perfis destinam-se a sistemas que se ligam aos servi&#231;os da SPMS, e esse acesso exige acredita&#231;&#227;o e acordo. N&#227;o h&#225; uma API p&#250;blica para apps de terceiros.</p>
+
+<h3>Para o cidad&#227;o: v&#234;, mas n&#227;o leva</h3>
+<p>No Portal e na App SNS 24, em &#171;Receitas e exames&#187;, o utente v&#234; as requisi&#231;&#245;es desde 2011 com os c&#243;digos de agendamento e presta&#231;&#227;o. Os resultados s&#243; aparecem se o exame foi feito numa entidade aderente ao Exames Sem Papel e se o utente deu consentimento para a partilha; alguns resultados hospitalares tamb&#233;m, conforme os crit&#233;rios cl&#237;nicos de cada unidade [7]. O SNS 24 avisa que ter o resultado no portal n&#227;o significa que o m&#233;dico o tenha visto.</p>
+
+<p>O <strong>resumo de sa&#250;de</strong> do SNS 24 segue o padr&#227;o europeu do resumo do doente e re&#250;ne identifica&#231;&#227;o, alergias, diagn&#243;sticos e procedimentos hospitalares (altas desde 2004), medica&#231;&#227;o habitual, dispositivos m&#233;dicos e vacinas [8]. &#201; este o conjunto que viaja pelo MyHealth@EU.</p>
+
+<p>O que nenhuma p&#225;gina oficial consultada diz &#233; em que formato o utente pode descarregar um resultado de exame, e n&#227;o encontrei qualquer exporta&#231;&#227;o estruturada (FHIR, HL7 ou CSV) destinada ao cidad&#227;o. Na pr&#225;tica, para levar um exame para outra app, o caminho &#233; o relat&#243;rio em PDF. As p&#225;ginas da SPMS recusaram pedidos autom&#225;ticos durante a pesquisa, por isso este ponto ficou confirmado apenas pelo que o SNS 24 publica.</p>
+
+<h3>Nas cl&#237;nicas e hospitais privados: depende de cada um</h3>
+<p>Os laborat&#243;rios e os grupos privados t&#234;m a mesma tecnologia por dentro (HL7 com os seus sistemas de laborat&#243;rio, PACS com DICOM). Para fora, o doente recebe normalmente o relat&#243;rio em PDF, por e-mail ou na &#225;rea de cliente, e as imagens num CD ou por link. Uma app s&#243; recebe dados estruturados se a cl&#237;nica aceitar exportar em FHIR ou HL7, ou der acesso ao seu PACS, quase sempre com um acordo e com o consentimento do doente. Os exames com requisi&#231;&#227;o eletr&#243;nica do SNS feitos em prestadores convencionados aderentes tamb&#233;m aparecem no SNS 24.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>As normas europeias: MyHealth@EU e EHDS</h2>
+
+<h3>MyHealth@EU: entre profissionais, n&#227;o para o cidad&#227;o</h3>
+<p>O MyHealth@EU &#233; a infraestrutura europeia de troca transfronteiri&#231;a, em que Portugal participa atrav&#233;s da SPMS. Oferece dois servi&#231;os: o <strong>resumo do doente</strong>, que um m&#233;dico noutro pa&#237;s pode consultar depois de o utente o ativar e dar permiss&#227;o na &#193;rea Pessoal do SNS 24, e a <strong>receita e dispensa eletr&#243;nicas</strong>, que permitem aviar uma receita portuguesa numa farm&#225;cia aderente de outro pa&#237;s [11]. Liga profissionais de sa&#250;de. N&#227;o d&#225; ao cidad&#227;o uma forma de descarregar os seus dados.</p>
+
+<h3>EHDS: o direito a levar os pr&#243;prios dados</h3>
+<p>O Regulamento (UE) 2025/327, que cria o Espa&#231;o Europeu de Dados de Sa&#250;de (EHDS) [1], &#233; a mudan&#231;a de fundo. Foi publicado a 5 de mar&#231;o de 2025, entrou em vigor a 26 de mar&#231;o de 2025 e aplica-se por fases [2][3]:</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;font-size:.9rem;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Data</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">O que passa a valer</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">26 mar. 2027</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Aplica&#231;&#227;o geral do regulamento; prazo para a Comiss&#227;o adotar os principais atos de execu&#231;&#227;o.</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">26 mar. 2029</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Resumo do doente e receita/dispensa eletr&#243;nicas em todos os Estados-Membros; uso secund&#225;rio para a maioria das categorias.</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">26 mar. 2031</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Imagiologia (estudos e relat&#243;rios), resultados de an&#225;lises e notas de alta; regras para o software de registo de sa&#250;de eletr&#243;nico posto em servi&#231;o; restantes categorias de uso secund&#225;rio.</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">mar. 2035</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Pa&#237;ses terceiros e organiza&#231;&#245;es internacionais podem pedir ades&#227;o ao HealthData@EU.</td></tr>
+</tbody>
+</table>
+
+<figure class="fc-cn-figure" style="margin:24px 0;">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/interop-arquitetura_68d20113.jpg"  alt="Linha do tempo de 2022 a 2035: maio de 2022, resultados de exames no SNS 24; mar&#231;o de 2025, EHDS publicado e em vigor; dezembro de 2026, SoftExame 1.3.0 com FHIR R4, HL7 e Orthanc; mar&#231;o de 2027, aplica&#231;&#227;o geral; mar&#231;o de 2029, resumo do doente e receita eletr&#243;nica; mar&#231;o de 2031, an&#225;lises, imagiologia, notas de alta e software de RSE; mar&#231;o de 2035, HealthData@EU aberto a pa&#237;ses terceiros." width="1200" height="720" style="width:100%;height:auto;border-radius:6px;display:block;">
+<figcaption style="font-size:.85rem;color:#56676d;margin-top:6px;">As an&#225;lises e a imagiologia, que s&#227;o o centro do SoftExame, s&#243; entram na fase de 2031.</figcaption>
+</figure>
+
+<p>Para uma app como o SoftExame, tr&#234;s artigos contam mais do que os outros:</p>
+<ul>
+<li><strong>Artigo 3.&#186; (acesso e descarga).</strong> O cidad&#227;o tem acesso imediato e gratuito aos seus dados das categorias priorit&#225;rias, logo que sejam registados, e o direito de <em>descarregar gratuitamente uma c&#243;pia eletr&#243;nica</em> no formato europeu de interc&#226;mbio de registos de sa&#250;de eletr&#243;nicos (EEHRxF) [4]. &#201; esta a porta que permite ao utente levar os seus exames para uma app &#224; sua escolha.</li>
+<li><strong>Artigo 7.&#186; (portabilidade).</strong> O cidad&#227;o pode dar acesso, ou pedir a transmiss&#227;o, dos seus dados a <em>outro prestador de cuidados de sa&#250;de</em> da sua escolha, de imediato, sem custos e sem entraves [5]. Fala de prestadores, n&#227;o de apps.</li>
+<li><strong>Artigo 47.&#186; (apps de bem-estar).</strong> Uma app que afirme ser interoper&#225;vel com sistemas de registo de sa&#250;de eletr&#243;nico tem de exibir um r&#243;tulo do fabricante com as categorias de dados e as especifica&#231;&#245;es comuns que cumpre, v&#225;lido at&#233; tr&#234;s anos [6].</li>
+</ul>
+
+<h3>O formato europeu j&#225; tem rosto: os guias HL7 Europe</h3>
+<p>O EEHRxF vai ser fixado por atos de execu&#231;&#227;o, mas os guias que o v&#227;o concretizar j&#225; existem. O <strong>HL7 Europe Laboratory Report</strong> est&#225; na vers&#227;o 2.1.0 (STU 2), sobre FHIR R4 [14]. O <strong>HL7 Europe Imaging Report</strong> est&#225; na 1.0.0 em vota&#231;&#227;o, com pacotes para R4 e R4B, apoio da a&#231;&#227;o conjunta Xt-EHR, e prev&#234; a troca como documento (Bundle do tipo <code>document</code> com Composition) e por REST; referencia o DICOM pelos identificadores de estudo e de inst&#226;ncia [15]. H&#225; guias equivalentes para notas de alta [26] e, para o resumo do doente, o International Patient Summary [25]. O guia <strong>EU Health Data API</strong>, tamb&#233;m em vota&#231;&#227;o, junta MHD, SMART on FHIR, PDQm e IPA, e descreve como apps de bem-estar se ligam por SMART App Launch e submetem documentos ao registo do doente [16].</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Como o SoftExame 1.3.0 fala estas l&#237;nguas</h2>
+
+<figure class="fc-cn-figure" style="margin:24px 0;">
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/interop-cronologia_423676f1.jpg" alt="Arquitetura da troca no SoftExame 1.3.0. &#192; esquerda, por ficheiro e sem rede: exportar FHIR R4 em Bundle de transa&#231;&#227;o, exportar HL7 v2.5.1 ORU^R01, canal por USB, pasta partilhada ou SAF, leitura com dete&#231;&#227;o de formato, planeamento com associa&#231;&#227;o de doentes e duplicados, pr&#233;-visualiza&#231;&#227;o e grava&#231;&#227;o cifrada. &#192; direita, liga&#231;&#227;o direta opcional: interruptor de rede desligado por omiss&#227;o, servidor FHIR com metadata, transa&#231;&#227;o e pesquisa de DiagnosticReport, e Orthanc com system, instances, tools/find e descarga de ficheiros DICOM." width="1200" height="720" style="width:100%;height:auto;border-radius:6px;display:block;">
+<figcaption style="font-size:.85rem;color:#56676d;margin-top:6px;">Duas vias: ficheiros que o utilizador leva onde quiser, e uma liga&#231;&#227;o de rede que s&#243; existe se ele a ligar.</figcaption>
+</figure>
+
+<p>A vers&#227;o 1.3.0 acrescentou o ecr&#227; &#171;Sistemas cl&#237;nicos&#187;, acess&#237;vel pelo menu Mais e por um bot&#227;o FHIR/HL7 na ficha de cada doente. Por baixo h&#225; dois m&#243;dulos em Kotlin puro, sem depend&#234;ncias de Android, testados numa JVM.</p>
+
+<h3>Exportar em FHIR R4</h3>
+<p>O <code>Troca.exportarFhir</code> gera um Bundle do tipo <code>transaction</code> com os doentes escolhidos e os seus exames: cada exame passa a um <code>DiagnosticReport</code> com as suas <code>Observation</code>, a categoria da tabela HL7 0074 (LAB, EC para ECG, US, CUS para ecocardiograma, RAD) e, nos exames de imagem, o relat&#243;rio original em <code>presentedForm</code>. Cada entrada &#233; um <code>PUT</code> com um identificador est&#225;vel (<code>sx-&#8230;</code>), derivado do identificador interno. Repetir a exporta&#231;&#227;o para o mesmo servidor atualiza em vez de duplicar.</p>
+
+<pre><code>{
+  "fullUrl": "urn:uuid:6f1c&#8230;",
+  "resource": {
+    "resourceType": "Observation",
+    "id": "sx-a41e&#8230;-hb",
+    "status": "final",
+    "code": { "coding": [{ "system": "http://loinc.org",
+                           "code": "718-7" }] },
+    "valueQuantity": { "value": 13.2, "unit": "g/dL",
+                       "system": "http://unitsofmeasure.org" },
+    "subject": { "reference": "urn:uuid:0b9e&#8230;" }
+  },
+  "request": { "method": "PUT", "url": "Observation/sx-a41e&#8230;-hb" }
+}</code></pre>
+<p class="fc-cn-note" style="font-size:.9rem;color:#56676d;">Excerto simplificado de uma entrada (valores fict&#237;cios).</p>
+
+<h3>Exportar em HL7 v2.5.1</h3>
+<p>O <code>Troca.exportarHl7</code> escreve uma mensagem <code>ORU^R01</code> por exame, com segmentos terminados em CR como a norma exige e os caracteres especiais escapados (<code>\F\</code>, <code>\S\</code>, <code>\T\</code>, <code>\R\</code>, <code>\E\</code>). As an&#225;lises levam o c&#243;digo LOINC quando a app o conhece e a unidade em UCUM; o ECG leva FC, PR, QRS, QT, QTc e eixo com os respetivos c&#243;digos LOINC; as medidas de imagiologia que n&#227;o t&#234;m c&#243;digo LOINC usam uma tabela local (<code>99SXM</code>, no intervalo que a HL7 reserva para isso). As conclus&#245;es e achados aceites do laudo v&#227;o em segmentos <code>NTE</code>, sempre com uma nota a dizer que foram gerados por software de apoio &#224; decis&#227;o.</p>
+
+<pre><code>MSH|^~\&amp;|SoftExame||||20261215101500||ORU^R01^ORU_R01|SX4F&#8230;|P|2.5.1|||NE|NE||UNICODE UTF-8
+PID|1||P-0420^^^SOFTEXAME^MR~3f2a&#8230;^^^SOFTEXAME^PI||Silva^Ana||19700101|F
+OBR|1||a41e&#8230;^SOFTEXAME|11502-2^Laboratory report^LN|||20261210083000|&#8230;||LAB|F
+OBX|1|NM|718-7^Hemoglobina^LN||13.2|g/dL^g/dL^UCUM|12-16|N|||F|||20261210083000
+NTE|1|L|Generated with decision-support software (SoftExame); not a certified medical device; &#8230;</code></pre>
+<p class="fc-cn-note" style="font-size:.9rem;color:#56676d;">Mensagem fict&#237;cia; o segmento OBR foi encurtado.</p>
+
+<h3>Importar sem confiar &#224;s cegas</h3>
+<p>A importa&#231;&#227;o come&#231;a por detetar o formato: um ficheiro que come&#231;a por <code>{</code> &#233; FHIR JSON, um que come&#231;a por <code>MSH</code>, <code>FHS</code> ou <code>BHS</code> &#233; HL7 v2 (os envelopes de lote s&#227;o ignorados). Do lado FHIR, a app aceita um Bundle de qualquer tipo ou um recurso solto, resolve refer&#234;ncias por <code>fullUrl</code>, por <code>Tipo/id</code> e por recursos contidos, e classifica cada <code>DiagnosticReport</code> como an&#225;lises, ECG ou imagem pelo c&#243;digo LOINC e pela categoria. Observa&#231;&#245;es sem relat&#243;rio juntam-se num exame por doente e por dia. Do lado HL7, cada <code>OBR</code> com os seus <code>OBX</code> e <code>NTE</code> forma um exame; mensagens sem <code>OBR</code>, que alguns sistemas enviam, s&#227;o lidas com toler&#226;ncia.</p>
+
+<p>Depois vem o <code>planear</code>, que decide antes de gravar. Cada doente &#233; procurado pela ordem identificador SoftExame, n&#250;mero de processo e, por fim, nome normalizado (sem acentos nem mai&#250;sculas) mais data de nascimento; se nada coincidir, &#233; criado um doente novo. Um exame com o mesmo identificador externo de outro j&#225; existente &#233; ignorado. Um ECG que chega sem tra&#231;ado &#233; contado mas n&#227;o criado, porque a app n&#227;o inventa um sinal que n&#227;o tem. O utilizador v&#234; o plano (quantos doentes, quantos exames, quantos duplicados) e s&#243; ent&#227;o os dados entram no ficheiro cifrado da app.</p>
+
+<h3>A liga&#231;&#227;o a servidores, se e quando o utilizador quiser</h3>
+<p>O m&#243;dulo <code>Servidores</code> fala com um servidor FHIR R4, como o HAPI FHIR, e com o Orthanc. Do servidor FHIR, l&#234; o <code>/metadata</code> para confirmar que &#233; a vers&#227;o 4.x, envia o Bundle de transa&#231;&#227;o por <code>POST</code> e traz relat&#243;rios com <code>DiagnosticReport?_include=DiagnosticReport:subject&amp;_include=DiagnosticReport:result</code>, filtrados por <code>_lastUpdated</code> e seguindo as liga&#231;&#245;es <code>next</code> at&#233; vinte p&#225;ginas. Do Orthanc, l&#234; o <code>/system</code>, envia inst&#226;ncias por <code>POST /instances</code>, procura estudos por n&#250;mero de processo ou nome com <code>/tools/find</code> e descarrega os ficheiros DICOM de um estudo, que passam a um exame de imagem com o tipo sugerido pela modalidade e pela descri&#231;&#227;o (o utilizador confirma).</p>
+
+<p>Este m&#243;dulo obrigou a pedir a permiss&#227;o INTERNET, um desvio assumido ao resto da app, que at&#233; &#224; 1.2.2 funcionava sem rede. Para o conter, o interruptor de rede est&#225; <strong>desligado por omiss&#227;o</strong> e &#233; verificado em cada pedido, por isso deslig&#225;-lo interrompe de imediato qualquer liga&#231;&#227;o. Em <code>https</code> aceita qualquer endere&#231;o; em <code>http</code> s&#243; aceita endere&#231;os privados (10/8, 172.16/12, 192.168/16, a gama 100.64/10 do Tailscale, IPv6 locais) e nomes locais (<code>.local</code>, <code>.lan</code>, <code>.home.arpa</code>, <code>.ts.net</code>). As respostas acima de 200 MB s&#227;o recusadas e os redirecionamentos n&#227;o s&#227;o seguidos. A autentica&#231;&#227;o pode ser Basic ou Bearer.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>O que separa o SoftExame do formato europeu</h2>
+
+<p>Ter FHIR n&#227;o &#233; o mesmo que estar pronto para o EHDS. Comparado com o que os guias HL7 Europe pedem, o SoftExame 1.3.0 tem lacunas que conv&#233;m dizer &#224;s claras:</p>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;font-size:.9rem;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Aspeto</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">SoftExame 1.3.0</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">EEHRxF / HL7 Europe</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">Forma da troca</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Bundle <code>transaction</code> para servidores</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Bundle <code>document</code> com Composition, e REST</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">Perfis</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">FHIR R4 base, sistemas de identifica&#231;&#227;o pr&#243;prios</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Perfis Laboratory e Imaging Report</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">Terminologia</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">LOINC e UCUM; sem SNOMED CT</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">LOINC, UCUM, SNOMED CT e outras</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">Imagiologia</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Relat&#243;rio + DICOM pelo Orthanc; sem ImagingStudy</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Relat&#243;rio com ImagingStudy e UID DICOM</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">Acesso de apps</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Ficheiros, ou servidor na rede local</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">SMART on FHIR (EU Health Data API)</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">Vers&#227;o FHIR</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">R4 (4.0.1)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">R4, com pacotes R4B; SPMS usa R4B</td></tr>
+</tbody>
+</table>
+
+<p>Algumas lacunas s&#227;o menores do que parecem. Como o leitor FHIR aceita Bundles de qualquer tipo e resolve refer&#234;ncias por <code>fullUrl</code>, um documento HL7 Europe com DiagnosticReport e Observation dever&#225;, em princ&#237;pio, ser lido; a Composition &#233; ignorada. Isto decorre do c&#243;digo e n&#227;o foi ensaiado com exemplos oficiais dos guias. Para os recursos que a app usa, as diferen&#231;as entre R4 e R4B s&#227;o pequenas, mas devem ser confirmadas caso a caso antes de qualquer integra&#231;&#227;o com a SPMS.</p>
+
+<div class="fc-cn-factbox" style="border-left:4px solid #b5862a;background:#f3f5f6;padding:12px 18px;margin:24px 0;font-size:.95rem;">
+<p class="fc-cn-factbox-title" style="margin:0 0 8px;"><strong>Roteiro at&#233; 2031</strong></p>
+<ol style="margin:0;padding-left:1.2em;">
+<li>Validar a importa&#231;&#227;o contra os exemplos oficiais dos guias Laboratory e Imaging Report.</li>
+<li>Exportar tamb&#233;m como Bundle <code>document</code> segundo esses perfis, com ImagingStudy e UID DICOM.</li>
+<li>Ensaiar contra um HAPI FHIR e um Orthanc reais numa rede local.</li>
+<li>Acompanhar os atos de execu&#231;&#227;o de 2027, que fixam o EEHRxF.</li>
+<li>N&#227;o se anunciar como interoper&#225;vel com registos de sa&#250;de eletr&#243;nicos sem cumprir o artigo 47.&#186;.</li>
+</ol>
+</div>
+</section>
+
+<section class="fc-cn-section">
+<h2>O que funciona hoje, caso a caso</h2>
+
+<table class="fc-cn-table" style="border-collapse:collapse;width:100%;font-size:.9rem;">
+<thead><tr><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Origem</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Caminho para o SoftExame</th><th style="border:1px solid #dcdfe1;padding:6px 10px;text-align:left;">Estado</th></tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">SNS (centros de sa&#250;de, hospitais)</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Relat&#243;rio em PDF; imagens DICOM em CD ou link</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Funciona, manual</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">Laborat&#243;rio ou cl&#237;nica privada</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">PDF; FHIR ou HL7 por ficheiro se a cl&#237;nica exportar</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Funciona; o estruturado depende da cl&#237;nica</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">Consult&#243;rio com servidor pr&#243;prio</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">HAPI FHIR e Orthanc na rede local</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Pronto na app, por ensaiar em real</td></tr>
+<tr><td style="border:1px solid #dcdfe1;padding:6px 10px;">SNS atrav&#233;s do EHDS</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">Descarga EEHRxF pelo utente e importa&#231;&#227;o</td><td style="border:1px solid #dcdfe1;padding:6px 10px;">N&#227;o antes de 2029 (resumo) e 2031 (exames)</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="fc-cn-section">
+<h2>Como foi verificado</h2>
+<p>A troca tem sete testes JVM pr&#243;prios, dentro dos 83 da app: ida e volta em FHIR (exportar, ler, voltar a obter os mesmos valores), ida e volta em HL7 com caracteres especiais nos nomes e nos textos, leitura de uma mensagem HL7 escrita &#224; maneira de outro sistema, leitura de um <code>searchset</code> como os devolvidos por um servidor, a lista de endere&#231;os aceites e recusados, o cliente FHIR contra um servidor falso e o cliente Orthanc com o <code>HttpURLConnection</code> real contra um pequeno servidor HTTP local (incluindo autentica&#231;&#227;o errada a devolver 401).</p>
+<p>O que n&#227;o foi feito: nenhum ensaio contra uma instala&#231;&#227;o real do HAPI FHIR ou do Orthanc, nenhuma valida&#231;&#227;o com o validador oficial FHIR nem contra os perfis da SPMS ou da HL7 Europe, e nenhum teste da interface num telem&#243;vel. Tamb&#233;m n&#227;o houve qualquer liga&#231;&#227;o a sistemas do SNS, que n&#227;o est&#227;o abertos a apps como esta.</p>
+</section>
+
+<section class="fc-cn-section">
+<h2>Conclus&#227;o</h2>
+<p>Portugal tem uma interoperabilidade institucional respeit&#225;vel: requisi&#231;&#245;es e resultados eletr&#243;nicos em massa, resumo de sa&#250;de no padr&#227;o europeu, receita eletr&#243;nica a atravessar fronteiras, e a SPMS a migrar servi&#231;os para FHIR. O que ainda falta &#233; o &#250;ltimo tro&#231;o, o que vai do sistema ao cidad&#227;o e da&#237; para a ferramenta que ele escolhe. O EHDS obriga a construir esse tro&#231;o, primeiro para o resumo do doente em 2029 e depois para as an&#225;lises e a imagiologia em 2031.</p>
+<p>At&#233; l&#225;, o SoftExame faz o que &#233; honesto fazer: l&#234; o PDF e o DICOM que o utente j&#225; tem, fala FHIR e HL7 com quem aceitar falar, e mant&#233;m a rede desligada at&#233; algu&#233;m a ligar. Quando a porta europeia abrir, o trabalho que falta &#233; sobretudo de perfis e de terminologia, n&#227;o de arquitetura.</p>
+</section>
+
+<aside class="fc-cn-cta fc-cn-cta--bottom" style="border:3px dashed #0b2a3a;background:#fff6e0;padding:16px 20px;margin:24px 0;border-radius:6px;">
+<p class="fc-cn-cta-title" style="margin:0 0 8px 0;"><strong>&#11015; Obter a app SoftExame</strong></p>
+<p style="margin:0;"><a class="fc-cn-cta-link" href="https://www.softelabs.pt/apps/" rel="noopener">[LINK DA LOJA DE APPS]</a></p>
+</aside>
+
+<section class="fc-cn-section fc-cn-refs">
+<h2>Refer&#234;ncias</h2>
+<ol>
+<li>Parlamento Europeu e Conselho. <a href="https://eur-lex.europa.eu/eli/reg/2025/327/oj">Regulamento (UE) 2025/327 relativo ao Espa&#231;o Europeu de Dados de Sa&#250;de</a>. JO L, 5.3.2025.</li>
+<li>Comiss&#227;o Europeia. <a href="https://health.ec.europa.eu/ehealth-digital-health-and-care/european-health-data-space-regulation-ehds_en">European Health Data Space Regulation (EHDS)</a>.</li>
+<li>Regulamento (UE) 2025/327, <a href="https://www.ringholm.com/ehds/article-105.htm">artigo 105.&#186;, entrada em vigor e aplica&#231;&#227;o</a> (texto anotado, Ringholm).</li>
+<li>Regulamento (UE) 2025/327, <a href="https://www.ringholm.com/ehds/article-3.htm">artigo 3.&#186;, direito de acesso</a> (texto anotado, Ringholm).</li>
+<li>Regulamento (UE) 2025/327, <a href="https://www.ringholm.com/ehds/article-7.htm">artigo 7.&#186;, portabilidade</a> (texto anotado, Ringholm).</li>
+<li>Regulamento (UE) 2025/327, <a href="https://www.ringholm.com/ehds/article-47.htm">artigo 47.&#186;, aplica&#231;&#245;es de bem-estar</a> (texto anotado, Ringholm).</li>
+<li>SNS 24. <a href="https://www.sns24.gov.pt/pt/servico/exames-e-resultados/">Exames e resultados</a>. Consultado a 15.12.2026.</li>
+<li>SNS 24. <a href="https://www.sns24.gov.pt/pt/servico/resumo-de-saude/">Resumo de sa&#250;de</a>. Consultado a 15.12.2026.</li>
+<li>Governo de Portugal. <a href="https://portugal.gov.pt/gc23/comunicacao/noticias/mais-de-53-milhoes-de-resultados-de-exames-de-saude-em-formato-digital">Mais de 53 milh&#245;es de resultados de exames de sa&#250;de em formato digital</a>, julho de 2023.</li>
+<li>Not&#237;cias ao Minuto / Lusa. <a href="https://www.noticiasaominuto.com/pais/2314754/sns24-disponibilizados-46-milhoes-de-resultados-de-exames-num-ano">SNS24: disponibilizados 46 milh&#245;es de resultados de exames num ano</a>, maio de 2023.</li>
+<li>SPMS. <a href="https://www.spms.min-saude.pt/wp-content/uploads/2022/11/FAQS_GUIARAPIDO_202206_EN-2.pdf">MyHealth@EU: guia r&#225;pido</a>, 2022.</li>
+<li>SPMS. <a href="https://simplifier.net/guide/Implementation-Guide-for-Portuguese-Use-Cases-Prod/Home/Guia-de-Implementa%C3%A7%C3%A3o/Alergias-e-Intoler%C3%A2ncias">Implementation Guide for Portuguese Use Cases</a> (Simplifier).</li>
+<li>HL7 Portugal. <a href="https://build.fhir.org/ig/hl7-pt/adr-ig/">Guia FHIR para alergias e rea&#231;&#245;es adversas ao medicamento</a>, vers&#227;o de trabalho (build).</li>
+<li>HL7 Europe. <a href="https://hl7.eu/fhir/laboratory/background.html">HL7 Europe Laboratory Report</a>, 2.1.0 (STU 2).</li>
+<li>HL7 Europe. <a href="https://hl7.eu/fhir/imaging/en/">HL7 Europe Imaging Report</a>, 1.0.0-ballot.</li>
+<li>HL7 Europe. <a href="https://build.fhir.org/ig/euridice-org/eu-health-data-api/en/usecase-wellness-app.html">EU Health Data API: wellness app use case</a>, 1.0.0-ballot.</li>
+<li>HL7 International. <a href="https://hl7.org/fhir/R4/">FHIR Release 4 (4.0.1)</a>.</li>
+<li>HL7 International. <a href="https://www.hl7.org/implement/standards/product_brief.cfm?product_id=144">HL7 Version 2.5.1</a>.</li>
+<li>NEMA. <a href="https://www.dicomstandard.org/current">DICOM Standard</a> (edi&#231;&#227;o atual).</li>
+<li>Smile Digital Health. <a href="https://hapifhir.io/">HAPI FHIR</a>.</li>
+<li>UCLouvain. <a href="https://orthanc.uclouvain.be/book/users/rest.html">Orthanc Book: REST API</a>.</li>
+<li>Regenstrief Institute. <a href="https://loinc.org/">LOINC</a>.</li>
+<li>Regenstrief Institute. <a href="https://ucum.org/">UCUM: Unified Code for Units of Measure</a>.</li>
+<li>Parlamento Europeu e Conselho. <a href="https://eur-lex.europa.eu/eli/reg/2017/745/oj">Regulamento (UE) 2017/745 relativo aos dispositivos m&#233;dicos</a>.</li>
+<li>HL7 International. <a href="https://hl7.org/fhir/uv/ips/">International Patient Summary Implementation Guide</a>.</li>
+<li>HL7 Europe. <a href="https://build.fhir.org/ig/hl7-eu/hdr/">HL7 Europe Hospital Discharge Report</a> (vers&#227;o de trabalho).</li>
+</ol>
+</section>
+
+</div>
+</article>
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
