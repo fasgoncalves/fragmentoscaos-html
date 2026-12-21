@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antes de escrever a primeira linha</title>
+<meta name="description" content="Antes de escrever a primeira linha">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">Antes de escrever a primeira linha</h1>
+      <p class="meta">Publicado em 2026-12-19 14:48:00</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/1797519357107_b8a36fbd.jpg" alt=""></figure>
+      <div class="post-content">
+        <div class="fc-chronic-news" lang="pt-PT" itemscope itemtype="https://schema.org/Article" style="background:#0b0b0b;color:#e8eef4;font-family:Georgia,'Times New Roman',serif;line-height:2.1;padding:10px;text-align:left;overflow-wrap:break-word;">
+  <div style="display:none;"><meta itemprop="description" content="Da filosofia à programação: uma crónica pessoal sobre as escolhas humanas inscritas no código e a responsabilidade de quem as transforma em software."><meta itemprop="dateCreated" content="2026-12-17"><meta itemprop="publisher" content="Fragmentos do Caos"></div>
+  <div style="max-width:900px;margin:auto;padding:10px;">
+    <p style="color:#d6a542;text-align:center;font-size:.8em;letter-spacing:.12em;margin:0;">FRAGMENTOS DO CAOS · CRÓNICA DE OPINIÃO</p>
+    <h1 itemprop="headline" style="color:#d6a542;text-align:center;font-size:clamp(1.7em,5vw,2.2em);line-height:1.35;margin:15px 0;">Antes de escrever a primeira linha</h1>
+    <p style="text-align:center;color:#cfcfcf;font-size:1.1em;font-style:italic;margin-bottom:32px;">O que a filosofia me ensinou sobre programar e sobre a pessoa do outro lado do ecrã.</p>
+    <div itemprop="articleBody">
+      <p style="font-size:1.09em;">Muito antes de me apaixonar pela programação, já a filosofia me fascinava. Depois vieram os computadores, e à programação dediquei uma vida. Só mais tarde percebi o que ligava as duas coisas: a filosofia tinha-me dado o hábito de desconfiar das respostas fáceis. E poucas profissões tiram tanto partido desse hábito como aquela em que uma resposta fácil pode ficar a correr, sem supervisão, durante vinte anos.</p>
+
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">O mundo não cabe num campo obrigatório</h2>
+
+      <p>Imagine-se um formulário que pergunta a uma pessoa se está empregada. Tem duas opções: «Sim» e «Não». Parece suficiente até aparecer alguém que faz biscates, alguém em licença sem vencimento ou alguém cujo contrato começa amanhã. O programador pode criar o campo em poucos minutos. Explicar o que quer dizer «estar empregado», para aquele serviço e para aquela pessoa, pode ocupar a reunião inteira. E, se for um pedido de apoio, dessa definição pode depender quem tem direito a recebê-lo. <sup><a href="/#fc-filosofia-ref-1" aria-label="Referência 1" style="color:#ffcc66;">[1]</a></sup></p>
+
+      <p>Há quem ache estas discussões pouco produtivas. De facto, durante a reunião não se escreveu uma linha. Em compensação, talvez se tenha evitado que uma pergunta mal feita passasse a ser repetida milhares de vezes, com a autoridade de quem nunca teve dúvidas. O formulário até pode estar impecavelmente desenhado e fechar a questão com um educadíssimo «Obrigado pela sua colaboração».</p>
+
+      <p>Há também uma questão de conhecimento escondida num gesto tão banal como gravar um registo. Uma coisa é saber que alguém não pagou; outra é não saber se pagou. Para quem está a escrever o programa, pode ser tentador dar aos dois casos o mesmo tratamento. Para quem já pagou e recebe uma cobrança, a diferença é bastante menos teórica. Um sistema bem desenhado tem de saber dizer «não sei». E convém que saiba dizê-lo antes de enviar a carta.</p>
+
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">Quando os testes passam e a regra falha</h2>
+
+      <p>A programação, por sua vez, devolveu-me uma lição que vale para a filosofia: uma ideia que parece impecável enquanto a explicamos pode desfazer-se perante um único caso concreto. Escrevemos uma regra para organizar uma fila. Os testes passam todos. Depois alguém pergunta se uma pessoa que não pode ficar muito tempo de pé deve perder a vez por não estar junto ao balcão quando a chamam. Eis um teste que não estava previsto. E talvez seja o primeiro que põe verdadeiramente à prova a regra. <sup><a href="/#fc-filosofia-ref-1" aria-label="Referência 1" style="color:#ffcc66;">[1]</a></sup> <sup><a href="/#fc-filosofia-ref-2" aria-label="Referência 2" style="color:#ffcc66;">[2]</a></sup></p>
+
+      <p>A seguir vem a pergunta mais incómoda: quem pode repor a vez dessa pessoa? Se o funcionário percebe o erro mas o programa não lhe permite corrigi-lo, a decisão já foi tomada no desenho do sistema. É neste sentido que a arquitectura do software exerce poder: há coisas que a interface deixa fazer e outras que torna impossíveis. O habitual «o sistema não deixa» diz-nos o que acontece ao balcão. Não explica quem decidiu que havia de ser assim. <sup><a href="/#fc-filosofia-ref-3" aria-label="Referência 3" style="color:#ffcc66;">[3]</a></sup></p>
+
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">O direito de abrir a fonte</h2>
+
+      <p>Com a inteligência artificial, o velho problema ganhou uma voz convincente. Uma aplicação pode resumir um processo em segundos e omitir a passagem que mudaria a decisão. Pode até apresentar como facto algo que o documento nunca disse. Quando se desenha essa aplicação, faz diferença permitir que o leitor abra a fonte e veja o parágrafo de onde saiu a conclusão. E, se a conclusão tiver consequências para alguém, é preciso haver uma pessoa com tempo e autoridade para a rever. Um botão ajuda a verificar; por si só, não resolve a responsabilidade. <sup><a href="/#fc-filosofia-ref-4" aria-label="Referência 4" style="color:#ffcc66;">[4]</a></sup> <sup><a href="/#fc-filosofia-ref-5" aria-label="Referência 5" style="color:#ffcc66;">[5]</a></sup></p>
+
+      <p>É por isso que, quando penso na escola, gostava de ver a filosofia e a programação a conversar muito mais cedo. Daria aos alunos a tarefa de escrever um programa que organiza uma fila. Depois pedia-lhes que defendessem, diante da turma, quem puseram primeiro e porquê. Cada grupo testaria o programa de outro com um caso que o primeiro não tivesse previsto. Talvez, no fim da discussão, tivessem de voltar ao código. Tanto melhor: aprenderiam a rever uma regra pelas razões certas.</p>
+
+      <p style="padding:13px 15px;border-left:3px solid #d6a542;background:#17140f;">Demorei a perceber o que a filosofia fez por mim. Deu-me o gosto por uma pergunta que continuou a acompanhar-me muito depois de aprender a programar: <strong>se isto funcionar exactamente como o desenhámos, o que acontece à pessoa do outro lado?</strong></p>
+    </div>
+    <div style="border-left:4px solid #d6a542;background:#151515;padding:18px 22px;margin:34px 0;">
+      <h2 style="color:#d6a542;font-size:1.25em;line-height:1.4;margin:0 0 8px;">Nota editorial</h2>
+      <p style="margin:0;">Esta crónica parte do percurso pessoal de Francisco Gonçalves, do interesse precoce pela filosofia a uma vida dedicada à programação. As situações do formulário, da cobrança, do atendimento e da aplicação de IA são exemplos construídos para a reflexão. Não descrevem episódios biográficos, serviços identificados ou sistemas auditados.</p>
+    </div>
+    <h2 style="color:#d6a542;font-size:1.35em;">Referências internacionais</h2>
+    <ol style="padding-left:26px;">
+      <li id="fc-filosofia-ref-1" style="margin-bottom:14px;"><a href="https://plato.stanford.edu/archives/fall2025/entries/computer-science/" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">Stanford Encyclopedia of Philosophy · <em>The Philosophy of Computer Science</em></a><br><span style="color:#cfcfcf;">Edição de outono de 2025. As secções 2, 6 e 7 tratam da especificação, dos testes e do que significa dizer que um programa está correcto.</span></li>
+      <li id="fc-filosofia-ref-2" style="margin-bottom:14px;"><a href="https://acm.org/binaries/content/assets/about/acm-code-of-ethics-and-professional-conduct.pdf#page=2" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">Association for Computing Machinery · <em>ACM Code of Ethics and Professional Conduct</em></a><br><span style="color:#cfcfcf;">2018. Os princípios 1.2 e 2.5 pedem atenção aos danos e uma avaliação dos impactos e riscos dos sistemas.</span></li>
+      <li id="fc-filosofia-ref-3" style="margin-bottom:14px;"><a href="https://www.harvardmagazine.com/2000/01/code-is-law-html" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">Lawrence Lessig · Harvard Magazine · <em>Code Is Law</em></a><br><span style="color:#cfcfcf;">2000. Mostra como a arquitectura digital pode condicionar o que as pessoas conseguem fazer, para além do que a lei permite ou proíbe.</span></li>
+      <li id="fc-filosofia-ref-4" style="margin-bottom:14px;"><a href="https://doi.org/10.6028/NIST.AI.600-1" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">National Institute of Standards and Technology · <em>Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile</em></a><br><span style="color:#cfcfcf;">2024, NIST AI 600-1. A secção 2.2 descreve o risco de os modelos gerarem conteúdo falso ou errado com aparência de confiança.</span></li>
+      <li id="fc-filosofia-ref-5" style="margin-bottom:14px;"><a href="https://www.unesco.org/en/legal-affairs/recommendation-ethics-artificial-intelligence" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">UNESCO · <em>Recommendation on the Ethics of Artificial Intelligence</em></a><br><span style="color:#cfcfcf;">2021. O texto enquadra a transparência, a explicabilidade e a supervisão humana como princípios da governação da inteligência artificial.</span></li>
+    </ol>
+    <div style="margin-top:42px;padding-top:20px;border-top:1px solid #333;">
+      <p style="color:#cfcfcf;"><strong itemprop="author" style="color:#d6a542;">Francisco Gonçalves</strong><br>Fragmentos do Caos<br>FC-Chronic-News</p>
+    </div>
+  </div>
+</div>
+
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>

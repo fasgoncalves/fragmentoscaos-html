@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoltaireAI: um Ollama DevStudio para Android</title>
+<meta name="description" content="VoltaireAI: um Ollama DevStudio para Android">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">VoltaireAI: um Ollama DevStudio para Android</h1>
+      <p class="meta">Publicado em 2026-12-19 11:00:00</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/voltaireai-ciclo-correcao_43b91c53.jpg" alt=""></figure>
+      <div class="post-content">
+        <!-- wp:paragraph -->
+<p><em>Um estúdio de desenvolvimento Android, movido por modelos de linguagem que correm no nosso próprio servidor, metido no bolso. Este artigo descreve a arquitetura do VoltaireAI 1.3.0, as decisões técnicas por trás dele e os problemas reais que teve de resolver pelo caminho.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">1. Porquê um DevStudio no telemóvel?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A maior parte das ferramentas de programação assistida por IA vive na nuvem de alguém: o código sai da nossa máquina, atravessa a Internet e é processado em servidores que não controlamos. Para muitos projetos isso é aceitável. Para outros, sobretudo em contextos educativos, institucionais ou simplesmente para quem valoriza a soberania sobre os seus dados, não é.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>O <a href="https://github.com/ollama/ollama" target="_blank" rel="noopener">Ollama</a> mudou esta equação: permite correr modelos abertos (Qwen, Llama, Gemma, DeepSeek, gpt-oss e outros) num servidor próprio, com uma API HTTP simples<sup>[1]</sup>. O VoltaireAI nasceu da pergunta óbvia que se segue: <strong>se o modelo já está no meu servidor, porque é que preciso de um portátil para lhe pedir uma app?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>O resultado é o <strong>VoltaireAI — Ollama DevStudio Android</strong>: uma app Android nativa que conversa com um modelo do Ollama à escolha e que, num segundo modo, gera projetos Android completos, prontos a compilar com Gradle, versionados localmente ou no GitHub.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">2. O que a app faz</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A app tem dois modos de trabalho, alternáveis na barra superior:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Conversa</strong>: perguntas técnicas e exemplos de código em streaming. As respostas respeitam a linguagem escolhida (Java ou Kotlin), o sistema de design (sem Material, Material 2, Material 3 ou Material You) e os componentes Material selecionados. Quando há um projeto aberto, o modelo recebe o seu contexto (nome, versão e ficheiros, até cerca de 60 mil caracteres).</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Criar app</strong>: descreve-se uma aplicação em linguagem natural e o modelo devolve as fontes de um projeto Android completo. Cada pedido seguinte altera o projeto atual. É possível ver os ficheiros, colar erros de compilação do Gradle para pedir uma correção e exportar o projeto em ZIP, com o Gradle Wrapper incluído.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Cada app gerada fica num <strong>repositório local</strong> com todas as versões (data, resumo, número de ficheiros, estado completo ou incompleto) e, desde a versão 1.3.0, pode também ser enviada para o <strong>GitHub</strong>, um commit por versão.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">3. Arquitetura</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A decisão estrutural mais importante foi separar o código em duas camadas. A camada <code>core/</code> é Kotlin puro, sem dependências do Android, o que permite testá-la na JVM com um servidor Ollama falso, sem emulador. A camada <code>ui/</code> contém tudo o que é específico da plataforma. A concorrência assenta em corrotinas Kotlin<sup>[12]</sup>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Componente</th><th>Camada</th><th>Responsabilidade</th></tr></thead><tbody><tr><td><code>OllamaClient</code></td><td>core</td><td>Cliente HTTP em streaming para <code>/api/tags</code>, <code>/api/show</code> e <code>/api/chat</code>; Ollama local ou Cloud</td></tr><tr><td><code>Prompts</code></td><td>core</td><td>Prompts de sistema para conversa e geração, com as regras de linguagem, design e estrutura</td></tr><tr><td><code>Repair</code></td><td>core</td><td>Descodificação tolerante de JSON e reparação de aspas e escapes</td></tr><tr><td><code>Generator</code></td><td>core</td><td>Orquestra a geração: continuação, recuperação de ficheiros, rondas, travões</td></tr><tr><td><code>ResourceMerge</code></td><td>core</td><td>Elimina recursos Android duplicados e corrige temas</td></tr><tr><td><code>ProjectExporter</code></td><td>core</td><td>Monta o projeto Gradle (esqueleto + ficheiros do modelo) e exporta ZIP</td></tr><tr><td><code>Repository</code></td><td>core</td><td>Repositório local versionado (<code>project.json</code> + <code>vN.json</code> por pacote)</td></tr><tr><td><code>GitHubClient</code></td><td>core</td><td>Envio de versões para o GitHub através da Git Database API</td></tr><tr><td><code>Engine</code> / <code>VoltaireService</code></td><td>ui</td><td>Estado global do processo e serviço em primeiro plano</td></tr><tr><td><code>MainActivity</code>, <code>MessageAdapter</code>, <code>Markdown</code></td><td>ui</td><td>Interface Material 3, lista de mensagens e renderização de Markdown</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>A app é escrita em Kotlin 2.1, usa Views com <a href="https://github.com/material-components/material-components-android" target="_blank" rel="noopener">Material Components for Android</a> 1.12<sup>[11]</sup>, tem <code>minSdk 26</code> (Android 8.0) e <code>targetSdk 36</code>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">4. A ligação ao Ollama</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>O Ollama expõe uma API REST na porta 11434. O VoltaireAI usa três pontos: <code>GET /api/tags</code> para listar os modelos instalados, <code>POST /api/show</code> para conhecer as capacidades de um modelo e <code>POST /api/chat</code> para a conversa propriamente dita<sup>[1]</sup>. Em modo streaming, a resposta chega como uma sequência de objetos JSON, um por linha, cada um com um pedaço do texto<sup>[2]</sup>:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>curl http://SERVIDOR:11434/api/chat -d &#x27;{
+  &quot;model&quot;: &quot;qwen2.5-coder:14b&quot;,
+  &quot;messages&quot;: [
+    {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;És um engenheiro Android...&quot;},
+    {&quot;role&quot;: &quot;user&quot;,   &quot;content&quot;: &quot;Cria uma app de registo de garantias&quot;}
+  ],
+  &quot;stream&quot;: true,
+  &quot;options&quot;: { &quot;num_ctx&quot;: 32768, &quot;num_predict&quot;: 16384, &quot;temperature&quot;: 0.18 }
+}&#x27;
+
+{&quot;message&quot;:{&quot;role&quot;:&quot;assistant&quot;,&quot;content&quot;:&quot;{\&quot;files\&quot;&quot;},&quot;done&quot;:false}
+{&quot;message&quot;:{&quot;role&quot;:&quot;assistant&quot;,&quot;content&quot;:&quot;: [{\&quot;path\&quot;&quot;},&quot;done&quot;:false}
+...
+{&quot;done&quot;:true,&quot;done_reason&quot;:&quot;length&quot;,&quot;eval_count&quot;:16384}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Três parâmetros merecem atenção. <code>num_ctx</code> define a janela de contexto; <code>num_predict</code> limita a saída; <code>temperature</code> controla a aleatoriedade. No modo Criar app a temperatura está fixa em 0,18: queremos código previsível, não criativo. Os valores por omissão são 16 384 tokens de saída e 32 768 de contexto, e o contexto sobe automaticamente (até 131 072) à medida que o projeto cresce. Para quem não tem servidor, a app suporta também o <strong>Ollama Cloud</strong>, com chave de API<sup>[3]</sup>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Do lado do servidor, o Ollama escuta por omissão apenas em <code>127.0.0.1</code>. Para o telemóvel lá chegar é preciso definir <code>OLLAMA_HOST=0.0.0.0:11434</code> no serviço<sup>[4]</sup>, mantendo a porta fechada à Internet e usando a rede local ou uma VPN como o Tailscale<sup>[22]</sup>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">5. O problema central: transformar texto em projetos</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Gerar uma app não é gerar um trecho de código. O modelo tem de devolver dezenas de ficheiros (Kotlin ou Java, layouts XML, recursos, manifesto) num formato que a app consiga interpretar sem ambiguidade. O VoltaireAI pede ao modelo um objeto JSON com uma lista de ficheiros, cada um com caminho e conteúdo. A literatura sobre modelos de código mostra que a correção sintática e funcional está longe de garantida<sup>[16]</sup><sup>[17]</sup>, e a experiência confirmou-o rapidamente.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5.1 Reparação de JSON</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Código-fonte dentro de strings JSON é um campo minado: aspas por escapar, barras invertidas soltas, quebras de linha literais. A abordagem académica para este problema é a geração guiada por gramática, que restringe os tokens possíveis durante a descodificação<sup>[20]</sup>, e o Ollama oferece hoje saídas estruturadas com JSON Schema<sup>[5]</sup>. Mas nem todos os modelos e versões do servidor se comportam igualmente bem com restrições, e um ficheiro de 12 000 caracteres dentro de uma string continua frágil. Por isso o VoltaireAI aplica uma estratégia defensiva no cliente: um descodificador tolerante que tenta interpretar o JSON e, quando falha, repara aspas e escapes de forma heurística antes de desistir.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5.2 Respostas que não cabem na saída</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Num servidor modesto, uma app completa pode demorar quase uma hora a gerar e esbarrar no limite de <code>num_predict</code>. Quando isso acontece (<code>done_reason: "length"</code>), o <code>Generator</code> segue uma escada de recuperação:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Continuação por pré-preenchimento</strong>: reenvia a conversa com a resposta parcial como mensagem do assistente, para que o modelo continue exatamente onde parou (até duas vezes).</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Recuperação de ficheiros completos</strong>: se o JSON continuar cortado, extrai os ficheiros que chegaram inteiros e pede ao modelo <em>apenas os que faltam</em>, até oito rondas.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Gravação parcial</strong>: se tudo falhar mas já existir um projeto válido (com <code>MainActivity</code>), grava-o como versão incompleta; o utilizador escreve "continua" para pedir o resto.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>A isto juntam-se dois travões: um teto de 240 mil caracteres por pedido, somando todas as rondas, e um detetor de repetição que interrompe um modelo preso num ciclo. Em ambos os casos guarda-se o que está completo. O prompt pede também apps compactas (4 a 12 ficheiros, até cerca de 60 mil caracteres) com ficheiros abaixo de 12 mil caracteres.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5.3 Recursos duplicados</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Um erro recorrente na compilação dos projetos exportados era <em>Duplicate resources</em>: o esqueleto fixo definia <code>app_name</code> e o tema <code>VoltaireTheme</code>, e o modelo voltava a defini-los nos seus <code>strings.xml</code> e <code>themes.xml</code>. O <code>ResourceMerge</code> resolve-o de forma determinista: o esqueleto omite as chaves que o modelo definiu, recursos repetidos entre ficheiros de <code>res/values</code> são removidos (fica o primeiro) e, se o tema pai escolhido pelo modelo não servir ao sistema de design selecionado, é corrigido.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5.4 O ciclo de correção</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>O telemóvel não compila o projeto gerado: exporta-o para o Android Studio ou para um servidor de build. Quando a compilação falha, o utilizador cola os erros do Gradle na app e o modelo propõe uma correção. É o padrão de <em>self-repair</em> estudado por Chen et al.<sup>[19]</sup> e avaliado criticamente por Olausson et al.<sup>[18]</sup>: o retorno do compilador melhora significativamente os resultados, mas a qualidade do diagnóstico conta mais do que o número de tentativas. Por isso a app envia o erro verbatim, junto com os ficheiros envolvidos, em vez de um resumo.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">6. Trabalho longo num sistema que mata processos</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>O Android é agressivo com processos em segundo plano. Um pedido que demora 40 minutos não sobrevive a um ecrã desligado se correr numa <code>Activity</code>. Desde a versão 1.1.0, o estado vive num <code>Engine</code> global ao processo, e cada pedido corre dentro de um <strong>serviço em primeiro plano</strong> do tipo <code>dataSync</code><sup>[6]</sup>, com notificação persistente (e botão Parar), <em>wake lock</em> parcial para o CPU e <em>Wi-Fi lock</em><sup>[7]</sup>. No fim, uma notificação apresenta o resultado. A progressão é visível: "A gerar a app · a escrever GarantiaAdapter.kt · 4 ficheiros prontos · 52 300 caracteres".</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;uses-permission android:name=&quot;android.permission.FOREGROUND_SERVICE&quot;/&gt;
+&lt;uses-permission android:name=&quot;android.permission.FOREGROUND_SERVICE_DATA_SYNC&quot;/&gt;
+&lt;uses-permission android:name=&quot;android.permission.POST_NOTIFICATIONS&quot;/&gt;
+&lt;uses-permission android:name=&quot;android.permission.WAKE_LOCK&quot;/&gt;
+
+&lt;service android:name=&quot;.ui.VoltaireService&quot;
+         android:exported=&quot;false&quot;
+         android:foregroundServiceType=&quot;dataSync&quot;/&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Em alguns fabricantes com gestão de energia própria é ainda necessário retirar a app da otimização de bateria; a app tem um atalho no menu para isso.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">7. Design: de Material 2 a Material You</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>O utilizador escolhe o sistema de design do projeto gerado: sem Material, Material 2 (<code>MaterialComponents</code>), Material 3 ou Material You (M3 com cores dinâmicas)<sup>[10]</sup>. Pode também marcar vários componentes (barra superior, botão flutuante, cartões, campos de texto, navegação inferior, separadores, menu lateral, diálogos, folha inferior, interruptores, slider, seletores de data e hora, pesquisa). O modelo usa-os onde fizerem sentido e o exportador aplica o tema pai correto a cada opção. A própria app tem um ícone adaptativo com versão monocromática para os ícones temáticos do Android 13+<sup>[9]</sup>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">8. Versões: repositório local e GitHub</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>O repositório local guarda cada projeto em <code>repositorio/&lt;pacote&gt;/</code>, com um <code>project.json</code> de metadados e um ficheiro por versão. Cada versão pode ser aberta (o modo Criar app retoma com as opções do projeto), exportada em ZIP ou enviada para o GitHub.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>O envio para o GitHub não usa <code>git</code> nem a API de conteúdos ficheiro a ficheiro. Usa a <strong>Git Database API</strong><sup>[14]</sup>, que permite construir um commit atómico com qualquer número de ficheiros em poucas chamadas:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>GET  /repos/{dono}/{repo}/git/ref/heads/{ramo}     -&gt; SHA do commit atual
+GET  /repos/{dono}/{repo}/git/commits/{sha}         -&gt; SHA da árvore base
+GET  /repos/{dono}/{repo}/git/trees/{sha}?recursive=1  -&gt; ficheiros existentes
+POST /repos/{dono}/{repo}/git/blobs                 -&gt; um blob por ficheiro
+POST /repos/{dono}/{repo}/git/trees                 -&gt; nova árvore (base_tree + alterações + remoções)
+POST /repos/{dono}/{repo}/git/commits               -&gt; commit &quot;VoltaireAI vN: resumo&quot;
+PATCH /repos/{dono}/{repo}/git/refs/heads/{ramo}    -&gt; avança o ramo</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Cada versão torna-se um commit numa pasta com o nome do pacote (por exemplo, <code>pt.softelabs.garantias/</code>), com o projeto Gradle completo e o Gradle Wrapper<sup>[13]</sup>, pronto para um pipeline de CI. Ficheiros que deixaram de existir são apagados no mesmo commit. Se o repositório não existir, é criado como privado. A autenticação usa um <em>fine-grained personal access token</em> com permissão <em>Contents: Read and write</em> limitada a esse repositório<sup>[15]</sup>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">9. Segurança e privacidade</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Tráfego em claro só onde é inevitável</strong>: o Ollama local fala HTTP. A app permite-o através de uma <em>network security configuration</em><sup>[8]</sup>, e a recomendação é usá-lo apenas em redes privadas ou dentro de uma VPN.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Segredos no dispositivo</strong>: a chave do Ollama Cloud e o token do GitHub ficam apenas no telemóvel, com o backup da app desativado para não irem parar a cópias de segurança na nuvem.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Privilégio mínimo</strong>: tokens de granularidade fina, limitados a um repositório e às permissões estritamente necessárias.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Referencial</strong>: estas escolhas seguem as recomendações do OWASP MASVS para armazenamento e comunicação<sup>[21]</sup>.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">10. Limites e lições</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>O VoltaireAI não pretende substituir o Android Studio. O projeto gerado é compilado noutro sítio, a qualidade depende muito do modelo escolhido e do hardware do servidor, e apps grandes continuam fora do alcance de uma única geração. A revisão sistemática de Hou et al. resume bem o estado da arte: os LLM são úteis em praticamente todas as fases da engenharia de software, mas a validação, o contexto e a integração com ferramentas determinam o valor real<sup>[17]</sup>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A principal lição do projeto é que <strong>a robustez está no cliente</strong>. Um modelo local, num servidor modesto, corta respostas, repete-se, escapa mal as aspas e redefine recursos. Cada uma destas falhas foi resolvida com código determinista à volta do modelo: reparação, continuação, recuperação parcial, travões, fusão de recursos. É esse invólucro que transforma um modelo de linguagem numa ferramenta de trabalho.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>Menos profetas da IA, mais projetos que funcionem.</p>
+<!-- /wp:paragraph --></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+<div style="margin-top:2em;padding:1.2em 1.5em;border-left:4px solid #6c4cf1;background:#f5f3ff;border-radius:8px;">
+  <p style="margin:0;font-size:1.05em;">
+    📩 Para mais informações contacte-nos em
+    <a href="mailto:support@softelabs.pt" style="color:#6c4cf1;font-weight:600;text-decoration:none;">support@softelabs.pt</a>
+  </p>
+</div>
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Referências</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>[1] <a href="https://docs.ollama.com/api/chat" target="_blank" rel="noopener">Ollama — API reference: Chat (POST /api/chat)</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[2] <a href="https://docs.ollama.com/capabilities/streaming" target="_blank" rel="noopener">Ollama — Streaming responses</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[3] <a href="https://docs.ollama.com/cloud" target="_blank" rel="noopener">Ollama — Cloud models and API authentication</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[4] <a href="https://docs.ollama.com/faq" target="_blank" rel="noopener">Ollama — FAQ (OLLAMA_HOST, exposição na rede)</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[5] <a href="https://ollama.com/blog/structured-outputs" target="_blank" rel="noopener">Ollama Blog — Structured outputs</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[6] <a href="https://developer.android.com/develop/background-work/services/fgs/service-types" target="_blank" rel="noopener">Android Developers — Foreground service types (dataSync)</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[7] <a href="https://developer.android.com/develop/background-work/background-tasks/awake/wakelock" target="_blank" rel="noopener">Android Developers — Keep the device awake (wake locks)</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[8] <a href="https://developer.android.com/privacy-and-security/security-config" target="_blank" rel="noopener">Android Developers — Network security configuration</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[9] <a href="https://developer.android.com/develop/ui/views/launch/icon_design_adaptive" target="_blank" rel="noopener">Android Developers — Adaptive icons</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[10] <a href="https://m3.material.io/" target="_blank" rel="noopener">Google — Material Design 3</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[11] <a href="https://github.com/material-components/material-components-android" target="_blank" rel="noopener">Material Components for Android (GitHub)</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[12] <a href="https://kotlinlang.org/docs/coroutines-overview.html" target="_blank" rel="noopener">Kotlin — Coroutines overview</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[13] <a href="https://docs.gradle.org/current/userguide/gradle_wrapper.html" target="_blank" rel="noopener">Gradle — The Gradle Wrapper</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[14] <a href="https://docs.github.com/en/rest/git" target="_blank" rel="noopener">GitHub Docs — REST API: Git database (blobs, trees, commits, refs)</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[15] <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank" rel="noopener">GitHub Docs — Managing personal access tokens (fine-grained)</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[16] <a href="https://arxiv.org/abs/2107.03374" target="_blank" rel="noopener">Chen, M. et al. (2021). Evaluating Large Language Models Trained on Code. arXiv:2107.03374</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[17] <a href="https://arxiv.org/abs/2308.10620" target="_blank" rel="noopener">Hou, X. et al. (2024). Large Language Models for Software Engineering: A Systematic Literature Review. ACM TOSEM. arXiv:2308.10620</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[18] <a href="https://arxiv.org/abs/2306.09896" target="_blank" rel="noopener">Olausson, T. X. et al. (2024). Is Self-Repair a Silver Bullet for Code Generation? ICLR 2024. arXiv:2306.09896</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[19] <a href="https://arxiv.org/abs/2304.05128" target="_blank" rel="noopener">Chen, X. et al. (2023). Teaching Large Language Models to Self-Debug. arXiv:2304.05128</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[20] <a href="https://arxiv.org/abs/2307.09702" target="_blank" rel="noopener">Willard, B. T. &amp; Louf, R. (2023). Efficient Guided Generation for Large Language Models. arXiv:2307.09702</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[21] <a href="https://mas.owasp.org/" target="_blank" rel="noopener">OWASP — Mobile Application Security (MASVS/MASTG)</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[22] <a href="https://tailscale.com/kb" target="_blank" rel="noopener">Tailscale — Documentação (rede privada WireGuard)</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p><em>VoltaireAI é um projeto SofteLabs. Versão descrita: 1.3.0 (dezembro de 2026).</em></p>
+<!-- /wp:paragraph -->
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
