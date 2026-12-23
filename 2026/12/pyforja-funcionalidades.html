@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PyForja 1.1: tudo o que a app faz, do pedido ao projeto Python validado</title>
+<meta name="description" content="PyForja 1.1: tudo o que a app faz, do pedido ao projeto Python validado">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">PyForja 1.1: tudo o que a app faz, do pedido ao projeto Python validado</h1>
+      <p class="meta">Publicado em 2026-12-22 14:44:35</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/pyforja-f-capa_537a6214.jpg" alt=""></figure>
+      <div class="post-content">
+        <!-- wp:paragraph -->
+<p><em>A 19 de dezembro, o PyForja ia na versão 1.0.3. Hoje vai na 1.1.0. Entretanto passou a planear antes de escrever, a guardar o que foi pedido e aprovado, a documentar cada projeto, a escolher a versão do NiceGUI, a ligar-se ao Ollama Cloud e ao Claude, e a validar os projetos num contentor isolado. Este artigo é uma visita guiada ao que a app faz hoje, para quem a usa.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Para a arquitetura e as decisões técnicas de base, veja o artigo anterior, <a href="/pyforja-ollama-projetos-python-android/" target="_blank" rel="noopener">PyForja: forjar projetos Python com o Ollama, a partir do Android</a>. O PyForja é a app irmã do <a href="/voltaireai-funcionalidades/" target="_blank" rel="noopener">VoltaireAI</a>: o mesmo princípio, mas para Python.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="/wp-content/uploads/2026/12/pyforja-f-funcionalidades.jpg"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/pyforja-f-funcionalidades_d2d2ad46.jpg" alt="Mapa das funcionalidades do PyForja 1.1.0 organizadas em oito áreas"/></a><figcaption class="wp-element-caption">Figura 1. O PyForja 1.1.0 em oito áreas, do pedido ao projeto validado.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">1. Três motores de IA, um de cada vez</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Fornecedor</th><th>Para quem</th><th>Como se liga</th></tr></thead><tbody><tr><td><strong>Ollama local</strong><sup>[1]</sup></td><td>Quem quer que o código nunca saia da sua rede</td><td>Endereço do servidor; lista dos modelos instalados</td></tr><tr><td><strong>Ollama Cloud</strong><sup>[3]</sup></td><td>Quem quer modelos abertos grandes sem hardware próprio</td><td>Chave do ollama.com, cifrada no telemóvel</td></tr><tr><td><strong>Claude (Anthropic)</strong><sup>[4]</sup></td><td>Quem quer um modelo comercial de topo</td><td>Chave da Anthropic; Claude Sonnet 5.6 por omissão e a lista de modelos da conta</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>O Claude, a novidade da 1.1.0, usa a biblioteca oficial da Anthropic para Java<sup>[5]</sup> e funciona em todas as fases: conversa, criação, planeamento, correções e autocorreção depois da validação. A app adapta-se a ele: continuação de respostas cortadas com um novo pedido, raciocínio controlado pelo esforço (baixo nas correções, médio no resto) e saída entre 32 000 e 128 000 tokens.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A ligação ao Ollama Cloud ficou mais robusta na 1.0.9. A chave colada é limpa (aceita a linha <code>export OLLAMA_API_KEY=…</code>, aspas, espaços e caracteres invisíveis do copiar e colar), e os erros de autenticação mostram o motivo do servidor e um resumo da chave (tamanho e últimos quatro caracteres), nunca a chave toda. Em todos os pedidos de geração, a app pede o raciocínio mínimo que o modelo aceita<sup>[2]</sup>. Se mesmo assim o modelo gastar a saída toda a pensar, o pedido repete-se com menos raciocínio e o dobro da saída.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">2. Descrever o projeto</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Tipo</strong>: linha de comandos, biblioteca, API web (FastAPI<sup>[16]</sup>), app web (Flask), interface web (NiceGUI<sup>[13]</sup>), interface gráfica (Tkinter), dados e automação.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Python mínimo</strong>: 3.10 por omissão, para correr nas distribuições LTS ainda muito usadas, ou 3.11 a 3.13.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Versão do NiceGUI</strong>: 3.x por omissão, 2.x, 1.x legado, sem restrição ou uma versão exata. A escolha entra nos prompts e é imposta no <code>requirements.txt</code> e no <code>pyproject.toml</code>, mesmo que o modelo proponha outra.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Extras</strong>: tipos e mypy, docstrings, logging, SQLite, asyncio, <code>.env</code>, documentação, Dockerfile, CI, gráficos com Apache ECharts<sup>[14]</sup> e métricas do sistema com psutil<sup>[15]</sup>. Os dois últimos ligam-se sozinhos quando o pedido fala de CPU, memória, rede ou gráficos.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Projeto novo ou alteração?</strong> Quando o pedido parece descrever outro programa e há um projeto aberto, a app pergunta se é um projeto novo, em vez de aplicar o pedido ao projeto errado.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">3. Planear antes de escrever</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Pedir um projeto inteiro de uma vez a um modelo local é pedir-lhe que mantenha tudo na cabeça ao mesmo tempo. O PyForja divide o trabalho em duas fases:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Plano</strong>: o modelo devolve uma lista de requisitos numerados e uma sequência de etapas. Cada etapa declara os ficheiros que vai escrever (no máximo cinco), os contratos entre eles (funções, classes, assinaturas) e os requisitos que cumpre. A app valida o plano: todos os requisitos têm de ter etapa, e o ponto de entrada, o README e os testes têm de estar previstos.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Execução</strong>: cada etapa só pode escrever os ficheiros que declarou. O que o modelo tentar escrever fora disso é ignorado. No fim, faltar um ficheiro do plano é um erro bloqueante.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Esta separação entre o que fazer e como fazer reduz as alucinações de APIs e de estrutura, porque cada etapa tem um contexto pequeno e um contrato claro<sup>[20]</sup>. O plano fica guardado com o projeto e serve para as alterações seguintes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="/wp-content/uploads/2026/12/pyforja-f-plano.jpg"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/pyforja-f-plano_d7945543.jpg" alt="Geração planeada: requisitos, etapas com ficheiros declarados e contratos, verificação de cobertura e execução etapa a etapa"/></a><figcaption class="wp-element-caption">Figura 2. Geração planeada: cada etapa só escreve os ficheiros que declarou, e todos os requisitos têm de ficar cobertos.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">4. Memória do que foi pedido</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Cada projeto guarda o pedido original e a lista de alterações aprovadas desde então. Isto serve três coisas. O modelo recebe sempre o contexto certo, mesmo dez versões depois. A verificação de qualidade compara o código com o que foi pedido. E a documentação do projeto mostra a história completa. Valores de configuração escritos no pedido (endereço, porta, intervalo de atualização, número de versão) são lidos e aplicados automaticamente.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">5. Verificar sem executar</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>O telemóvel não corre Python. Por isso, antes de entregar, a app faz uma verificação estática:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Código</strong>: parênteses e strings sem fecho, nomes usados sem import, imports entre módulos do projeto que não batem certo.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>APIs inventadas</strong>: um catálogo de erros que os modelos repetem no NiceGUI, no psutil e em bibliotecas de criptografia, cada um com a correção a sugerir.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Evidência dos requisitos</strong>: se o pedido fala de CPU, memória ou rede, o código tem de chamar as funções do psutil correspondentes; se pede gráficos, tem de usar <code>ui.echart</code>; se diz "sem base de dados", não pode importar <code>sqlite3</code>.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Dependências</strong>: os imports reais são traduzidos para os nomes certos no PyPI, para que um nome inventado pelo modelo nunca chegue ao pip<sup>[19]</sup><sup>[22]</sup>.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Se houver problemas, a app faz uma ronda de correção com a lista exata. O que ficar por resolver aparece na resposta. A literatura mostra que é a qualidade do diagnóstico, mais do que o número de tentativas, que faz a diferença na autocorreção<sup>[21]</sup>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">6. Um projeto que corre e se explica</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>O ZIP exportado (ou o commit no GitHub) traz tudo para correr com um só comando, sem instalar o projeto nem fazer build<sup>[7]</sup><sup>[8]</sup>:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>bash executar.sh             # cria o .venv, instala requirements.txt e arranca
+bash executar.sh testes      # pytest
+bash executar.sh verificar   # compileall + pytest + pip check -&gt; verificacao.txt
+bash executar.sh reinstalar  # recomeça o ambiente do zero</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong><code>verificar</code></strong> corre <code>compileall</code><sup>[9]</sup>, <code>pytest</code><sup>[12]</sup> e <code>pip check</code><sup>[10]</sup>, mostra tudo e guarda em <code>verificacao.txt</code>. Se falhar, cola-se esse ficheiro na app e o modelo corrige.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong><code>.config</code></strong> nos projetos web, com o endereço, a porta e o intervalo de atualização. É lido por um módulo de configuração escrito pela app; variáveis de ambiente com o mesmo nome têm prioridade.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong><code>PROJETO.md</code></strong>, escrito pela app e não pelo modelo: os pedidos feitos em cada versão, a arquitetura (arranque, configuração, dependências, quem importa quem) e uma tabela com todos os ficheiros, o que fazem e quantas linhas têm.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong><code>pyproject.toml</code></strong> conforme o PEP 621<sup>[6]</sup>, requisitos, <code>.gitignore</code> e, se escolhidos, Dockerfile e GitHub Actions, sempre gerados pela app.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="/wp-content/uploads/2026/12/pyforja-f-projeto.jpg"><img src="/wp-content/uploads/2026/12/pyforja-f-projeto.jpg" alt="Anatomia de um projeto exportado pelo PyForja: scripts de execução, configuração, documentação, código e testes"/></a><figcaption class="wp-element-caption">Figura 3. O que vem num projeto exportado e quem o escreve: o modelo ou a app.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">7. Validação independente num contentor isolado</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Os testes de um projeto gerado são escritos pelo mesmo modelo que escreveu o código. Não chegam para provar que funciona. Por isso, o PyForja tem um <strong>validador independente opcional</strong>: um pequeno serviço HTTP autenticado, que corre numa máquina Linux à escolha (de preferência uma VM dedicada) e não precisa do Ollama.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Quando o validador está configurado, cada projeto gerado é enviado para lá e verificado num contentor Docker descartável<sup>[17]</sup>, <strong>sem rede</strong>, com utilizador sem privilégios, limites de recursos e o código montado só para leitura. As dependências instalam-se apenas a partir de um <em>wheelhouse</em> preparado e revisto pelo operador<sup>[11]</sup>: em execução, nada vem da Internet. O validador confirma:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>a integridade do ZIP (SHA-256) e os caminhos lá dentro;</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>a instalação offline das dependências;</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><code>compileall</code> em todos os módulos e testes;</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><code>pytest</code>, sendo que zero testes recolhidos conta como erro;</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><code>pip check</code>;</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>o arranque real</strong>: uma app web tem de responder HTTP 200 numa porta efémera, uma API FastAPI tem de servir o <code>/openapi.json</code>, e os outros tipos têm de importar sem erros.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Se a validação falhar, a app faz uma <strong>autocorreção</strong> com o relatório e valida outra vez. O resultado das duas tentativas fica registado na versão. O validador só recebe o projeto: os tokens do GitHub e as chaves dos modelos nunca lhe são enviados.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="/wp-content/uploads/2026/12/pyforja-f-validador.jpg"><img src="/wp-content/uploads/2026/12/pyforja-f-validador.jpg" alt="Fluxo do validador independente: envio do ZIP, contentor Docker sem rede, verificações, relatório e autocorreção"/></a><figcaption class="wp-element-caption">Figura 4. O validador independente: um contentor descartável e sem rede verifica se o projeto instala, passa nos testes e arranca de verdade.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">8. Privacidade e segurança</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Chaves cifradas</strong>: as chaves do Ollama Cloud e da Anthropic, o token do GitHub e o token do validador ficam cifrados com uma chave AES-GCM do Android Keystore<sup>[18]</sup>, e as versões antigas guardadas em claro são migradas.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Diagnóstico opcional e privado</strong>: um registo local de cada geração (incluindo os tokens gastos pelo Claude), desligado por omissão, que esconde as chaves conhecidas e nunca regista cabeçalhos HTTP.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Nada corre no telemóvel</strong>: o código só é executado onde o utilizador decidir, num ambiente virtual ou no contentor do validador.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Validador fechado</strong>: com token obrigatório, sem exposição à Internet, e com HTTP permitido apenas em localhost ou dentro de uma VPN.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">9. Versões, GitHub e importação</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Todas as versões ficam no repositório local do telemóvel, com o pedido, o resultado da verificação e o relatório da validação. Cada versão pode ser aberta, exportada em ZIP ou enviada para o GitHub (um commit por versão, numa pasta com o nome do módulo). Um projeto corrigido à mão regressa com <strong>Importar projeto ZIP</strong>, como nova versão do mesmo módulo.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Limites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>O PyForja continua a depender do modelo escolhido. A verificação estática é heurística, o validador mostra que o projeto instala, passa nos testes e arranca, mas não confirma todos os critérios funcionais de uma app complexa. Para isso é preciso uma suite de aceitação independente, com dados e comportamentos esperados. E o código deve ser lido antes de ir para produção. O que mudou desde a 1.0.3 é a quantidade de evidência: hoje, cada projeto chega com um plano, uma história, uma documentação e, se quisermos, um relatório de validação feito por uma máquina que não confia no modelo.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>Diz o que queres. A IA forja o código. A PyForja prova que corre.</p>
+<!-- /wp:paragraph --></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Referências</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>[1] <a href="https://docs.ollama.com/api/chat" target="_blank" rel="noopener">Ollama — API reference: Chat (POST /api/chat)</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[2] <a href="https://docs.ollama.com/capabilities/thinking" target="_blank" rel="noopener">Ollama — Thinking (campo think e níveis de raciocínio)</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[3] <a href="https://docs.ollama.com/cloud" target="_blank" rel="noopener">Ollama — Cloud</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[4] <a href="https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions" target="_blank" rel="noopener">Anthropic — Claude models: IDs and versions</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[5] <a href="https://github.com/anthropics/anthropic-sdk-java" target="_blank" rel="noopener">Anthropic — SDK oficial para Java (anthropic-sdk-java)</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[6] <a href="https://peps.python.org/pep-0621/" target="_blank" rel="noopener">PEP 621 — Storing project metadata in pyproject.toml</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[7] <a href="https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/" target="_blank" rel="noopener">Python Packaging User Guide — src layout vs flat layout</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[8] <a href="https://docs.python.org/3/library/venv.html" target="_blank" rel="noopener">Python docs — venv: creation of virtual environments</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[9] <a href="https://docs.python.org/3/library/compileall.html" target="_blank" rel="noopener">Python docs — compileall: byte-compile Python libraries</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[10] <a href="https://pip.pypa.io/en/stable/cli/pip_check/" target="_blank" rel="noopener">pip — pip check</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[11] <a href="https://pip.pypa.io/en/stable/cli/pip_download/" target="_blank" rel="noopener">pip — pip download (wheelhouse para instalação offline)</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[12] <a href="https://docs.pytest.org/en/stable/" target="_blank" rel="noopener">pytest — Documentation</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[13] <a href="https://nicegui.io/documentation" target="_blank" rel="noopener">NiceGUI — Documentation</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[14] <a href="https://echarts.apache.org/" target="_blank" rel="noopener">Apache ECharts</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[15] <a href="https://psutil.readthedocs.io/" target="_blank" rel="noopener">psutil — Documentation</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[16] <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener">FastAPI — Documentation</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[17] <a href="https://docs.docker.com/engine/security/" target="_blank" rel="noopener">Docker Docs — Docker Engine security</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[18] <a href="https://developer.android.com/privacy-and-security/keystore" target="_blank" rel="noopener">Android Developers — Android Keystore system</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[19] <a href="https://arxiv.org/abs/2406.10279" target="_blank" rel="noopener">Spracklen, J. et al. (2025). We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs. USENIX Security 2025. arXiv:2406.10279</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[20] <a href="https://arxiv.org/abs/2407.09726" target="_blank" rel="noopener">Jain, N. et al. (2025). On Mitigating Code LLM Hallucinations with API Documentation. ICSE-SEIP 2025. arXiv:2407.09726</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[21] <a href="https://arxiv.org/abs/2306.09896" target="_blank" rel="noopener">Olausson, T. X. et al. (2024). Is Self-Repair a Silver Bullet for Code Generation? ICLR 2024. arXiv:2306.09896</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>[22] <a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP — Top 10 for Large Language Model Applications</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p><em>PyForja é um projeto SofteLabs. Versão descrita: 1.1.0 (dezembro de 2026). Contacto: support@softelabs.pt</em></p>
+<!-- /wp:paragraph -->
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
