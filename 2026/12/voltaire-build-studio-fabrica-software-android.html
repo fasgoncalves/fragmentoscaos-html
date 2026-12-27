@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voltaire Build Studio: transformar um dispositivo Android numa fábrica de software</title>
+<meta name="description" content="Voltaire Build Studio: transformar um dispositivo Android numa fábrica de software">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">Voltaire Build Studio: transformar um dispositivo Android numa fábrica de software</h1>
+      <p class="meta">Publicado em 2026-12-23 12:15:00</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/file_00000000134c82109be0bd1049f42f9d_54bcfec6.jpg" alt=""></figure>
+      <div class="post-content">
+        <div class="fc-chronic-news" lang="pt-PT" itemscope itemtype="https://schema.org/Article" style="background:#0b0b0b;color:#e8eef4;font-family:Georgia,'Times New Roman',serif;line-height:1.9;padding:10px;text-align:left;overflow-wrap:break-word;">
+  <div style="display:none;"><meta itemprop="description" content="Como configurar e utilizar o Voltaire Build Studio 1.1.3, a aplicação Android da SofteLabs que coordena compilação, assinatura e auditoria num servidor Linux com Android Studio e SDK 36."><meta itemprop="dateCreated" content="2026-12-19"><meta itemprop="publisher" content="Fragmentos do Caos"></div>
+  <div style="max-width:900px;margin:auto;padding:10px;">
+    <p style="color:#d6a542;text-align:center;font-size:.8em;letter-spacing:.12em;margin:0;">FRAGMENTOS DO CAOS · ARTIGO TÉCNICO · SOFTELABS</p>
+    <h1 itemprop="headline" style="color:#d6a542;text-align:center;font-size:clamp(1.7em,5vw,2.2em);line-height:1.35;margin:15px 0;">Voltaire Build Studio: transformar um dispositivo Android numa fábrica de software</h1>
+    <p style="text-align:center;color:#cfcfcf;font-size:1.1em;font-style:italic;margin-bottom:32px;">Compilação remota, assinatura digital e auditoria de APK e AAB numa infraestrutura Linux privada.</p>
+    <div itemprop="articleBody">
+      <p style="color:#e8eef4;margin:0 0 18px;">Durante décadas, o desenvolvimento de software esteve associado a uma estação de trabalho onde residiam o código, o compilador e as ferramentas de distribuição. A virtualização e a engenharia de sistemas distribuídos permitiram separar estas responsabilidades. O <strong>Voltaire Build Studio</strong>, desenvolvido pela SofteLabs, leva essa separação até ao dispositivo móvel: um smartphone ou tablet Android passa a comandar uma infraestrutura de compilação privada, sem ter de executar localmente o Gradle, o JDK ou o Android SDK.</p>
+      <p style="color:#e8eef4;margin:0 0 18px;">O resultado é uma pequena fábrica de software autoalojada. O cliente móvel organiza o processo; o servidor Linux executa a compilação, a assinatura e a auditoria; o artefacto regressa ao dispositivo, acompanhado, quando disponíveis, de relatórios de qualidade. A ideia não é recriar o Android Studio num ecrã de seis polegadas, mas utilizar a sua cadeia de ferramentas de forma remota. <sup><a href="/#fc-voltaire-ref-1" aria-label="Referência 1" style="color:#ffcc66;">[1]</a></sup></p>
+      <blockquote style="margin:30px 0;padding:16px 21px;border-left:4px solid #d6a542;background:#17140f;color:#f1dfb6;font-style:italic;line-height:1.75;"><p style="color:#f1dfb6;margin:0;">O telemóvel é o posto de comando. O servidor é a fábrica. A assinatura digital estabelece a identidade do produto; a auditoria fornece evidência sobre o que foi produzido.</p></blockquote>
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">Uma arquitetura distribuída em três camadas</h2>
+      <p style="color:#e8eef4;margin:0 0 18px;">No contexto SofteLabs, o servidor físico Voltaire pode alojar uma máquina virtual Linux dedicada, como a eLabs-SDK, preparada com Android Studio e as ferramentas do SDK. A app liga-se à VM por SSH e SFTP, através de uma rede local ou de uma VPN privada, como Tailscale. Não se trata de um servidor gráfico Android Studio: o IDE pode existir na VM, mas a compilação é executada pela linha de comandos, dispensando uma sessão gráfica ativa.</p>
+      <div style="overflow-x:auto;margin:18px 0 24px;"><table style="width:100%;border-collapse:collapse;font-size:.92em;line-height:1.55;"><thead><tr><th scope="col" style="text-align:left;color:#ffdc95;background:#211d16;border:1px solid #49433a;padding:10px;vertical-align:top;">Camada</th><th scope="col" style="text-align:left;color:#ffdc95;background:#211d16;border:1px solid #49433a;padding:10px;vertical-align:top;">Responsabilidade</th></tr></thead><tbody><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Cliente Android</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Configurar a sessão SSH, escolher o ZIP e o modo de build, mostrar a consola e receber APK, AAB e relatórios.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Servidor Linux</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Criar uma pasta de trabalho por operação, validar e extrair o ZIP, descobrir o SDK, executar Gradle, assinar e auditar.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Distribuição</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Instalação local de APK ou envio manual do AAB à Play Console. O Studio não publica autonomamente.</td></tr></tbody></table></div>
+      <div style="background:#111416;border:1px solid #343d46;padding:16px;text-align:center;line-height:1.6;border-radius:5px;margin:20px 0;"><p style="margin:0;color:#ffdc95;font-weight:bold;">CLIENTE ANDROID · VOLTAIRE BUILD STUDIO</p><p style="margin:5px 0;color:#c5ced8;">ZIP, configuração e comandos ↓ &nbsp; ↑ artefactos, logs e relatórios</p><p style="margin:5px 0;color:#a6d9cd;">SSH / SFTP · LAN ou VPN privada</p><p style="margin:7px 0;color:#ffdc95;font-weight:bold;">VM LINUX · eLabs-SDK</p><p style="margin:0;color:#e8eef4;">Validação ZIP → Gradle + SDK → assinatura → auditoria → SHA-256</p><p style="margin:10px 0 0;color:#a6d9cd;">APK → dispositivo &nbsp; | &nbsp; AAB → Play Console (envio manual)</p></div>
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">A configuração tecnológica da versão 1.1.3</h2>
+      <p style="color:#e8eef4;margin:0 0 18px;">A informação seguinte é extraída do código e da documentação da versão 1.1.3 DEV. Trata-se da configuração da própria app Build Studio, não de uma obrigação para todos os projetos que ela compila. O servidor deve possuir as ferramentas exigidas por cada projeto. A família AGP 8.10 suporta a API 36 e declara Gradle 8.11.1 e JDK 17 na sua matriz de compatibilidade. <sup><a href="/#fc-voltaire-ref-2" aria-label="Referência 2" style="color:#ffcc66;">[2]</a></sup></p>
+      <div style="overflow-x:auto;margin:18px 0 24px;"><table style="width:100%;border-collapse:collapse;font-size:.92em;line-height:1.55;"><thead><tr><th scope="col" style="text-align:left;color:#ffdc95;background:#211d16;border:1px solid #49433a;padding:10px;vertical-align:top;">Componente</th><th scope="col" style="text-align:left;color:#ffdc95;background:#211d16;border:1px solid #49433a;padding:10px;vertical-align:top;">Configuração da app</th></tr></thead><tbody><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Versão / versionCode</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">1.1.3 / 5</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Application ID</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;"><code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">pt.softelabs.voltairebuildstudio</code></td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Plataforma mínima</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Android 10 (API 29)</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">compileSdk / targetSdk</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">36 / 36 (Android 16)</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Android Gradle Plugin</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">8.10.1</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Gradle</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">8.11.1 (distribuição indicada pelo bootstrap do projeto)</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Java</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">17</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Comunicações</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">JSch (fork mwiede) 2.28.8; Bouncy Castle 1.86</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Assinatura DEV</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Android Build Tools estáveis ≥ 35.0.0 com apksigner e zipalign; 36.0.0 é uma opção adequada.</td></tr></tbody></table></div>
+      <p style="color:#e8eef4;margin:0 0 18px;">A escolha de versões deve ser deliberada. Instalar o SDK 36 no servidor não converte automaticamente um projeto antigo para Android 16 nem resolve incompatibilidades de plugins. O <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">compileSdk</code> define as APIs disponíveis na compilação; <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">targetSdk</code> indica o nível comportamental para o qual se destina a app; <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">minSdk</code> limita as versões Android em que pode ser instalada. A combinação de AGP, Gradle, JDK e dependências tem de ser coerente.</p>
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">Preparar o servidor Linux com Android Studio</h2>
+      <p style="color:#e8eef4;margin:0 0 18px;">Uma VM Ubuntu dedicada é uma base apropriada. Como ponto de partida, e não como requisito medido, sugere-se 4 vCPU, 8–16 GB de RAM e pelo menos 60 GB de armazenamento em SSD para um único programador. Projetos grandes, caches, NDK, emuladores e builds paralelos podem exigir substancialmente mais recursos. A conta de compilação deve ser dedicada e não privilegiada; restrinja o acesso SSH à LAN/VPN e não exponha o serviço desnecessariamente à Internet.</p>
+      <p style="color:#e8eef4;margin:0 0 18px;"><strong>1. Dependências do sistema.</strong> Exemplo para Ubuntu, executado por um administrador autorizado. A sessão normal de compilação deverá usar a conta dedicada.</p>
+      <pre style="background:#141b22;color:#e8eef4;border:1px solid #343d46;border-left:3px solid #d6a542;border-radius:4px;padding:14px 16px;font-family:Consolas,Monaco,monospace;font-size:.88em;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;tab-size:2;"><code style="background:transparent;color:#e8eef4;">sudo apt update
+sudo apt install openssh-server openjdk-17-jdk \
+  python3 unzip zip curl openssl ca-certificates
+sudo systemctl enable --now ssh
+java -version
+command -v keytool jarsigner python3 unzip sha256sum</code></pre>
+      <p style="color:#e8eef4;margin:0 0 18px;"><strong>2. Instalar Android Studio e preparar o SDK.</strong> Obtenha o IDE no <a style="color:#ffcc66;" href="https://developer.android.com/studio" target="_blank" rel="noopener noreferrer">site oficial do Android Studio</a>. Em Tools → SDK Manager, confirme a localização do SDK e instale a plataforma Android 16 (API 36), Android SDK Build Tools 36.0.0, Platform-Tools e Command-line Tools. O utilizador SSH deve ter acesso ao SDK e às caches. Se o servidor não tiver interface gráfica, basta instalar as ferramentas de linha de comandos oficiais, mantendo a estrutura <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">cmdline-tools/latest/bin</code>. <sup><a href="/#fc-voltaire-ref-3" aria-label="Referência 3" style="color:#ffcc66;">[3]</a></sup></p>
+      <p style="color:#e8eef4;margin:0 0 18px;"><strong>3. Configuração equivalente por linha de comandos.</strong> Depois de instalar os Command-line Tools na pasta do SDK, estes comandos exemplificam a instalação na conta de compilação. Se o SDK já existir noutra pasta, use essa localização. Aceite as licenças apresentadas apenas após a sua leitura.</p>
+      <pre style="background:#141b22;color:#e8eef4;border:1px solid #343d46;border-left:3px solid #d6a542;border-radius:4px;padding:14px 16px;font-family:Consolas,Monaco,monospace;font-size:.88em;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;tab-size:2;"><code style="background:transparent;color:#e8eef4;">export ANDROID_HOME=&quot;$HOME/Android/Sdk&quot;
+export PATH=&quot;$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH&quot;
+
+sdkmanager --sdk_root=&quot;$ANDROID_HOME&quot; --licenses
+sdkmanager --sdk_root=&quot;$ANDROID_HOME&quot; \
+  &quot;platform-tools&quot; &quot;platforms;android-36&quot; &quot;build-tools;36.0.0&quot;
+
+ls &quot;$ANDROID_HOME/platforms&quot;
+ls &quot;$ANDROID_HOME/build-tools&quot;
+&quot;$ANDROID_HOME/build-tools/36.0.0/apksigner&quot; version
+java -version</code></pre>
+      <p style="color:#e8eef4;margin:0 0 18px;">O ambiente SSH não interativo pode não carregar o mesmo perfil que um terminal gráfico. Por essa razão, o Build Studio aceita o caminho absoluto do SDK, procura também nas localizações conhecidas, exporta as variáveis de ambiente e atualiza <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">sdk.dir</code> em <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">local.properties</code> dentro do projeto extraído. Confirme igualmente que o JDK correto está acessível na sessão SSH. Use o Wrapper do projeto sempre que possível; não imponha uma versão global de Gradle a projetos com requisitos diferentes.</p>
+      <p style="color:#e8eef4;margin:0 0 18px;"><strong>4. Diagnóstico inicial.</strong> A distribuição da app inclui o script <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">scripts/verificar-servidor.sh</code>. Execute-o na conta que será usada pela aplicação.</p>
+      <pre style="background:#141b22;color:#e8eef4;border:1px solid #343d46;border-left:3px solid #d6a542;border-radius:4px;padding:14px 16px;font-family:Consolas,Monaco,monospace;font-size:.88em;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;tab-size:2;"><code style="background:transparent;color:#e8eef4;">bash scripts/verificar-servidor.sh
+df -h .
+free -h
+java -version</code></pre>
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">Configurar a aplicação no smartphone ou tablet</h2>
+      <p style="color:#e8eef4;margin:0 0 18px;">Abra a secção Build Factory. O endereço abaixo é ilustrativo — deve ser substituído pelo DNS ou IP privado da VM de compilação. O SDK tem de corresponder à pasta dessa mesma conta.</p>
+      <div style="overflow-x:auto;margin:18px 0 24px;"><table style="width:100%;border-collapse:collapse;font-size:.92em;line-height:1.55;"><thead><tr><th scope="col" style="text-align:left;color:#ffdc95;background:#211d16;border:1px solid #49433a;padding:10px;vertical-align:top;">Campo na app</th><th scope="col" style="text-align:left;color:#ffdc95;background:#211d16;border:1px solid #49433a;padding:10px;vertical-align:top;">Exemplo / instrução</th></tr></thead><tbody><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Servidor SSH</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;"><code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">build.exemplo.net</code> (ilustrativo; IP/DNS LAN ou VPN real)</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Porta</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">22, ou a porta SSH configurada</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Utilizador SSH</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;"><code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">androidbuild</code> (conta dedicada ilustrativa)</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Autenticação</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Palavra-passe ou chave privada SSH importada; se existir passphrase, introduzi-la.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Guardar password SSH/SFTP</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Opcional. A app guarda a password cifrada mediante AES-GCM e chave do Android Keystore, após autenticação bem-sucedida.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Pasta Android SDK</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;"><code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">/home/androidbuild/Android/Sdk</code> (exemplo). O valor original predefinido é <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">/root/Android/Sdk</code>; não implica que se deva compilar como root.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Tarefa Gradle</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;"><code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">:app:assembleDebug</code> (configurável apenas no modo Debug).</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Perfil Google Play</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Nome estável do perfil de upload associado à app de destino; não é necessário para APK Debug.</td></tr></tbody></table></div>
+      <p style="color:#e8eef4;margin:0 0 18px;">Prima <strong>TESTAR SSH / SFTP · INVENTÁRIO</strong>. Na primeira ligação, confira a fingerprint da chave de host por um canal independente antes de aceitar. O Studio utiliza um ficheiro privado <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">known_hosts</code> para manter essa confiança. A confirmação de uma chave SSH desconhecida não deve transformar-se num simples reflexo de clicar «Aceitar».</p>
+      <p style="color:#e8eef4;margin:0 0 18px;">O projeto a enviar deve estar num ZIP com <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">settings.gradle</code> ou <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">settings.gradle.kts</code>, ficheiros Gradle, código e recursos, idealmente incluindo o Wrapper completo. Exclua chaves, passwords, caches, artefactos gerados e ficheiros locais de ambiente. A app faz uma pré-validação da extração contra caminhos inseguros, links simbólicos e volumes descompactados excessivos; esta proteção não torna o conteúdo Gradle confiável.</p>
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">Três modos de compilação, três finalidades</h2>
+      <div style="overflow-x:auto;margin:18px 0 24px;"><table style="width:100%;border-collapse:collapse;font-size:.92em;line-height:1.55;"><thead><tr><th scope="col" style="text-align:left;color:#ffdc95;background:#211d16;border:1px solid #49433a;padding:10px;vertical-align:top;">Modo</th><th scope="col" style="text-align:left;color:#ffdc95;background:#211d16;border:1px solid #49433a;padding:10px;vertical-align:top;">Tarefa padrão / artefacto</th><th scope="col" style="text-align:left;color:#ffdc95;background:#211d16;border:1px solid #49433a;padding:10px;vertical-align:top;">Utilização</th></tr></thead><tbody><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">APK Debug</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;"><code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">:app:assembleDebug</code><br>APK</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Desenvolvimento, instalação e testes rápidos. Assinatura normal de debug do projeto.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">APK Release DEV</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;"><code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">:app:assembleRelease</code><br>APK assinado</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Distribuição de desenvolvimento controlada, com a chave dev existente no servidor.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Google Play AAB</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;"><code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">:app:bundleRelease</code><br>AAB assinado</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Preparação do bundle para envio à Play Console com a chave de upload escolhida.</td></tr></tbody></table></div>
+      <p style="color:#e8eef4;margin:0 0 18px;">O seletor de modo determina o tipo de artefacto. Os botões dedicados a DEV e Google Play selecionam automaticamente o modo correspondente. A execução pode ser integral ou por etapas: enviar ZIP, descompactar, compilar e descarregar. O servidor guarda o projeto em <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">~/voltaire-apk-builds</code> e localiza as saídas no módulo <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">app</code>. As tarefas de compilação têm um limite de 40 minutos nesta versão; a consola mostra o progresso e os erros devolvidos por SSH. <sup><a href="/#fc-voltaire-ref-1" aria-label="Referência 1" style="color:#ffcc66;">[1]</a></sup></p>
+      <p style="color:#e8eef4;margin:0 0 18px;">Depois do build, a transferência SFTP do artefacto é comparada com o SHA-256 produzido no servidor. Os ficheiros chegam a <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">Downloads/VoltaireStudio</code>. Um APK pode ser aberto para instalação mediante a autorização do Android; um AAB não é um APK diretamente instalável.</p>
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">Assinatura digital: o elemento que não se pode perder</h2>
+      <p style="color:#e8eef4;margin:0 0 18px;">A assinatura é parte da identidade de uma aplicação Android. Em condições normais, uma atualização do mesmo pacote deve conservar a identidade de assinatura esperada pelo dispositivo; mudar inesperadamente de chave pode impedir a atualização. Também não se deve confundir a chave de upload com a chave usada pelo Google Play para assinar os APK entregues aos utilizadores. <sup><a href="/#fc-voltaire-ref-4" aria-label="Referência 4" style="color:#ffcc66;">[4]</a></sup></p>
+      <p style="color:#e8eef4;margin:0 0 18px;"><strong>APK Release DEV.</strong> Desde a versão 1.1.2, o perfil <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">dev</code> é procurado na conta SSH que efetua o build. O Studio não cria nem substitui automaticamente essa chave. O perfil existente contém os ficheiros <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">upload.p12</code>, <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">storepass</code> e <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">alias</code> sob <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">$HOME/.config/voltaire-apk-builder/signing/dev/</code>. O diretório deve ter permissões 0700 e os ficheiros 0600; não são aceites links simbólicos nesses elementos.</p>
+      <p style="color:#e8eef4;margin:0 0 18px;">O assinador é transportado pela própria aplicação e executado por SSH. Requer um único APK release no diretório esperado, seleciona Build Tools estáveis compatíveis, alinha o APK com <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">zipalign -P 16</code>, aplica a assinatura por <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">apksigner</code>, compara a fingerprint SHA-256 do certificado com a chave dev e volta a verificar o alinhamento. Se o APK já vier assinado, este modo substitui a assinatura, pelo que só deve ser utilizado quando esta for a identidade pretendida. <sup><a href="/#fc-voltaire-ref-5" aria-label="Referência 5" style="color:#ffcc66;">[5]</a></sup></p>
+      <p style="color:#e8eef4;margin:0 0 18px;">A versão 1.1.3 corrigiu um detalhe operacional revelador: a leitura repetida de um ficheiro de password com uma única linha podia originar um erro de fim de ficheiro durante o <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">apksigner</code>. A correção fornece apenas a password do keystore PKCS12, deixando que a ferramenta a reutilize para a chave, sem prompt interativo. O perfil dev não é modificado.</p>
+      <p style="color:#e8eef4;margin:0 0 18px;"><strong>Google Play AAB.</strong> O servidor precisa do script <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">voltaire-sign-aab</code> instalado no caminho usado pela app. A partir da distribuição original do Build Studio, um administrador pode efetuar a instalação seguinte, depois de rever o script:</p>
+      <pre style="background:#141b22;color:#e8eef4;border:1px solid #343d46;border-left:3px solid #d6a542;border-radius:4px;padding:14px 16px;font-family:Consolas,Monaco,monospace;font-size:.88em;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;tab-size:2;"><code style="background:transparent;color:#e8eef4;">sudo install -m 0755 scripts/voltaire-sign-aab \
+  /usr/local/bin/voltaire-sign-aab
+command -v jarsigner
+command -v keytool</code></pre>
+      <p style="color:#e8eef4;margin:0 0 18px;">Escolha o perfil fixo na Build Factory. Para uma aplicação genuinamente nova, a opção «Criar perfil se faltar» cria uma chave de upload no servidor; em alternativa, execute, na conta de compilação, <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">bash scripts/setup-play-signing.sh nome-do-perfil</code>. Para uma atualização, use a chave de upload já registada e não marque a criação automática. Este fluxo espera um bundle ainda sem assinatura do projeto; valida a estrutura, assina no servidor e verifica com <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">jarsigner</code>. O envio à Play Console, a revisão de política e a aprovação continuam a ser ações distintas.</p>
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">Studio: do simples build à inspeção de qualidade</h2>
+      <p style="color:#e8eef4;margin:0 0 18px;">A vertente Studio amplia o processo tradicional de compilação com funções de inventário e análise. O APK Inspector lê metadados de um APK local, incluindo pacote, versão, permissões, níveis API, bibliotecas nativas e fingerprints dos certificados. O Quality Center executa Android Lint mediante o projeto remoto já extraído; o Security / Compatibility repete a auditoria do último artefacto; o Signing Center lista os perfis e o histórico conserva resultados e duração das operações.</p>
+      <p style="color:#e8eef4;margin:0 0 18px;">Durante o build, o script Python de auditoria tenta produzir dois documentos: <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">build-manifest.json</code> e <code style="color:#ffdc95;background:#24201a;font-size:.91em;padding:1px 3px;overflow-wrap:anywhere;">quality-report.html</code>. Estes reúnem o ambiente, configuração declarada, hash do artefacto, informação de assinatura e verificações estáticas. Em APK, são examinados metadados e permissões, alinhamento ZIP e segmentos ELF de bibliotecas nativas. Os resultados distinguem sucesso, falha e verificação indisponível.</p>
+      <p style="color:#e8eef4;margin:0 0 18px;">O alinhamento de 16 KB tornou-se especialmente relevante para dispositivos Android recentes. É necessário avaliar tanto a disposição das bibliotecas nativas no APK como o alinhamento dos segmentos ELF; para um AAB, há ainda que gerar e validar os APK resultantes e testar num dispositivo ou emulador apropriado. Um resultado positivo do zipalign, só por si, não garante compatibilidade em execução. <sup><a href="/#fc-voltaire-ref-6" aria-label="Referência 6" style="color:#ffcc66;">[6]</a></sup></p>
+      <blockquote style="margin:30px 0;padding:16px 21px;border-left:4px solid #d6a542;background:#17140f;color:#f1dfb6;font-style:italic;line-height:1.75;"><p style="color:#f1dfb6;margin:0;">Build concluído não significa software validado. Um relatório favorável não significa que a aplicação esteja pronta para publicação.</p></blockquote>
+      <p style="color:#e8eef4;margin:0 0 18px;">Nesta versão o Release Center funciona como checklist. A auditoria não executa automaticamente análise de CVE, testes em dispositivos, Lint ou confronto com uma baseline externa de certificados; o modo DEV compara apenas com a chave dev atual. O Lint é uma operação explícita. Os relatórios não constituem certificação de segurança nem aprovação automática de release.</p>
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">Segurança e soberania sobre a cadeia de fornecimento</h2>
+      <p style="color:#e8eef4;margin:0 0 18px;">A vantagem de manter o SDK, o código e a assinatura numa infraestrutura própria é o controlo operacional: o programador escolhe onde ficam os projetos e quem acede às chaves. A contrapartida é assumir a responsabilidade pela manutenção, backups, atualizações e isolamento. O SSDF do NIST enquadra precisamente esta integração de práticas de segurança no ciclo de desenvolvimento. <sup><a href="/#fc-voltaire-ref-10" aria-label="Referência 10" style="color:#ffcc66;">[10]</a></sup></p>
+      <p style="color:#e8eef4;margin:0 0 18px;">Há um risco arquitetural importante: <strong>o Gradle executa código do projeto com os privilégios da conta SSH</strong>. Se essa conta também possuir acesso aos perfis de assinatura, um projeto malicioso pode tentar lê-los. A password do perfil encontra-se num ficheiro local protegido por permissões Unix, e não cifrado por si mesmo. SSH protege a comunicação; não protege contra código executado com os mesmos privilégios no servidor. Por isso, a versão atual deve compilar apenas projetos próprios e de confiança.</p>
+      <p style="color:#e8eef4;margin:0 0 18px;">Para evoluir para uma infraestrutura de produção multi-utilizador, as seguintes medidas são recomendadas — não devem ser confundidas com funcionalidades já implementadas:</p>
+      <ul style="padding-left:25px;color:#e8eef4;"><li style="margin:8px 0;color:#e8eef4;">Utilizar uma conta não privilegiada, VMs ou runners descartáveis e isolamento por projeto; evitar execução de builds como root.</li><li style="margin:8px 0;color:#e8eef4;">Separar o ambiente de compilação de um serviço de assinatura restrito, com aprovação explícita e custódia independente das chaves.</li><li style="margin:8px 0;color:#e8eef4;">Verificar o Wrapper e fixar a distribuição Gradle com checksum de origem independente; validar dependências e plugins através de metadados de verificação revistos. <sup><a href="/#fc-voltaire-ref-7" aria-label="Referência 7" style="color:#ffcc66;">[7]</a></sup> <sup><a href="/#fc-voltaire-ref-8" aria-label="Referência 8" style="color:#ffcc66;">[8]</a></sup></li><li style="margin:8px 0;color:#e8eef4;">Guardar código num repositório, identificar o commit, registar toolchain e dependências e conservar o SHA-256 dos artefactos. A repetibilidade requer entradas controladas; não se presume identidade binária.</li><li style="margin:8px 0;color:#e8eef4;">Implementar limites de recursos, backups cifrados e offline das chaves, rotação de credenciais, limpeza controlada dos workspaces e políticas de retenção de logs e artefactos.</li><li style="margin:8px 0;color:#e8eef4;">Acrescentar integração contínua, testes automatizados, análise de dependências e aprovação formal de publicação antes de aceitar código de terceiros.</li></ul>
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">Diagnóstico: quando a fábrica deixa de funcionar</h2>
+      <div style="overflow-x:auto;margin:18px 0 24px;"><table style="width:100%;border-collapse:collapse;font-size:.92em;line-height:1.55;"><thead><tr><th scope="col" style="text-align:left;color:#ffdc95;background:#211d16;border:1px solid #49433a;padding:10px;vertical-align:top;">Sintoma</th><th scope="col" style="text-align:left;color:#ffdc95;background:#211d16;border:1px solid #49433a;padding:10px;vertical-align:top;">Verificação prioritária</th></tr></thead><tbody><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">SSH indisponível ou autenticação recusada</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Conectividade LAN/VPN, endereço da VM, serviço ssh, conta correta e identidade do host; consultar os logs de autenticação sem expor segredos.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">SDK não localizado</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Caminho absoluto no campo SDK; permissões da conta e existência de platforms e build-tools.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Gradle falha por incompatibilidade</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">JDK da sessão SSH, distribuição declarada no Wrapper, AGP, SDK e dependências do projeto.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">AAB gerado quando se pretendia APK</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Confirmar modo de compilação e tarefa efetiva; usar botão DEV ou modo Debug.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Perfil dev ausente / certificado divergente</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Confirmar conta e perfil existente. Não criar uma chave substituta para resolver um erro de assinatura; verificar a identidade esperada.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">APK release inexistente ou múltiplo</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">O modo DEV espera um único APK no módulo app; rever variantes e splits.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">AAB já assinado</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Rever a configuração de assinatura Gradle; não sobrepor identidades de upload inadvertidamente.</td></tr><tr><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Transferência falha no SHA-256</td><td style="color:#e8eef4;background:#111416;border:1px solid #343d46;padding:10px;vertical-align:top;overflow-wrap:anywhere;">Não instalar; repetir a receção do artefacto confirmado, verificar espaço, ligação e integridade.</td></tr></tbody></table></div>
+      <h2 style="color:#d6a542;font-size:1.35em;line-height:1.35;margin:34px 0 12px;">Uma fábrica de software pessoal, em vez de uma IDE portátil</h2>
+      <p style="color:#e8eef4;margin:0 0 18px;">A realidade da engenharia de software moderna é distribuída: a edição de código pode acontecer numa máquina, a compilação noutra e a validação numa terceira. A revisão sistemática publicada por Shahin, Babar e Zhu no IEEE Access identifica a automatização e a visibilidade dos resultados entre os aspetos relevantes das práticas de integração e entrega contínuas. O Voltaire Build Studio alinha-se com parte dessa filosofia, sem pretender substituir uma plataforma completa de CI/CD. <sup><a href="/#fc-voltaire-ref-9" aria-label="Referência 9" style="color:#ffcc66;">[9]</a></sup></p>
+      <p style="color:#e8eef4;margin:0 0 18px;">O benefício para um programador independente ou uma pequena equipa não está apenas em produzir um APK sem ligar o computador de secretária. Está em reduzir o trabalho manual repetitivo, tornar explícitas as decisões de assinatura e concentrar a manutenção do SDK numa infraestrutura que lhe pertence. O servidor assume o peso computacional; a pessoa conserva a decisão sobre o que construir, verificar e publicar.</p>
+      <p style="color:#e8eef4;margin:0 0 18px;">A integração futura com repositórios Git, runners isolados, filas de build, análise de vulnerabilidades e testes remotos poderá transformar esta fábrica pessoal num ambiente de entrega contínua mais completo. Porque automatizar a compilação é relativamente simples; automatizar com responsabilidade é que constitui a verdadeira engenharia.</p>
+    </div>
+    <div style="border-left:4px solid #d6a542;background:#151515;padding:18px 22px;margin:34px 0;color:#e8eef4;">
+      <h2 style="color:#d6a542;font-size:1.25em;line-height:1.4;margin:0 0 8px;">Nota editorial</h2>
+      <p style="margin:0;color:#e8eef4;">Artigo técnico elaborado a partir do código-fonte e dos manuais da versão Voltaire BuildStudio 1.1.3 DEV (14 de dezembro de 2026), incluindo os scripts de assinatura e auditoria. As configurações de rede e de utilizador são exemplos deliberadamente anonimizados; não foi efetuada uma auditoria ao servidor em operação nem um novo build real nesta preparação editorial. As melhorias de isolamento, integração contínua e proveniência são propostas de evolução. As fontes internacionais foram consultadas em 19 de dezembro de 2026.</p>
+    </div>
+    <h2 style="color:#d6a542;font-size:1.35em;">Referências internacionais</h2>
+    <ol style="padding-left:26px;color:#e8eef4;">
+      <li id="fc-voltaire-ref-1" style="margin-bottom:14px;color:#e8eef4;"><a href="https://developer.android.com/build/building-cmdline" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">Android Developers · Build your app from the command line</a><br><span style="color:#cfcfcf;">Execução de tarefas Gradle fora da interface gráfica, criação de APK e Android App Bundle.</span></li>
+      <li id="fc-voltaire-ref-2" style="margin-bottom:14px;color:#e8eef4;"><a href="https://developer.android.com/build/releases/agp-8-10-0-release-notes" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">Android Developers · Android Gradle Plugin 8.10.0 — release notes</a><br><span style="color:#cfcfcf;">Matriz de compatibilidade da família AGP 8.10: API 36, Gradle 8.11.1, JDK 17 e Build Tools 35.0.0.</span></li>
+      <li id="fc-voltaire-ref-3" style="margin-bottom:14px;color:#e8eef4;"><a href="https://developer.android.com/tools/sdkmanager" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">Android Developers · sdkmanager</a><br><span style="color:#cfcfcf;">Gestão das plataformas, Build Tools e licenças num ambiente de linha de comandos.</span></li>
+      <li id="fc-voltaire-ref-4" style="margin-bottom:14px;color:#e8eef4;"><a href="https://developer.android.com/studio/publish/app-signing" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">Android Developers · Sign your app</a><br><span style="color:#cfcfcf;">Distinção entre a chave de assinatura da aplicação e a chave de upload para Google Play.</span></li>
+      <li id="fc-voltaire-ref-5" style="margin-bottom:14px;color:#e8eef4;"><a href="https://developer.android.com/tools/apksigner" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">Android Developers · apksigner</a><br><span style="color:#cfcfcf;">Assinatura e verificação de APK e ordem correta das operações de alinhamento.</span></li>
+      <li id="fc-voltaire-ref-6" style="margin-bottom:14px;color:#e8eef4;"><a href="https://developer.android.com/guide/practices/page-sizes" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">Android Developers · Support 16 KB page sizes</a><br><span style="color:#cfcfcf;">Compatibilidade de bibliotecas nativas e validação em dispositivos com páginas de memória de 16 KB.</span></li>
+      <li id="fc-voltaire-ref-7" style="margin-bottom:14px;color:#e8eef4;"><a href="https://docs.gradle.org/current/userguide/securing_build_tool.html" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">Gradle · Securing the Build Tool</a><br><span style="color:#cfcfcf;">Verificação da integridade do Wrapper e das distribuições Gradle.</span></li>
+      <li id="fc-voltaire-ref-8" style="margin-bottom:14px;color:#e8eef4;"><a href="https://docs.gradle.org/current/userguide/dependency_verification.html" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">Gradle · Securing Dependencies</a><br><span style="color:#cfcfcf;">Verificação de checksums e assinaturas das dependências.</span></li>
+      <li id="fc-voltaire-ref-9" style="margin-bottom:14px;color:#e8eef4;"><a href="https://doi.org/10.1109/ACCESS.2017.2685629" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">M. Shahin, M. A. Babar e L. Zhu · IEEE Access</a><br><span style="color:#cfcfcf;">Continuous Integration, Delivery and Deployment: A Systematic Review on Approaches, Tools, Challenges and Practices. Vol. 5, 2017, pp. 3909–3943. Revisão sistemática sobre automação, testes e visibilidade dos resultados.</span></li>
+      <li id="fc-voltaire-ref-10" style="margin-bottom:14px;color:#e8eef4;"><a href="https://doi.org/10.6028/NIST.SP.800-218" target="_blank" rel="noopener noreferrer" style="color:#ffcc66;">M. Souppaya, K. Scarfone e D. Dodson · NIST SP 800-218</a><br><span style="color:#cfcfcf;">Secure Software Development Framework (SSDF), versão 1.1, fevereiro de 2022. Práticas de desenvolvimento seguro e proteção da cadeia de fornecimento.</span></li>
+    </ol>
+    <div style="margin-top:42px;padding-top:20px;border-top:1px solid #333;">
+      <p style="color:#cfcfcf;"><strong itemprop="author" style="color:#d6a542;">Francisco Gonçalves</strong><br>Fragmentos do Caos · SofteLabs<br>FC-Chronic-News</p>
+    </div>
+  </div>
+</div>
+
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
