@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoltaireDocs — Da gestão documental à inteligência artificial soberana</title>
+<meta name="description" content="VoltaireDocs — Da gestão documental à inteligência artificial soberana">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">VoltaireDocs — Da gestão documental à inteligência artificial soberana</h1>
+      <p class="meta">Publicado em 2026-12-27 18:30:00</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/1798396612347_14dff944.jpg" alt=""></figure>
+      <div class="post-content">
+        <div style="background:#0b0b0b; color:#e8eef4; font-family:Georgia, 'Times New Roman', serif; line-height:2.2; padding:10px; text-align:left;"><div style="display:none;"><span itemscope itemtype="https://schema.org/NewsArticle"><meta itemprop="headline" content="VoltaireDocs — Da gestão documental à inteligência artificial soberana"><meta itemprop="description" content="Arquitectura híbrida de processamento documental, Ollama local e Cloud, pesquisa na Internet e mobilidade Android."><meta itemprop="datePublished" content="2026-12-27"><meta itemprop="dateModified" content="2026-12-27"><meta itemprop="author" content="Francisco António dos Santos Gonçalves"><meta itemprop="publisher" content="Fragmentos do Caos"></span></div><div style="max-width:900px; margin:auto; padding:10px;"><h1 style="color:#d6a542;text-align:center;line-height:1.4;">VoltaireDocs — Da gestão documental à inteligência artificial soberana</h1><p style="text-align:center;color:#b9c5d0;"><em>Arquitectura híbrida de processamento documental, Ollama local e Cloud, pesquisa na Internet e mobilidade Android.</em></p><p style="text-align:center;">SofteLabs | Engenharia de software | 27 de Dezembro de 2026</p><h2 style="color:#d6a542; text-align:left; margin-top:40px;">1. O problema: documentos sem conhecimento</h2><p style="margin:0 0 20px;">As organizações acumulam documentos, relatórios e informação técnica a uma velocidade superior à sua capacidade de análise. Encontrar um ficheiro não equivale a compreender o seu conteúdo. A inteligência artificial generativa permite transformar a consulta documental numa interacção em linguagem natural, mas introduz novos problemas: confidencialidade, exactidão, dependência tecnológica e custo. O VoltaireDocs nasce da necessidade de conciliar estas dimensões numa ferramenta prática. A unidade de valor deixa de ser apenas o documento armazenado e passa a ser a informação que dele se consegue extrair, contextualizar e verificar.</p><h2 style="color:#d6a542; text-align:left; margin-top:40px;">2. Uma arquitectura híbrida</h2><p style="margin:0 0 20px;">O projecto combina uma aplicação Python para Linux com uma aplicação Android e duas alternativas de inferência: Ollama local e Ollama Cloud. A escolha do motor permite adequar a capacidade computacional à tarefa. O processamento local favorece o controlo da informação e a independência da ligação à Internet; o serviço remoto permite recorrer a modelos que excedem os recursos disponíveis na máquina. A arquitectura lógica separa a interface, a preparação do contexto, a inferência e a pesquisa externa. Esta separação reduz o acoplamento e facilita a evolução de cada componente.
+<img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/softcaptura_20261227_183258_0abbb4ba.jpg">
+</p><div style="background:#171717;border-left:3px solid #d6a542;padding:16px;margin:24px 0;"><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">Aplicação Python / Aplicação Android</div><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">↓</div><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">Configuração e preparação do contexto</div><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">↓</div><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">Ollama local  OU  Ollama Cloud</div><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">↓</div><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">Resposta ao utilizador</div></div><p style="margin:0 0 20px;">Figura 1 — Arquitectura lógica simplificada; não representa a topologia física de rede.</p><h2 style="color:#d6a542; text-align:left; margin-top:40px;">3. O documento como contexto</h2><p style="margin:0 0 20px;">O princípio funcional é fornecer ao modelo informação documental relevante, juntamente com a pergunta do utilizador. A extracção de texto, a normalização e a selecção de excertos são etapas fundamentais de uma arquitectura documental robusta. Documentos extensos exigem uma política de gestão da janela de contexto; enviar indiscriminadamente todo o conteúdo pode aumentar a latência e degradar a qualidade. A indexação semântica, a recuperação de passagens e a identificação de páginas são evoluções recomendadas. Não se presume que exista já uma base vectorial ou um pipeline RAG integralmente implementado.</p><h2 style="color:#d6a542; text-align:left; margin-top:40px;">4. Ollama local: autonomia computacional</h2><p style="margin:0 0 20px;">A execução local permite explorar modelos compatíveis com o hardware disponível, sem enviar necessariamente o conteúdo documental para um fornecedor externo. A memória RAM, a VRAM, a quantização e a dimensão do contexto condicionam o desempenho. Modelos pequenos podem ser adequados para classificação e síntese simples; modelos maiores podem oferecer vantagens em análise complexa, sem garantia de maior exactidão. A API do Ollama constitui uma fronteira de integração que permite evoluir o catálogo de modelos sem redesenhar toda a aplicação. O modo local não deve ser confundido com isolamento absoluto: a pesquisa externa, quando activada, continua a envolver comunicações de rede.</p><h2 style="color:#d6a542; text-align:left; margin-top:40px;">5. Ollama Cloud: elasticidade sem substituir o local</h2><p style="margin:0 0 20px;">A alternativa Cloud permite utilizar capacidade de inferência remota. A autenticação deve ser tratada como uma responsabilidade explícita da configuração, evitando a inclusão de chaves no código ou nos registos de execução. A persistência segura das credenciais melhora a experiência de utilização, mas requer permissões adequadas e mecanismos de revogação. Antes de enviar documentos para a Cloud, é necessário avaliar a classificação dos dados e as condições de tratamento do fornecedor. Uma arquitectura híbrida é útil precisamente porque permite escolher, e não porque torna todos os modos equivalentes em matéria de privacidade.</p><h2 style="color:#d6a542; text-align:left; margin-top:40px;">6. Pesquisa na Internet: conhecimento para além do documento</h2><p style="margin:0 0 20px;">Um modelo de linguagem não é, por si só, um motor de pesquisa actualizado. A integração de um serviço de pesquisa permite complementar a informação documental com fontes externas. No ecossistema Voltaire, o serviço Research AI e o SearXNG constituem referências de integração. O fluxo recomendado consiste em formular a pesquisa, recuperar resultados, seleccionar evidências e fornecer contexto ao modelo. A resposta deve distinguir o que provém do documento, o que provém da Internet e o que constitui inferência. Uma ligação indisponível ao serviço de pesquisa não deve ser interpretada como ausência de informação: deve produzir um erro explícito ou permitir continuar sem pesquisa.</p><div style="background:#171717;border-left:3px solid #d6a542;padding:16px;margin:24px 0;"><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">Pergunta + documento</div><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">↓</div><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">Pesquisa externa opcional → resultados</div><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">↓</div><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">Contexto documental + evidências externas</div><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">↓</div><div style="text-align:center;padding:8px;overflow-wrap:anywhere;">Modelo seleccionado → resposta → validação humana</div></div><p style="margin:0 0 20px;">Figura 2 — Fluxo conceptual de investigação e análise.</p><h2 style="color:#d6a542; text-align:left; margin-top:40px;">7. Android: mobilidade do conhecimento</h2><p style="margin:0 0 20px;">A extensão Android transporta a experiência documental para o telemóvel. A possibilidade de seleccionar Ollama Cloud evita tornar a aplicação móvel dependente de um modelo pesado executado no próprio dispositivo. O acesso a um servidor local, quando configurado, depende da conectividade e das permissões de rede. A experiência móvel deve privilegiar selecção de documentos, perguntas claras, apresentação legível e controlo sobre o destino dos dados. A protecção de credenciais através do Android Keystore é uma recomendação de engenharia, não uma certificação da implementação actual.</p><h2 style="color:#d6a542; text-align:left; margin-top:40px;">8. Configuração e operação</h2><p style="margin:0 0 20px;">A variável VD_DATA permite definir a localização dos dados da aplicação Python, separando o estado persistente da directoria do programa. Uma instalação pode definir essa variável no script de arranque e exportá-la antes de iniciar a aplicação. Esta abordagem facilita cópias de segurança, migrações e actualizações. Os endereços dos serviços de inferência e pesquisa devem ser parametrizáveis. A observabilidade deve distinguir erros de autenticação, indisponibilidade de rede, falhas de extracção e limites do modelo, evitando que uma falha de infraestrutura seja apresentada como uma resposta válida.</p><h2 style="color:#d6a542; text-align:left; margin-top:40px;">9. Segurança, privacidade e confiança</h2><p style="margin:0 0 20px;">O processamento documental com LLM exige um modelo de ameaças próprio. Um documento ou uma página Web pode conter instruções maliciosas destinadas a manipular o modelo. O conteúdo recuperado deve ser tratado como dados não confiáveis, nunca como autorização para executar acções. São igualmente importantes a minimização de dados, a cifragem das comunicações, o controlo de acessos e a ausência de segredos nos logs. O RGPD exige uma avaliação do tratamento de dados pessoais; executar um modelo local não garante, por si só, conformidade. As respostas geradas devem ser verificadas antes de decisões jurídicas, clínicas ou financeiras.</p><h2 style="color:#d6a542; text-align:left; margin-top:40px;">10. Avaliação e evolução</h2><p style="margin:0 0 20px;">A qualidade deve ser medida com um corpus de documentos representativos e perguntas cujas respostas possam ser verificadas. Indicadores úteis incluem exactidão factual, cobertura das evidências, latência até ao primeiro token, tempo total, consumo de memória e taxa de falhas. A comparação entre modelos deve usar os mesmos documentos e perguntas. Como evolução, propõe-se recuperação híbrida lexical e semântica, citações por página, políticas de encaminhamento local ou Cloud e testes de regressão. Não se apresentam números de desempenho porque não foram disponibilizados resultados de benchmarks reproduzíveis.</p><h2 style="color:#d6a542; text-align:left; margin-top:40px;">11. Conclusão</h2><p style="margin:0 0 20px;">A verdadeira inovação não reside em acrescentar um chatbot a um programa. Reside em integrar a inteligência artificial numa arquitectura coerente, configurável e útil, preservando a capacidade de escolha do utilizador. O VoltaireDocs representa essa orientação: documentos, modelos e fontes externas ao serviço do conhecimento. A soberania tecnológica não significa recusar a Cloud; significa conservar a liberdade de decidir quando, como e porquê a utilizar. A inteligência artificial deve ampliar a inteligência humana, não substituir o seu discernimento.</p><h2 style="color:#d6a542; text-align:left; margin-top:40px;">Nota editorial</h2><div style="background:#171717;border-left:3px solid #d6a542;padding:16px;margin:24px 0;"><p style="margin:0 0 20px;">Artigo técnico sobre um projecto SofteLabs. A descrição baseia-se nas funcionalidades comunicadas durante o desenvolvimento; não constitui auditoria independente ao código. As recomendações de segurança e evolução são identificadas como tal. As referências enquadram os princípios técnicos e não certificam o produto.</p></div><h2 style="color:#d6a542; text-align:left; margin-top:40px;">Referências técnicas internacionais</h2><ol><li><a style="color:#9bc9ef;overflow-wrap:anywhere;" href="https://docs.ollama.com/">Ollama — documentação técnica</a></li><li><a style="color:#9bc9ef;overflow-wrap:anywhere;" href="https://docs.searxng.org/">SearXNG — documentação</a></li><li><a style="color:#9bc9ef;overflow-wrap:anywhere;" href="https://arxiv.org/abs/2005.11401">Lewis et al. (2020) — Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li><li><a style="color:#9bc9ef;overflow-wrap:anywhere;" href="https://doi.org/10.6028/NIST.AI.600-1">NIST — AI 600-1, Generative AI Profile (2024)</a></li><li><a style="color:#9bc9ef;overflow-wrap:anywhere;" href="https://genai.owasp.org/llm-top-10/">OWASP — Top 10 for LLM Applications</a></li><li><a style="color:#9bc9ef;overflow-wrap:anywhere;" href="https://developer.android.com/privacy-and-security/keystore">Android — Android Keystore</a></li><li><a style="color:#9bc9ef;overflow-wrap:anywhere;" href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">União Europeia — Regulamento (UE) 2016/679</a></li></ol><p style="text-align:right;color:#d6a542;"><em>Francisco António dos Santos Gonçalves<br>SofteLabs — Fragmentos do Caos</em></p></div></div>
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
