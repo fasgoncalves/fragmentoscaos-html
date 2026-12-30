@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Por dentro da Soberana: mensagens e chamadas cifradas, IA local e um só pacote para Ubuntu</title>
+<meta name="description" content="Por dentro da Soberana: mensagens e chamadas cifradas, IA local e um só pacote para Ubuntu">
+<link rel="icon" type="image/png" href="https://fasgoncalves.github.io/fragmentoscaos-img/images/F-logo.png">
+  <meta property="og:title" content="Fragmentos do Caos">
+  <meta property="og:description" content="A verdade nasce onde o pensamento é livre. Um espaço de reflexão, crítica e luz no caos.">
+  <meta property="og:image" content="https://fasgoncalves.github.io/fragmentoscaos-html/images/F-logo.png">
+  <meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafafa;
+  --fg: #141414;
+  --muted: #6b7280;
+  --link: #1a56db;
+  --card: #ffffff;
+  --ring: rgba(26,86,219,0.15);
+  --maxw: 800px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+body { font: 16.5px/1.75 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 28px 80px; /* margem extra à esquerda e direita */
+}
+.post {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+  text-align: left; /* alinha conteúdo à esquerda */
+}
+
+/* Título/meta/thumbnail centrados */
+.post-title, .meta, .post-thumb { text-align: center; }
+
+.post-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.8rem, 2.4vw + 1rem, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+}
+.meta { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+.post-thumb, .post-content figure { margin: 18px auto; text-align: center; }
+.post-thumb img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+
+.post-content {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  text-align: left; /* texto do artigo à esquerda */
+}
+
+/* Corrige alinhamentos vindos do WP que forçam centrado */
+.post-content .has-text-align-center:not(figure):not(.wp-block-image):not(img) { text-align: left !important; }
+.post-content p[style*="text-align:center"],
+.post-content h1[style*="text-align:center"],
+.post-content h2[style*="text-align:center"],
+.post-content h3[style*="text-align:center"],
+.post-content h4[style*="text-align:center"],
+.post-content h5[style*="text-align:center"],
+.post-content h6[style*="text-align:center"] { text-align: left !important; }
+
+.post-content img,
+.post-content .wp-block-image img,
+.post-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto; /* imagens continuam centradas visualmente */
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* --- Quebras e scroll horizontal quando necessário --- */
+.post, .post-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-content pre,
+.post-content .wp-block-code,
+.post-content .wp-block-preformatted {
+  white-space: pre; /* mantém formatação de código */
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch; /* scroll fluido no iOS */
+  max-width: 100%;
+}
+
+.post-content code {
+  white-space: break-spaces; /* inline code não estoura para fora */
+}
+
+.post-content table,
+.post-content .wp-block-table {
+  display: block; /* permite overflow-x */
+  width: 100%;
+  overflow-x: auto; /* scroll horizontal quando necessário */
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .wp-block-embed,
+.post-content iframe {
+  max-width: 100%;
+  display: block;
+  overflow: hidden; /* evita estoiro do container */
+}
+
+blockquote {
+  border-left: 4px solid var(--ring);
+  padding: 0.1em 1em;
+  margin: 1.2em 0;
+  color: #374151;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+/* Mais largura útil no telemóvel */
+@media (max-width: 640px) {
+  .wrap { 
+    padding: 18px 10px 64px; /* menos padding lateral (40px → 10px) = mais largura útil */
+  }
+  .post {
+    padding: 12px; /* era 28px; mais área para o texto */
+  }
+  .post-content {
+    font-size: 1.06rem; /* ligeiro ajuste de leitura */
+  }
+}
+
+@media (max-width: 640px) {
+  /* Faixas com scroll para conteúdo largo no mobile */
+  .post-content pre,
+  .post-content .wp-block-code,
+  .post-content table,
+  .post-content .wp-block-table {
+    margin-left: -6px;  /* encosta à margem para ganhar largura útil */
+    margin-right: -6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --maxw: 1000px; }
+}
+
+/* 📱 Ajuste de margens para telemóveis - modo imersivo */
+@media (max-width: 1000px) {
+  main, .site-content, .post, .entry-content {
+    max-width: 100%;
+    padding-left: 5px !important;   /* margem esquerda reduzida */
+    padding-right: 5px !important;  /* margem direita reduzida */
+    padding-top: 22px;              /* espaço no topo */
+    padding-bottom: 22px;           /* espaço no fundo */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f12; --fg:#e8e8ea; --muted:#9aa2ad; --card:#12141a; --link:#7aa2ff; --ring: rgba(122,162,255,0.25);
+  }
+  .post { border-color: rgba(255,255,255,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  blockquote { color:#cfd6df; background: rgba(255,255,255,0.03); }
+}
+
+/* Tables */
+
+ .table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #111;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    color: #ffcc66 !important;
+    background-color: #111;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background-color: #181818;
+  }
+
+  tr:hover {
+    background-color: #222;
+  }
+/* Espaçamento generoso entre parágrafos */
+p {
+  margin-top: 1.2em !important;
+  margin-bottom: 1.4em !important;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* Opcional: ligeiro recuo na primeira linha de cada parágrafo */
+p + p {
+  text-indent: 1.5em;
+}
+
+
+/* --- Animação de brilho partilhada --- */
+    @keyframes brilho-suave {
+      0% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+      50% { opacity: 1; text-shadow: 0 0 14px #ffcc66; }
+      100% { opacity: 0.4; text-shadow: 0 0 4px #ffcc66; }
+    }
+
+    /* --- Banner de topo --- */
+    .banner-fc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 10px 0 5px;
+      font-family: 'Segoe UI', sans-serif;
+      border-bottom: 2px solid #ffcc66;
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .banner-fc img {
+      height: 55px;
+      width: auto;
+      vertical-align: middle;
+    }
+
+    .banner-fc h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .banner-fc p {
+      font-size: 15px;
+      font-style: italic;
+      color: #ffdd88;
+      margin-top: 4px;
+      animation: brilho-suave 4s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      text-align: center;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      padding-top: 130px; 
+    }
+
+    a {
+      color: #ffcc66;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #ffee99;
+    }
+
+    /* --- Rodapé --- */
+    .footer-fc {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      color: #ffcc66;
+      text-align: center;
+      padding: 14px 10px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-top: 2px solid #ffcc66;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-fc span {
+      color: #ffdd88;
+      font-style: italic;
+      animation: brilho-suave 5s ease-in-out infinite;
+    }
+</style>
+
+</head>
+
+<body>
+<!-- Banner de topo -->
+  <div class="banner-fc">
+    <img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/F-logo.png" alt="Logótipo Fragmentos do Caos">
+    <div class="content-wrapper">
+      <h1>Blogue Fragmentos do Caos</h1>
+      <p>A verdade nasce onde o pensamento é livre.</p>
+    </div>
+  </div>
+<main>
+
+  <div class="wrap">
+    <article class="post">
+      <h1 class="post-title">Por dentro da Soberana: mensagens e chamadas cifradas, IA local e um só pacote para Ubuntu</h1>
+      <p class="meta">Publicado em 2026-12-29 19:49:17</p>
+      <figure class="post-thumb"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/soberana-cartaz-redes_500039b6.jpg" alt=""></figure>
+      <div class="post-content">
+        <!-- wp:paragraph -->
+<p>A Soberana é uma suíte de colaboração que corre inteira num servidor Ubuntu: ficheiros, documentos em tempo real, mensagens, videochamadas, tarefas, e-mail e um assistente de IA. Neste artigo explico como está feita por dentro, com atenção a três problemas: como cifrar conversas e chamadas sem que o servidor as consiga ler, como dar a um modelo de IA só o que cada pessoa pode ver, e como entregar tudo isto num único pacote <code>.deb</code>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Descrevo a versão 1.8.0, de dezembro de 2026. No fim estão os limites atuais.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table {"hasFixedLayout":false} -->
+<figure class="wp-block-table"><table><tbody><tr><td><strong>Servidor</strong></td><td>Ubuntu 22.04 ou mais recente, 64 bits (Intel/AMD)</td></tr><tr><td><strong>Base</strong></td><td>Node.js e SQLite, incluídos no pacote de 39 MB</td></tr><tr><td><strong>Tempo real</strong></td><td>WebSocket, Yjs nos documentos, mediasoup nas chamadas</td></tr><tr><td><strong>Cifra de ponta a ponta</strong></td><td>Mensagens, anexos das conversas, som e vídeo</td></tr><tr><td><strong>IA</strong></td><td>Ollama no próprio servidor; Ollama Cloud só por opção</td></tr><tr><td><strong>Licença</strong></td><td>Proprietária, com 30 dias de avaliação</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Um serviço, um pacote</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Uma suíte deste género costuma precisar de vários serviços: base de dados, cache, motor de pesquisa, servidor de vídeo. Na Soberana, quase tudo vive num só serviço do <code>systemd</code>. O processo principal, em Node.js, trata do site, da API, da coedição e do correio. Um processo à parte, o do <a href="https://github.com/versatica/mediasoup">mediasoup</a>, trata do som e da imagem. Os dados ficam em SQLite, com os ficheiros guardados ao lado, no disco.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>O pacote traz a sua própria cópia do Node.js, por isso não depende da versão instalada no sistema nem interfere com ela. A instalação é um comando:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>sudo apt install ./soberana_1.8.0_amd64.deb</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>O serviço corre com um utilizador próprio e com as restrições do <code>systemd</code>: sistema de ficheiros só de leitura fora da pasta de dados, sem acesso às pastas pessoais, sem dispositivos e sem capacidades de administração. Uma falha na aplicação fica, assim, com menos por onde avançar.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A escolha do SQLite tem um preço: a Soberana foi pensada para um servidor, não para um conjunto de servidores a partilhar carga. Em troca, instala-se e copia-se com um comando cada.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Mensagens que o servidor não consegue ler</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>As mensagens são cifradas no navegador, só com a criptografia que ele já inclui (WebCrypto). Cada pessoa tem dois pares de chaves P-256: um para acordar segredos (ECDH) e outro para assinar (ECDSA). As chaves privadas ficam no navegador num formato que nem o código da página consegue exportar.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Cada conversa tem uma chave aleatória de 256 bits. Quem a cria entrega-a a cada participante dentro de um envelope próprio, que só essa pessoa abre:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>gera um par ECDH descartável e combina-o com a chave pública do destinatário;</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li>deriva desse segredo, com HKDF, uma chave AES-256-GCM e cifra com ela a chave da conversa;</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li>assina o envelope, para que o destinatário confirme quem lho enviou.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>O servidor guarda envelopes e texto cifrado, e nada que lhe permita abrir uns ou o outro. Cada mensagem é também assinada pelo autor e fica presa ao seu contexto: a conversa, a versão da chave e o remetente entram nos dados autenticados. Copiar uma mensagem cifrada para outra conversa, ou atribuí-la a outra pessoa, faz falhar a verificação.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/soberana-ecra_1d1ed02f.jpg" alt="Conversa direta na Soberana, com a indicação Cifrada de ponta a ponta no topo e um ficheiro Excel anexado"/><figcaption class="wp-element-caption">Uma conversa cifrada, com um anexo. Dados de demonstração.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Entradas, saídas e chaves que mudam</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Quando alguém é retirado de uma conversa, a chave que essa pessoa conhecia deixa de servir para o que vier a seguir. O servidor marca a conversa e recusa novas mensagens com a chave antiga. O navegador de quem escrever primeiro cria a seguinte e distribui-a pelos restantes, sem ninguém dar por isso.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Quem entra recebe as chaves de um aparelho que já as tenha, porque o servidor não as pode fornecer. Recebe também as anteriores, e por isso consegue ler o histórico da conversa. E se a chave pública de alguém mudar, a suíte avisa e deixa de lhe entregar chaves até a mudança ser confirmada. Para ter a certeza de que não há ninguém pelo meio, duas pessoas podem comparar um número de segurança de 60 algarismos, calculado a partir das chaves de ambas.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Falta o caso mais comum: mudar de computador. No primeiro acesso, cada pessoa recebe um código de recuperação de 28 caracteres, com 140 bits de aleatoriedade. É dele que sai a chave que protege a cópia das chaves privadas guardada no servidor. Quem perder o código e todos os aparelhos tem de criar uma identidade nova, e só volta a ler as mensagens antigas se outro participante confirmar essa identidade e lhe entregar as chaves. É incómodo, mas é a consequência direta de o servidor não as conseguir abrir.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Vídeo que o servidor reencaminha sem conseguir ver</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Numa chamada de grupo, enviar o vídeo diretamente a cada participante esgota depressa a ligação de quem envia. A solução habitual é um servidor que recebe uma cópia e a reencaminha. O problema é que, no WebRTC normal, a cifra termina nesse servidor, que passa a ter acesso ao som e à imagem.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A Soberana acrescenta uma segunda camada. Com as <a href="https://developer.mozilla.org/docs/Web/API/WebRTC_API/Using_Encoded_Transforms">transformações codificadas do WebRTC</a>, cada quadro de som ou de vídeo é cifrado com AES-256-GCM depois de comprimido e antes de sair do navegador. O formato é simples:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table {"hasFixedLayout":false} -->
+<figure class="wp-block-table"><table><thead><tr><th>Parte</th><th>Tamanho</th><th>Proteção</th></tr></thead><tbody><tr><td>Cabeçalho do codec</td><td>1 byte no som, 3 ou 10 no vídeo</td><td>Legível, mas autenticado</td></tr><tr><td>Som ou imagem</td><td>Variável, com uma etiqueta de 16 bytes</td><td>Cifrado com AES-256-GCM</td></tr><tr><td>Contador</td><td>4 bytes</td><td>Legível; alterá-lo faz falhar a decifra</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>O cabeçalho fica legível porque o empacotamento do vídeo precisa dele. São 10 bytes nos quadros completos e 3 nos intermédios, os tamanhos que o <a href="https://datatracker.ietf.org/doc/html/rfc7741">RFC 7741</a> indica para o VP8. Vai legível, mas autenticado: se alguém o alterar, o quadro é rejeitado. É também por isso que a Soberana usa só VP8, em que este cabeçalho tem tamanho conhecido.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Cada chamada tem uma chave nova, que passa pelo servidor já cifrada com a chave da conversa. Dela deriva uma chave diferente para cada microfone, câmara ou ecrã partilhado, o que permite usar um simples contador sem o repetir com a mesma chave. No topo da chamada aparece um código de oito algarismos: se for igual para todos, todos têm a mesma chave.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Uma porta para o site e, se for preciso, para o vídeo</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>O som e a imagem usam a porta 8444, de preferência em UDP. Há redes que a bloqueiam, e a chamada falharia sem explicação óbvia. Por isso a porta 8443, a do site, também os aceita em TCP. O servidor decide pelo primeiro byte: <code>0x16</code> é o início de uma ligação TLS e segue para o site. Caso contrário, espera um pedido STUN com a moldura do <a href="https://datatracker.ietf.org/doc/html/rfc4571">RFC 4571</a>, procura nele o identificador de uma chamada em curso e encaminha a ligação para o processo de vídeo. O que não for nem uma coisa nem outra é fechado.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Documentos a várias mãos e ficheiros do Office</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Os documentos da suíte usam o <a href="https://github.com/yjs/yjs/">Yjs</a>, uma biblioteca de CRDT: estruturas de dados que permitem juntar alterações simultâneas sem conflitos, seja qual for a ordem de chegada. O servidor participa na sincronização, grava um segundo depois da primeira alteração pendente e volta a verificar as permissões das ligações abertas sempre que uma partilha muda. Quem perde o acesso é desligado do documento nesse momento.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Para Word, Excel e PowerPoint há leitores próprios. A edição fica a cargo do Collabora Online, instalado num contentor Docker com um comando. A ligação entre os dois segue o <a href="https://sdk.collaboraonline.com/docs/How_to_integrate.html">protocolo WOPI</a>, com alguns cuidados:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>o Collabora só escuta em <code>127.0.0.1</code>, e o navegador fala apenas com a Soberana, que lhe passa os pedidos;</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li>só passam os caminhos de uma lista curta: a consola de administração e a conversão de ficheiros ficam de fora;</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li>cada autorização vale para uma pessoa, um ficheiro e 12 horas, e o acesso volta a ser confirmado em cada pedido;</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li>o original e as 20 versões mais recentes ficam guardados.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://fasgoncalves.github.io/fragmentoscaos-img/imagens/2026/12/soberana-folha_f8bb0440.jpg"
+alt="Folha de Excel com um orçamento e um gráfico de barras, aberta no navegador pela Soberana"/><figcaption class="wp-element-caption">Uma folha de Excel no leitor da suíte. Dados de demonstração.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Um assistente que respeita as permissões</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>O assistente segue a técnica conhecida por RAG: primeiro procura excertos relevantes, depois entrega-os ao modelo com a pergunta. O risco, numa empresa, é óbvio. Se a procura não respeitar permissões, basta perguntar para ler o que está vedado.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Na Soberana, a permissão faz parte da própria consulta. O texto de documentos, ficheiros, tarefas e e-mails é dividido em blocos de cerca de 1100 caracteres e indexado com o <a href="https://sqlite.org/fts5.html">FTS5 do SQLite</a>. A consulta que procura as palavras é a mesma que calcula o que a pessoa pode abrir, incluindo pastas partilhadas. Um excerto proibido não sai da base de dados para ser filtrado depois: nunca faz parte do resultado.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Os resultados são ordenados pelo BM25, com mais peso para o título, e reordenados pelo número de palavras da pergunta que cobrem. Não uso pesquisa por vetores. Isso evita ter um segundo modelo a correr e torna fácil perceber porque apareceu cada excerto. Em troca, uma pergunta feita com sinónimos pode não encontrar o texto certo.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>O modelo recebe excertos numerados e a instrução de citar a fonte de cada facto. Recebe também a indicação de que as fontes são dados e não ordens, para reduzir o risco de um documento malicioso tentar comandar o assistente. Reduz, não elimina, e por isso o assistente só responde: não envia mensagens nem altera ficheiros existentes por sua conta.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>As conversas cifradas são um caso à parte. Como o servidor não as lê, a procura nelas acontece no aparelho da pessoa, e só entram na pergunta se ela marcar essa opção. Nesse caso, os excertos escolhidos seguem decifrados para o modelo.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Local por origem, nuvem só com aviso</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>De origem, o modelo corre no Ollama do próprio servidor. A administração pode ativar o Ollama Cloud, depois de ver o que passa a sair, e quem usa o assistente vê um aviso. Se a opção mudar enquanto alguém tem a página aberta, a pergunta seguinte é recusada antes de sair qualquer dado. A suíte nunca passa sozinha do modelo local para a nuvem.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Uma licença verificada sem Internet</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Um programa que promete independência não deveria depender do servidor do fornecedor para continuar a trabalhar. A chave de cliente da Soberana é um texto assinado com Ed25519, que o servidor verifica com a chave pública incluída no pacote, sem ligação à Internet.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Terminada a avaliação sem chave, a suíte passa a só de leitura. Consultar, descarregar e fazer cópias de segurança continua sempre possível: os dados são de quem os criou.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">O que ainda não faz</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Numa ferramenta de segurança, os limites interessam tanto como as funções.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Sem auditoria independente.</strong> Os algoritmos são os padrão, mas a forma como estão combinados ainda não foi revista por terceiros.</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><strong>Confiança em quem administra.</strong> O servidor entrega o programa ao navegador. A cifra protege contra cópias dos discos, curiosidade e fugas de dados, mas não contra um servidor adulterado de propósito.</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><strong>Sem sigilo futuro por mensagem.</strong> Quem obtiver a chave de uma conversa lê as mensagens do período em que ela esteve em uso.</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><strong>Metadados visíveis.</strong> O servidor sabe quem fala com quem e quando, embora não saiba o quê.</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><strong>Ficheiros, documentos, tarefas e e-mails sem cifra de ponta a ponta.</strong> É o que permite pesquisá-los e usá-los no assistente. Convém cifrar o disco do servidor com LUKS.</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><strong>Chamadas até 25 pessoas, de origem.</strong> A capacidade real depende do servidor e da rede, e deve ser experimentada antes de uma reunião grande.</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><strong>Ainda sem</strong> autenticação de dois fatores, ligação a LDAP ou aplicação móvel. A interface está em português do Brasil.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Experimentar</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A avaliação dura 30 dias e não tem funções bloqueadas. A <a href="https://www.fragmentoscaos.eu/projetos/soberana.html">página da Soberana</a> tem a ficha completa. Para pedir o pacote e o manual, escreva para <a href="mailto:support@softelabs.pt">support@softelabs.pt</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Francisco Gonçalves, SofteLabs</em></p>
+<!-- /wp:paragraph -->
+<aside class="fc-chronic-news-editorial fc-softelabs-lojaapps" aria-label="Sobre a Loja de Apps SofteLabs" style="margin:40px 0 20px;padding:24px;background:linear-gradient(135deg,#101c32,#233650);color:#f1f5f9;border-left:5px solid #5eead4;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);box-sizing:border-box;overflow-wrap:break-word;">
+        <h3 style="margin:0 0 15px;color:#5eead4;font-size:1.35em;">Sobre a Loja de Apps SofteLabs</h3>
+        <p style="line-height:1.8;color:#e2e8f0;">A <strong style="color:#ffd166;">SofteLabs</strong> é uma iniciativa independente de desenvolvimento de software, dedicada à criação de aplicações Android orientadas para a produtividade, ciência, engenharia, saúde, segurança, conhecimento e cidadania.</p>
+        <p style="line-height:1.8;color:#e2e8f0;">Descobre um ecossistema de aplicações concebidas para responder a necessidades reais, valorizando a privacidade, a autonomia e a liberdade tecnológica.</p>
+        <div style="text-align:center;margin:25px 0;">
+    <a href="https://www.softelabs.pt/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;
+              max-width:100%;
+              box-sizing:border-box;
+              padding:14px 24px;
+              background:#5eead4;
+              color:#101c32;
+              font-weight:bold;
+              text-decoration:none;
+              border-radius:8px;">
+        Explorar o catálogo de aplicações &#8599;
+    </a>
+</div>
+
+<div style="border-top:1px solid #475569;
+            padding-top:15px;
+            text-align:center;
+            font-size:.85em;
+            color:#ffd166;
+            font-style:italic;">
+    SofteLabs — Independent software. Human purpose.
+</div>
+    </aside>
+
+
+  <div style="
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#0b0b0b;
+    border:1px solid #444;
+    border-radius:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.40);
+  ">
+
+    <a href="https://fasgoncalves.github.io/fragmentoscaos-html/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#0b0b0b;
+         background:#ffcc66;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.35);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.45)'; this.style.background='#ffd98a';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.35)'; this.style.background='#ffcc66';"
+    >
+      ☁️ GitHub Pages
+    </a>
+
+    <a href="https://fgoncalves.codeberg.page/fragmentoscaos/"
+       target="_blank" rel="noopener noreferrer"
+       style="
+         display:inline-flex;
+         align-items:center;
+         gap:8px;
+         padding:12px 16px;
+         font-family: Georgia, serif;
+         font-size:16px;
+         line-height:1;
+         color:#ffcc66;
+         background:transparent;
+         border:1px solid #ffcc66;
+         border-radius:12px;
+         text-decoration:none;
+         box-shadow:0 6px 16px rgba(0,0,0,0.25);
+         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+       "
+       onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 10px 22px rgba(0,0,0,0.35)'; this.style.background='rgba(255,204,102,0.10)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.25)'; this.style.background='transparent';"
+    >
+      🛰️ CodeBerg Pages
+    </a>
+
+  </div>
+
+
+<!-- FC | Rodapé Mini (HTML puro) -->
+<div role="contentinfo" aria-label="Fragmentos do Caos — links relacionados"
+     style="all:revert;box-sizing:border-box;max-width:900px;margin:28px auto 0;padding:12px 16px;
+            font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+            background:linear-gradient(135deg,#111627,#1e244a);color:#ffffff;border-radius:12px;
+            text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);">
+  <span style="font-weight:700;margin-right:8px;">🌌 Fragmentos do Caos:</span>
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Blogue
+  </a> •
+  <a href="https://fasgoncalves.github.io/hugo.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Ebooks
+  </a> •
+  <a href="https://fasgoncalves.github.io/indice.fragmentoscaos" target="_blank" rel="noopener"
+     style="color:#90caf9;text-decoration:none;margin:0 8px;border-bottom:1px dotted rgba(144,202,249,.6);">
+     Carrossel
+  </a>
+  <div style=" padding: 14px 15px; border-radius: 8px; color:7f9020; width: fit-content; box-shadow: 2px 2px 6px rgba(0,0,0,0.1); font-family: Arial, sans-serif; font-size: 14px;">
+  👁️ Esta página foi visitada <span id="visitas" style="font-weight: bold; color: #9fd030;">...</span> vezes.
+</div>
+
+<script>
+  // Extrair apenas o nome da página atual (sem caminho nem extensão)
+  const path = window.location.pathname;
+  const pagina = path.substring(path.lastIndexOf('/') + 1).replace('.html', '');
+
+  fetch(`https://snd.softelabs.pt/api/visitas/${pagina}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitas').innerText = data.visitas;
+    })
+    .catch(err => {
+      console.error('Erro no contador:', err);
+      document.getElementById('visitas').innerText = 'erro';
+    });
+</script>
+<!-- Botão de Contactos -->
+<div class="flex justify-center mt-10 mb-6">
+  <a href="https://fasgoncalves.github.io/fragmentoscaos-html/Paginas/contactos-blog-fragmentos-do-caos.html" target="_blank"
+     class="px-6 py-3 bg-purple-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:bg-purple-700 hover:scale-105 transition-transform duration-300">
+    Contactos
+  </a>
+</div>
+
+<!-- Link para Tailwind CSS caso não esteja incluído -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</div>
+      </div>
+    </article>
+  </div>
+  <div id="translate-button" onclick="document.getElementById('google_translate_element').style.display = 'block'">🌐 Translate</div>
+  <div id="google_translate_element" style="display:none; position:fixed; top:60px; right:20px; background:#fff; padding:8px; border-radius:8px; z-index:10000;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'pt', includedLanguages: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    #translate-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1a56db;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 50px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+    }
+  </style>
+  </div>
+</main>
+<div class="footer-fc">
+    © Fragmentos do Caos — <span>A Luz entre as Sombras</span>
+  </div>
+</body></html>
